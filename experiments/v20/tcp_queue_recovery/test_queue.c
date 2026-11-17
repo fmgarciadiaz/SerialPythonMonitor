@@ -3,7 +3,10 @@
 #include <string.h>
 #include <errno.h>
 #include <assert.h>
-#include "frame_send_queue.h"
+#ifndef QUEUE_HEADER
+#define QUEUE_HEADER "frame_send_queue.h"
+#endif
+#include QUEUE_HEADER
 static unsigned calls, mode, completed;
 static unsigned char seen[64*992];
 static size_t used;

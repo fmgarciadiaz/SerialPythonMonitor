@@ -64,7 +64,7 @@ SCOPE_WAV_FAST static scope_wav::Reply submit(const scope_wav::Request &r) {
     if(r.chunk) {
         if(r.session!=queue.session || !queue.accepts(r.offset,r.count)) reason=scope_control::BUSY;
         else {
-            for(unsigned i=0;i<r.count;++i) if(scope_wav::get16(r.samples+2*i)>4095) reason=scope_control::UNSUPPORTED;
+            if(!scope_wav_copy::valid_codes(r.samples,r.count)) reason=scope_control::UNSUPPORTED;
             if(reason==scope_control::OK) {
                 wav_hw::publish(queue.tail,r.samples,r.count,queue.accepted+r.count==queue.total);
                 queue.publish(r.count);

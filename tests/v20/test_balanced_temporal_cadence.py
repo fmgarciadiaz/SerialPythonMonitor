@@ -74,5 +74,25 @@ class BalancedCadenceTests(unittest.TestCase):
         w._temporal_paint_ms=10.;w._temporal_prepare_ms=2.
         w._refresh_render_cadence();self.assertEqual(w.render_timer.interval(),34)
 
+    def test_large_reduced_rf_budget_excludes_audio_full_detail_and_single(self):
+        w=self.w;w.applied_configuration=Configuration(8,2000000)
+        w.h_scale=4_000_000;w._temporal_cost_samples=w.h_scale
+        w.detail_slider.setValue(50)
+        self.assertTrue(w._balanced_large_temporal_eligible())
+        w._temporal_paint_ms=10.;w._temporal_prepare_ms=2.
+        w._refresh_render_cadence();self.assertEqual(w.render_timer.interval(),34)
+        w.detail_slider.setValue(100)
+        self.assertFalse(w._balanced_large_temporal_eligible())
+        w.detail_slider.setValue(50);w.single_shot_armed=True
+        self.assertFalse(w._balanced_large_temporal_eligible())
+        w.single_shot_armed=False;w.selected_columns['RADIO']=True
+        self.assertFalse(w._balanced_large_temporal_eligible())
+        w.selected_columns['RADIO']=False
+        with patch.object(w.radio_enabled,'isChecked',return_value=True):
+            self.assertFalse(w._balanced_large_temporal_eligible())
+        w._temporal_paint_ms=0.;w._temporal_prepare_ms=0.
+        self.assertFalse(w._balanced_large_temporal_eligible())
+        w._refresh_render_cadence();self.assertEqual(w.render_timer.interval(),100)
+
 
 if __name__=='__main__':unittest.main()

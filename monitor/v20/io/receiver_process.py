@@ -18,6 +18,20 @@ if os.environ.get("MONITOR_V19_FLOW_TRACE"):
     from monitor.v20.io.flow_trace import record as _flow_trace
 
 
+class _CollectTickGate:
+    """Bound per-frame IPC polling while the decoder is processing a burst."""
+    def __init__(self, tick, clock=time.monotonic):
+        self.tick=tick
+        self.clock=clock
+        self.last=None
+
+    def __call__(self):
+        now=self.clock()
+        if self.last is None or now-self.last >= .001:
+            self.last=now
+            self.tick(False)
+
+
 class RemotePcmSource:
     """Nonblocking DAC-code source. Rendering and gain happen in the parent."""
     live = True
@@ -329,8 +343,7 @@ def receiver_main(options, commands, pcm, events, credits, terminal, cancel, pcm
         return alive
     def flush(force=False):
         nonlocal chunks,count,last_flush,ordinal,deferred_failure
-        # collect() has already serviced PCM/credits for each ADC frame. Do
-        # not poll three IPC queues again when there is no batch to publish.
+        # Do not poll IPC again when there is no batch to publish.
         if not chunks or (not force and time.monotonic()-last_flush<.02): return
         tick(False)
         if deferred_failure is not None:return
@@ -347,7 +360,9 @@ def receiver_main(options, commands, pcm, events, credits, terminal, cancel, pcm
             # A stalled consumer must not turn the next credit into a giant
             # pickle/copy. Retain all remaining samples under the same 1 s cap.
             prefix,remaining,sent_count=take_rf_prefix(chunks,max(1,int(config.actual_rate*.04)))
-        records=np.concatenate(prefix)
+        # Decoder blocks own their storage and are not mutated after collection.
+        # A single block (including a sliced prefix) can be published directly.
+        records=prefix[0] if len(prefix)==1 else np.concatenate(prefix)
         published_at=time.monotonic()
         if should_compact_adc8_ipc(config,compact_adc8_ipc):
             block=CompactAdc8RfBatch.from_records(records,config,generation,ordinal,published_at)
@@ -357,12 +372,16 @@ def receiver_main(options, commands, pcm, events, credits, terminal, cancel, pcm
         emit(dict(type='batch',id=ordinal,batch=block))
         if _flow_trace is not None:_flow_trace('child_enqueue_batch',ordinal)
         chunks=remaining;count-=sent_count;last_flush=time.monotonic()
+    collect_tick=_CollectTickGate(lambda check:tick(check))
     def collect(samples):
         nonlocal count,deferred_failure
-        tick(False)
+        collect_tick()
         if not published or deferred_failure is not None:return
         array=samples.array if hasattr(samples,'array') else np.asarray(samples)
         chunks.append(array);count+=len(array)
+        if sum(retained.values())+count/config.actual_rate>1.+1e-9:
+            # Drain pending credits before enforcing the unchanged RF cap.
+            tick(False)
         if sum(retained.values())+count/config.actual_rate>1.+1e-9:
             fail(FlowLimitExceeded('RF pendiente',dict(seconds=sum(retained.values())+(count-len(array))/config.actual_rate),
                 dict(seconds=sum(retained.values())+count/config.actual_rate),dict(seconds=1.),['seconds'],
@@ -411,6 +430,12 @@ def receiver_main(options, commands, pcm, events, credits, terminal, cancel, pcm
         flush = child_timing.wrap('flush', flush)
         wav = child_timing.wrap('wav_callback', wav)
     try:
+        # Finish lazy imports and cloud-backed journal creation before TCP is
+        # opened: the installed relay starts streaming immediately on accept.
+        signal('status_changed','Preparando receptor y registro de recuperación…')
+        from monitor.v20.io.receiver_lifecycle import ReceiverLifecycle
+        journal_path=(ReceiverLifecycle.prepare_journal(options.get('snapshot_dir'))
+            if options.get('connection_factory') is None or options.get('capture_lifecycle',False) else None)
         from monitor.v20.process_activity import MacActivity,acquisition_activity_mode
         activity_mode=acquisition_activity_mode('receiver')
         if activity_mode!='off':
@@ -433,8 +458,8 @@ def receiver_main(options, commands, pcm, events, credits, terminal, cancel, pcm
         receiver.on_generator=generator
         receiver.on_wav=wav
         if options.get('connection_factory') is None or options.get('capture_lifecycle',False):
-            from monitor.v20.io.receiver_lifecycle import ReceiverLifecycle
-            lifecycle=ReceiverLifecycle(receiver,getattr(connection,'identity',{}),options.get('snapshot_dir'))
+            lifecycle=ReceiverLifecycle(receiver,getattr(connection,'identity',{}),
+                options.get('snapshot_dir'),journal_path=journal_path)
             receiver.on_configuration=lambda active:None
             receiver.on_generator=lambda reply:None
             receiver.on_wav=lambda status:None

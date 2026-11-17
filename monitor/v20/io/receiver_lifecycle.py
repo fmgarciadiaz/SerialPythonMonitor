@@ -11,13 +11,29 @@ from monitor.v20.receiver.unoq_wav import State
 
 
 class ReceiverLifecycle:
-    def __init__(self, receiver, identity, snapshot_dir=None):
+    def __init__(self, receiver, identity, snapshot_dir=None, *, journal_path=None):
         self.receiver = receiver
         self.identity = DeviceIdentity(**identity)
         self.snapshot = None
         self.snapshot_dir = (Path(snapshot_dir) if snapshot_dir is not None else
             Path(__file__).resolve().parents[3] / 'diagnosticos/resultados_v20/sessions')
-        self.path = None
+        self.path = Path(journal_path) if journal_path is not None else None
+
+    @staticmethod
+    def prepare_journal(snapshot_dir=None):
+        """Materialize storage before opening a continuously streaming socket.
+
+        Creating a file in a cloud-managed project can wait for metadata I/O.
+        No hardware state is claimed until capture writes the actual baseline.
+        """
+        folder=(Path(snapshot_dir) if snapshot_dir is not None else
+            Path(__file__).resolve().parents[3] / 'diagnosticos/resultados_v20/sessions')
+        folder.mkdir(parents=True,exist_ok=True)
+        stamp=datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S_%f')
+        path=folder/f'session_{stamp}.json'
+        with path.open('x') as stream:
+            stream.write(json.dumps(dict(state='awaiting_baseline',hardware_restored=False))+'\n')
+        return path
 
     def _query(self):
         receiver = self.receiver
@@ -43,9 +59,7 @@ class ReceiverLifecycle:
     def capture(self):
         observed = self._query()
         self.snapshot = DeviceSnapshot.capture(observed)
-        self.snapshot_dir.mkdir(parents=True, exist_ok=True)
-        stamp = datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S_%f')
-        self.path = self.snapshot_dir / f'session_{stamp}.json'
+        if self.path is None:self.path=self.prepare_journal(self.snapshot_dir)
         self.path.write_text(json.dumps(dict(snapshot=self.snapshot.to_dict(),
             state='captured', hardware_restored=False), indent=2) + '\n')
         return self.snapshot

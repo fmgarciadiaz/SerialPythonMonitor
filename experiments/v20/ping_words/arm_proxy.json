@@ -1,0 +1,19 @@
+{
+  "local_compiler": "arm-zephyr-eabi-g++ (Zephyr SDK 0.17.4) 12.2.0",
+  "flags": [
+    "-O2",
+    "-mcpu=cortex-m33",
+    "-mthumb"
+  ],
+  "full_frame_equivalence_cases": 506912,
+  "sanitizers": [
+    "address",
+    "undefined"
+  ],
+  "symbol_bytes": {
+    "baseline": 50,
+    "candidate": 192
+  },
+  "decision": "physical measurement required; code size increases; no MCU timing inferred",
+  "discarded_first_hypothesis": "Default compiler already loads words; -mno-unaligned-access is not a board flag"
+}

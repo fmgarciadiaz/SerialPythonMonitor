@@ -1,0 +1,13 @@
+{
+  "summary": "Reproduced locally without Q: main-thread sample enters QPainter.drawPath and QOpenGL2PaintEngineEx.stroke.",
+  "original_bytes": 258677,
+  "original_sha256": "41eaeabe678b296a586d0089a883117f3b20a2a1a0d5303a859fe19a738274fa",
+  "selected_stack": [
+    "+                                                                                                                                                                       92 Sbk_QPainterFunc_drawPath(_object*, _object*)  (in QtGui.abi3.so) + 191  [0x10b6f3b2f]",
+    "+                                                                                                                                                                           92 QOpenGL2PaintEngineEx::stroke(QVectorPath const&, QPen const&)  (in QtOpenGL) + 196  [0x102787da4]",
+    "+                                                                                                                                                                             92 QPaintEngineEx::stroke(QVectorPath const&, QPen const&)  (in QtGui) + 7924  [0x10aa200b4]",
+    "+                   92 mach_msg2_trap  (in libsystem_kernel.dylib) + 10  [0x7ff809ddcb4e]",
+    "mach_msg2_trap  (in libsystem_kernel.dylib)        92"
+  ],
+  "full_temporary_sample_removed": true
+}

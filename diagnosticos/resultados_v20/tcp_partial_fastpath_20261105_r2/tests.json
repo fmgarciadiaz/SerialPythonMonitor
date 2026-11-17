@@ -1,0 +1,33 @@
+{
+  "private": true,
+  "promoted": false,
+  "deployed": false,
+  "local_sanitizers": {
+    "partial_576": "PASS",
+    "caller_buffer_mutation": "PASS",
+    "EAGAIN": "PASS",
+    "EINTR": "PASS",
+    "fatal_and_zero": "PASS",
+    "full_queue": "PASS",
+    "max_send_calls": 2
+  },
+  "random_operations": 100000,
+  "random_accepted": 15939,
+  "random_rejected": 84061,
+  "random_full_recoveries": 15869,
+  "local_tcp": {
+    "bytes_verified": 3651552,
+    "fifo": "PASS"
+  },
+  "arm_tcp": {
+    "bytes_verified": 4351904,
+    "fifo": "PASS",
+    "spi_access": false
+  },
+  "synthetic_normal_path_ns": {
+    "baseline": 18.188,
+    "candidate": 1.511,
+    "real_send": false
+  },
+  "note": "No physical acquisition candidate test or new margin qualification. Original pair untouched."
+}

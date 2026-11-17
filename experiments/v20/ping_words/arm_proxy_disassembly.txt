@@ -1,0 +1,102 @@
+
+ARM proxy object:     file format elf32-littlearm
+
+
+Disassembly of section .text:
+
+00000000 <baseline>:
+   0:	b1ab      	cbz	r3, 2e <baseline+0x2e>
+   2:	b530      	push	{r4, r5, lr}
+   4:	f04f 0e00 	mov.w	lr, #0
+   8:	1f0c      	subs	r4, r1, #4
+   a:	e001      	b.n	10 <baseline+0x10>
+   c:	4573      	cmp	r3, lr
+   e:	d00c      	beq.n	2a <baseline+0x2a>
+  10:	f854 1f04 	ldr.w	r1, [r4, #4]!
+  14:	6805      	ldr	r5, [r0, #0]
+  16:	ea82 0c01 	eor.w	ip, r2, r1
+  1a:	45ac      	cmp	ip, r5
+  1c:	f10e 0e01 	add.w	lr, lr, #1
+  20:	f100 0004 	add.w	r0, r0, #4
+  24:	d0f2      	beq.n	c <baseline+0xc>
+  26:	2000      	movs	r0, #0
+  28:	bd30      	pop	{r4, r5, pc}
+  2a:	2001      	movs	r0, #1
+  2c:	bd30      	pop	{r4, r5, pc}
+  2e:	2001      	movs	r0, #1
+  30:	4770      	bx	lr
+  32:	bf00      	nop
+
+00000034 <candidate>:
+  34:	e92d 43f0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, lr}
+  38:	f010 0403 	ands.w	r4, r0, #3
+  3c:	460d      	mov	r5, r1
+  3e:	4684      	mov	ip, r0
+  40:	d013      	beq.n	6a <candidate+0x36>
+  42:	b3e3      	cbz	r3, be <candidate+0x8a>
+  44:	2000      	movs	r0, #0
+  46:	1f0d      	subs	r5, r1, #4
+  48:	e001      	b.n	4e <candidate+0x1a>
+  4a:	4283      	cmp	r3, r0
+  4c:	d037      	beq.n	be <candidate+0x8a>
+  4e:	f855 1f04 	ldr.w	r1, [r5, #4]!
+  52:	f8dc 4000 	ldr.w	r4, [ip]
+  56:	4051      	eors	r1, r2
+  58:	428c      	cmp	r4, r1
+  5a:	f100 0001 	add.w	r0, r0, #1
+  5e:	f10c 0c04 	add.w	ip, ip, #4
+  62:	d0f2      	beq.n	4a <candidate+0x16>
+  64:	2000      	movs	r0, #0
+  66:	e8bd 83f0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9, pc}
+  6a:	2b03      	cmp	r3, #3
+  6c:	d92c      	bls.n	c8 <candidate+0x94>
+  6e:	468e      	mov	lr, r1
+  70:	4680      	mov	r8, r0
+  72:	4689      	mov	r9, r1
+  74:	e001      	b.n	7a <candidate+0x46>
+  76:	2e03      	cmp	r6, #3
+  78:	d924      	bls.n	c4 <candidate+0x90>
+  7a:	e9dc 7601 	ldrd	r7, r6, [ip, #4]
+  7e:	f8dc 5000 	ldr.w	r5, [ip]
+  82:	f8de 1000 	ldr.w	r1, [lr]
+  86:	f8dc 000c 	ldr.w	r0, [ip, #12]
+  8a:	4069      	eors	r1, r5
+  8c:	f8de 5004 	ldr.w	r5, [lr, #4]
+  90:	4051      	eors	r1, r2
+  92:	406f      	eors	r7, r5
+  94:	f8de 5008 	ldr.w	r5, [lr, #8]
+  98:	4057      	eors	r7, r2
+  9a:	406e      	eors	r6, r5
+  9c:	f8de 500c 	ldr.w	r5, [lr, #12]
+  a0:	4056      	eors	r6, r2
+  a2:	4339      	orrs	r1, r7
+  a4:	4068      	eors	r0, r5
+  a6:	4331      	orrs	r1, r6
+  a8:	4050      	eors	r0, r2
+  aa:	3404      	adds	r4, #4
+  ac:	4301      	orrs	r1, r0
+  ae:	eba3 0604 	sub.w	r6, r3, r4
+  b2:	f10c 0c10 	add.w	ip, ip, #16
+  b6:	f10e 0e10 	add.w	lr, lr, #16
+  ba:	d0dc      	beq.n	76 <candidate+0x42>
+  bc:	e7d2      	b.n	64 <candidate+0x30>
+  be:	2001      	movs	r0, #1
+  c0:	e8bd 83f0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9, pc}
+  c4:	4640      	mov	r0, r8
+  c6:	464d      	mov	r5, r9
+  c8:	42a3      	cmp	r3, r4
+  ca:	d9f8      	bls.n	be <candidate+0x8a>
+  cc:	f104 4180 	add.w	r1, r4, #1073741824	; 0x40000000
+  d0:	3901      	subs	r1, #1
+  d2:	eb00 0081 	add.w	r0, r0, r1, lsl #2
+  d6:	eb05 0581 	add.w	r5, r5, r1, lsl #2
+  da:	e001      	b.n	e0 <candidate+0xac>
+  dc:	42a3      	cmp	r3, r4
+  de:	d0ee      	beq.n	be <candidate+0x8a>
+  e0:	f855 1f04 	ldr.w	r1, [r5, #4]!
+  e4:	f850 6f04 	ldr.w	r6, [r0, #4]!
+  e8:	4051      	eors	r1, r2
+  ea:	428e      	cmp	r6, r1
+  ec:	f104 0401 	add.w	r4, r4, #1
+  f0:	d0f4      	beq.n	dc <candidate+0xa8>
+  f2:	e7b7      	b.n	64 <candidate+0x30>

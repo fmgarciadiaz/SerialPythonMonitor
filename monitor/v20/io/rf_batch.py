@@ -82,9 +82,11 @@ class CompactAdc8RfBatch:
         if self.values.dtype != np.uint8 or self.values.ndim != 1 or not self.values.flags.c_contiguous:
             raise ValueError('Invalid compact RF IPC values')
         offsets = np.arange(len(self.values), dtype=np.uint32)
-        records = np.zeros((len(self.values), 4), dtype=np.uint32)
-        records[:, 0] = self.first_timestamp + offsets * self.period
-        records[:, 1] = self.values
-        records[:, 3] = self.first_index + offsets
-        return RawRfBatch(records, self.acquisition, self.receiver_generation,
-                          self.receiver_batch_id, self.published_at).materialize(clock)
+        ticks = self.first_timestamp + offsets * self.period
+        indices = self.first_index + offsets
+        batch = NumericBatch.from_adc8_columns(ticks, self.values, indices, clock)
+        batch.acquisition = self.acquisition
+        batch.receiver_generation = self.receiver_generation
+        batch.receiver_batch_id = self.receiver_batch_id
+        batch.published_at = self.published_at
+        return batch

@@ -6,10 +6,10 @@ class StatusLabel(QtWidgets.QLabel):
     text_changed = QtCore.Signal(str)
 
     def setText(self, text):
-        changed = text != self.text()
+        if text == self.text():
+            return
         super().setText(text)
-        if changed:
-            self.text_changed.emit(text)
+        self.text_changed.emit(text)
 
     def clear(self):
         self.setText('')
@@ -51,5 +51,9 @@ class StatusBox(QtWidgets.QFrame):
         layout.addWidget(label);layout.addWidget(self.value,1)
 
     def update_status(self, text, detail=None):
-        self.value.setText(text.replace('\n',' · '))
-        self.setToolTip(detail or text)
+        value = text.replace('\n',' · ')
+        tooltip = detail or text
+        if self.value.text() != value:
+            self.value.setText(value)
+        if self.toolTip() != tooltip:
+            self.setToolTip(tooltip)

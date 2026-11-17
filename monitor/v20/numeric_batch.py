@@ -3,9 +3,24 @@ import time
 import numpy as np
 
 class NumericBatch:
+    @classmethod
+    def from_adc8_columns(cls, ticks, values, indices, clock):
+        """Materialize compact single-channel data without a temporary record matrix."""
+        batch=cls.__new__(cls)
+        timestamps=(ticks if clock is not None and clock.hz!=1000000
+                    else ticks.astype(np.float64,copy=False))
+        batch.columns={'Tiempo (us)':clock.convert(timestamps) if clock is not None else timestamps,
+                       'CH1':values*(3.3/255), 'CH2':np.full(len(values),np.nan),
+                       'Muestra':indices}
+        batch.published_at=time.monotonic()
+        return batch
+
     def __init__(self, samples, maximum, clock=None, channels=2):
         data=np.asarray(samples)
-        timestamps=data[:,0].astype(np.float64,copy=False)
+        # The fast clock converts ticks to uint64 itself; avoid allocating an
+        # intermediate float64 array before that conversion.
+        timestamps=(data[:,0] if clock is not None and clock.hz!=1000000
+                    else data[:,0].astype(np.float64,copy=False))
         self.columns={'Tiempo (us)':clock.convert(timestamps) if clock is not None else timestamps, 'CH1':data[:,1]*(3.3/maximum),
                       'CH2':data[:,2]*(3.3/maximum) if channels==2 else np.full(len(data),np.nan), 'Muestra':data[:,3]}
         self.published_at=time.monotonic()

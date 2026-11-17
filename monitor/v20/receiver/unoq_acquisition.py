@@ -13,14 +13,14 @@ UART_RATES = (1000, 2000, 4000, 5000, 8000, 10000, 12500, 15625, 20000, 25000, 3
 SPI_RATES = UART_RATES + (40000, 50000, 62500, 66666, 71428, 100000, 125000, 200000, 250000, 333333, 599250, 661157, 1203007)
 SINGLE_CHANNEL_PERIODS = {599250: 267, 661157: 242, 1203007: 133}
 LEGACY_RATES = SPI_RATES
-def _visible_experimental_2m(p):
+def _visible_experimental_adc8(p):
     return (p.get('bits'), p.get('channels'), p.get('ticks'), p.get('node_pairs'),
-            p.get('queue_slots')) == (8, 1, 80, 3488, 16) and (
+            p.get('queue_slots')) in ((8, 1, 80, 3488, 16),(8, 1, 72, 3488, 16)) and (
             p.get('experimental_visible') is True and p.get('experimental') is True
             and p.get('internal_only') is True and not p.get('integration_pending'))
 
 SPI_RATES = tuple(sorted(set(SPI_RATES) | {160000000 // p["ticks"] for p in PROFILES
-                                       if not p.get("internal_only") or _visible_experimental_2m(p)}))
+                                       if not p.get("internal_only") or _visible_experimental_adc8(p)}))
 RATES = SPI_RATES
 
 @dataclass(frozen=True, eq=False)
@@ -82,7 +82,12 @@ class Configuration:
 
 def experimental_2m(config):
     return (config.bits, config.rate, config.channels, config.period, config.node_pairs) == (
-        8, 2000000, 1, 80, 3488) and _visible_experimental_2m(config._native or {})
+        8, 2000000, 1, 80, 3488) and _visible_experimental_adc8(config._native or {})
+
+
+def experimental_adc8(config):
+    return (config.bits,config.channels,config.period,config.node_pairs) in (
+        (8,1,80,3488),(8,1,72,3488)) and config.rate==160000000//config.period and _visible_experimental_adc8(config._native or {})
 
 
 def acquisition_request(rid, config):

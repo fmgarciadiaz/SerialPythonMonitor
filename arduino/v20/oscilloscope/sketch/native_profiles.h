@@ -65,6 +65,7 @@ static const ScopeNativeProfile scope_native_profiles[] = {
     {16, 2, 2086, 3456},
 
 // Private rate-only staircase.
+    {8, 1, 72, 3488},
     {8, 1, 80, 3488},
     {8, 1, 78, 3488},
     {8, 1, 87, 3488},

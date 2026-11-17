@@ -8,6 +8,15 @@ from monitor.v20.radio_output import RadioDacSource,HighRateRadioDacSource,acqui
 from monitor.v20.radio_am import radio_input_supported,radio_tuning_max
 from monitor.v20.radio_tuning import tuning_bounds,alias_frequency
 
+def radio_poll_interval(source,config,input_rate,input_source):
+    from monitor.v20.receiver.unoq_acquisition import experimental_adc8
+    if experimental_adc8(config) and input_rate==40000 and input_source=='RADIO':
+        # At 72 ticks, 80 ms underruns A0; 40 ms passed the 120 s combined trial.
+        # Keep the previously tested slower query cadence for other profiles.
+        if config.rate==2222222:return .04
+        return .08
+    return source.poll_interval
+
 def record_stop(owner,source,reason,status=None):
     """Keep the cause across UI resets without blocking acquisition or hiding faults."""
     from datetime import datetime
@@ -192,6 +201,9 @@ class RadioOutputPanel(QtWidgets.QWidget):
             self.state.setText('Seleccionar RADIO como fuente de FILTER');return
         source_type=HighRateRadioDacSource if owner.applied_configuration.bits==14 and owner.applied_configuration.rate==851063 else RadioDacSource
         source=source_type(self.volume.value()/100,input_source=self.input_source.currentText(),rate=dac_rate,input_rate=rate)
+        # Exact combined trial: 127 s ADC8/2M + DAC40k passed with fewer
+        # redundant QUERY frames. Keep other profiles at their existing cadence.
+        source.poll_interval=radio_poll_interval(source,owner.applied_configuration,rate,self.input_source.currentText())
         if getattr(self,'scan_fade_in',False):
             source.fade_in();self.scan_fade_in=False
         try:

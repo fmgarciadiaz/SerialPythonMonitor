@@ -3,6 +3,8 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.signal import butter, sosfilt, firwin, kaiserord, upfirdn
 
+RADIO_BANDWIDTHS = (6000, 8000, 10000, 12000, 15000, 17000, 20000)
+
 
 class PolyphaseDecimator:
     """Causal FIR: compute only retained outputs, preserving the sample grid."""

@@ -1,5 +1,8 @@
 # Restablecer Q (V20)
 
+Si el Q sigue activo pero la reconexión tarda o cierra el flujo, consultar
+también [arranque, archivos locales y reconexión](V20_ARRANQUE_RECUPERACION_20261105.md).
+
 Acción explícita junto a **Preparar Q**, sólo con adquisición desconectada.
 Verifica el recibo privado `working_pair.json`, prueba original, BSP, fuentes
 remotas y ambos SHA256, incluso si los contenedores están detenidos. Rechaza

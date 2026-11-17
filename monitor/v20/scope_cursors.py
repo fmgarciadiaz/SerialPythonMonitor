@@ -232,8 +232,18 @@ class ScopeCursors(QtWidgets.QWidget):
 
     def enable(self,i,enabled):
         self.states[i].enabled=enabled
-        if enabled:self.arm(i)
+        if enabled:
+            raster=getattr(self.owner,'temporal_raster',None)
+            gpu_item=getattr(raster,'gpu_item',None)
+            if (self.temporal() and getattr(self.owner,'is_running',False)
+                    and getattr(self.owner,'_visible_display_frame',None) is None
+                    and gpu_item is not None and gpu_item.isVisible()):
+                # Rebuild synchronously before arming: never read a borrowed
+                # history view that may have changed since it was drawn.
+                self.owner.render_frame(force=True)
+            self.arm(i)
         elif self.active==i:self.active=None
+        if not any(state.enabled for state in self.states):self.frame=None
         self.refresh()
 
     def arm(self,i):

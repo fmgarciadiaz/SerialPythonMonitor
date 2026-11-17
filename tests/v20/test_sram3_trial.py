@@ -3,7 +3,8 @@ from pathlib import Path
 import struct
 import unittest
 import zlib
-from monitor.v20.receiver.unoq_acquisition import Configuration,SPI_RATES
+from monitor.v20.receiver.unoq_acquisition import Configuration,SPI_RATES,experimental_adc8
+from monitor.v20.rate_catalog import catalog_rates,label
 from monitor.v20.receiver.unoq_config_decoder import ConfigurationDecoder
 from monitor.v20.receiver.unoq_usb import ProtocolError
 from monitor.v20.q_support import prepare
@@ -28,12 +29,20 @@ class Sram3TrialTests(unittest.TestCase):
         with self.assertRaises(ValueError):prepare.load_acceptance(RECEIPT)
         self.assertFalse(json.loads(RECEIPT.read_text())['accepted'])
 
-    def test_candidate_rates_available_privately_but_not_public(self):
-        for rate in (2000000,2051282):
+    def test_experimental_rates_visible_and_unpromoted_candidate_private(self):
+        for rate in (2000000,2222222):
             c=Configuration(8,rate)
             self.assertEqual(c._native['queue_slots'],16)
             self.assertFalse(c._native['combined_qualified'])
-            self.assertNotIn(rate,SPI_RATES)
+            self.assertTrue(experimental_adc8(c))
+            self.assertIn(rate,SPI_RATES)
+            self.assertIn(rate,catalog_rates(8))
+            self.assertNotIn('EXPERIMENTAL',label(c,str))
+        candidate=Configuration(8,2051282)
+        self.assertEqual(candidate._native['queue_slots'],16)
+        self.assertFalse(candidate._native['combined_qualified'])
+        self.assertNotIn(candidate.rate,SPI_RATES)
+        self.assertNotIn(candidate.rate,catalog_rates(8))
         self.assertEqual(Configuration(8,1860465)._native['queue_slots'],16)
 
     def test_decoder_accepts_expanded_queue_and_checks_crc(self):

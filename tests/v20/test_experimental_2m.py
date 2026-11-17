@@ -36,6 +36,7 @@ class Experimental2MTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         old = json.loads((root/'respaldos/host/v20_before_experimental_2m_20261104/monitor/v20/receiver/native_profiles.json').read_text())
         new = json.loads((root/'monitor/v20/receiver/native_profiles.json').read_text())
+        new=[p for p in new if (p['bits'],p['channels'],p['ticks'],p['node_pairs'])!=(8,1,72,3488)]
         self.assertEqual(len(old), len(new))
         for before, after in zip(old, new):
             if (before['bits'], before['channels'], before['ticks'], before['node_pairs']) == (8, 1, 80, 3488):
@@ -45,7 +46,7 @@ class Experimental2MTests(unittest.TestCase):
         self.assertIn(2000000, catalog_rates(8))
         self.assertNotIn(2000000, catalog_rates(10))
         self.assertNotIn(2051282, catalog_rates(8))
-        self.assertIn('EXPERIMENTAL', label(Configuration(8, 2000000), str))
+        self.assertNotIn('EXPERIMENTAL', label(Configuration(8, 2000000), str))
         self.assertNotIn('EXPERIMENTAL', label(Configuration(8, 1860465), str))
         self.assertEqual(Configuration().rate, 31250)
 
@@ -59,7 +60,7 @@ class Experimental2MTests(unittest.TestCase):
         self.assertEqual([c.rate for c in scan_profiles(Configuration(8, 1860465))],
                          [1860465, 1600000, 1403508])
 
-    def test_selector_marks_only_2m_experimental(self):
+    def test_selector_keeps_2m_visible_without_experimental_badge(self):
         qt = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
         with patch.object(app.SerialMonitorWindow, 'refresh_ports'):
             window = app.SerialMonitorWindow()
@@ -71,7 +72,7 @@ class Experimental2MTests(unittest.TestCase):
             self.assertGreaterEqual(index, 0)
             self.assertTrue(window.config_rate_combo.model().item(index).isEnabled())
             self.assertFalse(window.config_rate_combo.view().isRowHidden(index))
-            self.assertIn('EXPERIMENTAL', window.config_rate_combo.itemText(index))
+            self.assertNotIn('EXPERIMENTAL', window.config_rate_combo.itemText(index))
             self.assertIn('caída nativa GUI', window.config_rate_combo.itemData(index, QtCore.Qt.ItemDataRole.ToolTipRole))
             self.assertNotIn('EXPERIMENTAL', window.config_rate_combo.itemText(window.config_rate_combo.findData(1860465)))
             window.applied_configuration = Configuration(8, 2000000)
@@ -80,9 +81,10 @@ class Experimental2MTests(unittest.TestCase):
             window.serial_worker = object()
             try:
                 window._set_connection_status('Adquisición en vivo')
-                self.assertIn('2,00 MHz · EXPERIMENTAL', window.status_label.text())
+                self.assertIn('2,00 MHz', window.status_label.text())
+                self.assertNotIn('EXPERIMENTAL', window.status_label.text())
                 window._refresh_applied_summary()
-                self.assertIn('EXPERIMENTAL', window.confirmed_output_label.text())
+                self.assertNotIn('EXPERIMENTAL', window.confirmed_output_label.text())
             finally:
                 window.serial_worker = worker
             window.config_bits_combo.setCurrentIndex(window.config_bits_combo.findData(10))

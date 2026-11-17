@@ -1,15 +1,5 @@
-# Arduscopio Q
+# Arduscopio Q · monitor
 
-Monitor de escritorio activo: **[V19](v19/README.md)** (PySide6), con una
-pareja Scope V19 instalada en el UNO Q y verificada por recibo.
+[V20 estable](v20/README.md) es la versión para usar con el Q. [V21](v21/README.md) es la copia independiente para desarrollo; su pareja física aún no está validada.
 
-```sh
-./tools/run_v19.sh
-```
-
-Las parejas V18 y V17 se conservan intactas en **[monitor/v18](v18/README.md)**,
-**[arduino/v18](../arduino/v18/README.md)** y sus rutas V17. V18 está detenida
-sin inicializar en el Q; V17 está detenida y permanece congelada. Las versiones
-anteriores están en `historico/`.
-
-[Estado de parejas](../docs/VERSIONES.md) · [Histórico](historico/README.md).
+Las versiones V17, V18 y V19 se conservan en [histórico](historico/README.md), sin copias fuera del histórico. Consultá [versiones y parejas](../docs/VERSIONES.md).

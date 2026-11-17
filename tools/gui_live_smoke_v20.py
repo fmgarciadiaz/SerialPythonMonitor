@@ -42,6 +42,18 @@ def close_ready(window):
             and (thread is None or not thread.isRunning()))
 
 
+def finish_released_close(window):
+    """Retry the final UI close only after every hardware owner is released."""
+    if close_ready(window):return True
+    thread=getattr(window,'serial_thread',None)
+    preparation=getattr(window,'_q_preparation',None)
+    if (window.serial_worker is None and (thread is None or not thread.isRunning())
+            and not getattr(window,'_preparing_disconnect',False)
+            and (preparation is None or not preparation.isRunning())):
+        window.close()
+    return close_ready(window)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--serial', required=True)
@@ -70,6 +82,7 @@ def main():
     parser.add_argument('--window-seconds',type=float,default=0,
         help='Diagnostic V(t) window in seconds; acquisition rate is unchanged')
     parser.add_argument('--detail-percent',type=int,choices=range(1,101),default=None)
+    parser.add_argument('--keep-visible',action='store_true',help='Diagnostic window stays on top until the trial closes')
     parser.add_argument('--fft-fixed-10',action='store_true',help='Diagnostic A/B only')
     parser.add_argument('--crop-radios',action='store_true')
     parser.add_argument('--restart-a0',action='store_true')
@@ -106,7 +119,8 @@ def main():
     def arm_stall_trace():
         if stall_file is not None:
             faulthandler.cancel_dump_traceback_later()
-            faulthandler.dump_traceback_later(.7,file=stall_file,repeat=False)
+            if os.fstat(stall_file.fileno()).st_size<262144:
+                faulthandler.dump_traceback_later(.7,file=stall_file,repeat=False)
     audio_tail = 17 if args.fm else 11 if args.wav else 5
     import tempfile
     import wave
@@ -167,6 +181,10 @@ def main():
                 scan.finish()
             self._set_connection_status(str(message)); self.stop_input()
     window = Window()
+    if args.keep_visible:window.setWindowFlag(QtCore.Qt.WindowType.WindowStaysOnTopHint,True)
+    # Exercise the requested renderer from the first acquired frame, rather
+    # than transiently benchmarking a different detail path during startup.
+    if args.detail_percent is not None:window.detail_slider.setValue(args.detail_percent)
     if args.time_channels:
         chosen=args.time_channels.split('+')
         for name,action in window.graph_channel_actions.items():action.setChecked(name in chosen)
@@ -293,7 +311,9 @@ def main():
             finite_curve_points[name]=(int(np.count_nonzero(np.isfinite(x)&np.isfinite(y)))
                                        if x is not None and y is not None else 0)
         raster=getattr(window,'temporal_raster',None)
-        raster_visible=bool(raster is not None and raster.active and raster.item.isVisible())
+        gpu_item=getattr(raster,'gpu_item',None)
+        raster_visible=bool(raster is not None and raster.active and
+                            (raster.item.isVisible() or gpu_item is not None and gpu_item.isVisible()))
         visible=getattr(window,'_visible_display_frame',None)
         if raster_visible and visible is not None:
             xs,ys,channels=visible
@@ -338,6 +358,7 @@ def main():
             synth_transition=synth_transition.snapshot(),synth_preparation=preparation_snapshot(worker),
             synth_source=fm_source,
             radio_a0_diagnostics=source.diagnostics() if source is not None else None,
+            radio_generator_status=window.radio_output_panel.state.text(),
             radio_status=window.radio_status.text(),rf_history_samples=len(window.series.get('CH1',())),
             display_curve_points={name:(len(curve.xData) if curve.xData is not None else 0)
                                   for name,curve in window.line_items.items()},
@@ -348,8 +369,13 @@ def main():
             heatmap_nonempty=[bool(image.image is not None and image.image.size)
                               for image in getattr(window.spectral,'images',())],
             raster_published=getattr(raster,'published',0),raster_visible=raster_visible,
+            gpu_scene_frames=getattr(raster,'gpu_frames',0),
+            incremental_frames=getattr(raster,'incremental_frames',0),
+            gpu_owned_frames=getattr(raster,'owned_frames',0),gpu_copied_frames=getattr(raster,'copied_frames',0),
+            gpu_scene_visible=bool(gpu_item is not None and gpu_item.isVisible()),
             raster_worker_ms=getattr(raster,'last_ms',0),
             raster_capture_points={name:len(values) for name,values in (getattr(window,'_visible_display_frame',None) or (None,{},()))[1].items()},
+            cursors_enabled=any(state.enabled for state in window.scope_cursors.states),
             raster_worker_nice=getattr(getattr(raster,'worker',None),'last_priorities',None),
             raster_error=getattr(raster,'error_message',None),raster_busy=bool(raster and raster.worker and raster.worker.busy),
             raster_rejected=getattr(raster,'rejected',0),raster_last_rejection=getattr(raster,'last_rejection',[]),
@@ -447,7 +473,7 @@ def main():
             stages=evidence['stages']
             evidence['assertions']['temporal_raster_published']=any(s.get('raster_published',0)>0 and s.get('raster_visible') for s in stages)
             evidence['assertions']['temporal_raster_no_error']=not any(s.get('raster_error') for s in stages)
-            if round(args.rate*args.window_seconds)>=100000:
+            if round(args.rate*args.window_seconds)>=100000 and any(s.get('cursors_enabled') for s in stages):
                 evidence['assertions']['cursor_frame_full_resolution']=any(s.get('raster_capture_points',{}).get('CH1')==round(args.rate*args.window_seconds) for s in stages)
         for name, passed in evidence['assertions'].items():
             if not passed: evidence['errors'].append(f'Assertion failed: {name}')
@@ -515,7 +541,7 @@ def main():
                     state['occlusion_shown']=True;window.show();record('occlusion_shown')
             if state['closing']:
                 if stall_file is not None:faulthandler.cancel_dump_traceback_later()
-                if close_ready(window):
+                if finish_released_close(window):
                     save()
                 elif elapsed>end_at+65 and not state['saved']:
                     if not state.get('close_timeout'):
@@ -571,7 +597,7 @@ def main():
                 state['radio']=True
                 if args.us:window.radio_us.setChecked(True)
                 window.radio_frequency.setValue(args.frequency_khz)
-                if not args.fft_only:window.radio_enabled.setChecked(True)
+                if not args.fft_only and not args.time_channels:window.radio_enabled.setChecked(True)
                 record('fft_only' if args.fft_only else 'radio_play')
             if (args.window_seconds>0 and not state['long_window_configured'] and
                     window.connection_state=='connected' and window.applied_configuration is not None and
@@ -592,7 +618,7 @@ def main():
                     else:evidence['errors'].append('Recorte no disponible: Scan no detectó emisoras válidas')
                 record('radio_scan_completed')
                 evidence['stages'][-1]['candidate_count']=evidence['scan']['candidate_count']
-            if not args.fft_only and not args.panel_only and state['radio'] and not state['a0'] and elapsed>=7 and window._wav_capable and window._radio_scan_future is None and (not args.scan or evidence['scan']['completed']) and not (
+            if not args.fft_only and not args.panel_only and not args.time_channels and state['radio'] and not state['a0'] and elapsed>=7 and window._wav_capable and window._radio_scan_future is None and (not args.scan or evidence['scan']['completed']) and not (
                     getattr(window,'_radio_multiscan',None) is not None and window._radio_multiscan.active
                     ) and window.applied_configuration.bits==args.bits and window.applied_configuration.rate==args.rate and not window.output_pending and not window._auto_apply_timer.isActive():
                 window.radio_output_panel.toggle()
@@ -650,7 +676,7 @@ def main():
                 # restored Q, even if an error ended an occlusion experiment.
                 if not window.isVisible():window.show()
                 state['closing']=True; record('before_close'); window.close()
-            if state['closing'] and close_ready(window): save()
+            if state['closing'] and finish_released_close(window): save()
             # Never terminate the owner while restoration is running; report a
             # timeout and keep waiting for its bounded backend shutdown.
             if elapsed>end_at+65 and not state['saved']:

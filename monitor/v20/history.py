@@ -43,6 +43,17 @@ class SampleHistory:
         """Use ring storage directly for a synchronous live draw when contiguous."""
         parts=self.window_parts(start,end)
         return parts[0] if len(parts)==1 else np.concatenate(parts)
+    def relative_window(self,start,end,origin,shift=0.):
+        """Copy and translate a clock window once, including across ring wrap."""
+        parts=self.window_parts(start,end)
+        result=np.empty(end-start,dtype=float)
+        offset=0
+        for part in parts:
+            target=result[offset:offset+len(part)]
+            np.subtract(part,origin,out=target)
+            if shift:np.subtract(target,shift,out=target)
+            offset+=len(part)
+        return result
     def window_parts(self,start,end):
         """Return logical window as one or two ring-backed views, without copying."""
         if not 0 <= start <= end <= self.count: raise IndexError('History window out of range')

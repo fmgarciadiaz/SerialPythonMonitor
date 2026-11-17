@@ -87,6 +87,8 @@ class RecoveryBackend:
         app = self.inspect(expected['app'])
         relay = self.inspect(RELAY)
         running = self.remote('docker', 'ps', '--format', '{{.Names}}').splitlines()
+        if any(n.startswith('serialmonitor-usb-stream-') and n != RELAY for n in running):
+            raise RuntimeError('Otro relay activo; finalizar su ensayo antes de Restablecer Q')
         if any(n.startswith('scope-') and n.endswith('-main-1') and n != expected['app'] for n in running):
             raise RuntimeError('Otra Scope activa; no se restablecerá el Q')
         apps = json.loads(self.remote('arduino-app-cli', 'app', 'list', '--format', 'json')).get('apps', [])
@@ -166,6 +168,18 @@ print(json.dumps({p.relative_to(r).as_posix():hashlib.sha256(p.read_bytes()).hex
             try:
                 self.remote('python3', '-c', probe, pid)
             except Exception as exc:
+                # Completion can race the liveness probe. Trust only a fresh
+                # terminal receipt; a vanished PID alone remains uncertain.
+                try:
+                    terminal=json.loads(self.remote('cat',folder+'/status.json'))
+                except Exception:
+                    terminal={}
+                if terminal.get('state')=='done':
+                    if terminal.get('exit_status')==75:
+                        raise RuntimeError('Otra recuperación remota activa; conservar pendiente') from exc
+                    if terminal.get('exit_status')==0:
+                        return terminal
+                    raise RemoteJobFailed('Carga remota falló: '+terminal.get('error','ver job.log')) from exc
                 raise RuntimeError('Proceso remoto no confirmado; conservar pendiente y reconciliar') from exc
             if time.monotonic() - last > 30:
                 self.progress('Recargando misma pareja; esperando compilación/carga remota…', flush=True)
@@ -258,8 +272,17 @@ def recover(serial, report_path, *, backend=None):
             report['ok'] = True
             marker.unlink()
     except RemoteJobFailed as exc:
-        marker.unlink(missing_ok=True)
-        report.update(error=str(exc), pending=False, remote_job_finished=True)
+        # A private trial must retain its snapshot until physical restoration
+        # has been verified, even when its remote supervisor has finished.
+        private_trial = False
+        if marker.exists():
+            try:
+                private_trial = json.loads(marker.read_text()).get('action') == 'private_tcp_trial'
+            except (ValueError, OSError):
+                private_trial = True
+        if not private_trial:
+            marker.unlink(missing_ok=True)
+        report.update(error=str(exc), pending=marker.exists(), remote_job_finished=True)
     except Exception as exc:
         report.update(error=str(exc), pending=marker.exists())
     atomic_report(report_path, report)

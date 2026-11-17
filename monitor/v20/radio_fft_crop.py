@@ -22,7 +22,9 @@ def columns(candidates,rate,bandwidth,undersampling=False):
     if not math.isfinite(rate) or rate<=0:return ()
     for candidate in sorted(candidates,key=lambda p:p.get('frequency',float('inf'))):
         carrier=float(candidate.get('frequency',float('nan')))
-        width=float(candidate.get('suggested_bandwidth') or bandwidth)
+        # Scan suggestions are advisory; the selected RADIO bandwidth defines
+        # the actual displayed RF window for every detected station.
+        width=float(bandwidth)
         if not math.isfinite(carrier) or not math.isfinite(width) or width<=0 or carrier in seen:continue
         if not 0<carrier<(rate if undersampling else rate/2):continue
         alias=abs((carrier+rate/2)%rate-rate/2)

@@ -2,7 +2,7 @@
 import numpy as np
 from scipy.ndimage import median_filter
 from scipy.signal import find_peaks
-from monitor.v20.radio_am import radio_tuning_max
+from monitor.v20.radio_am import RADIO_BANDWIDTHS, radio_tuning_max
 from monitor.v20.radio_tuning import tuning_bounds
 
 SCAN_SIZE = 65536
@@ -93,4 +93,4 @@ def estimate_bandwidth(power, rate, carrier, carriers=()):
     # Energy reaching a neighbor/Nyquist boundary is ambiguous.
     if edge+max(250,3*spacing)>=limit:return None
     needed=2*(edge+max(250,3*spacing))
-    return next((width for width in (6000,8000,10000,12000,15000,17000,20000) if width>=needed),None)
+    return next((width for width in RADIO_BANDWIDTHS if width>=needed),None)

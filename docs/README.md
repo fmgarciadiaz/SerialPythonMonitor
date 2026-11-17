@@ -5,6 +5,15 @@
 
 | Tema | Documento |
 |---|---|
+| Margen objetivo 15% | [Candidatos ADC10/12/14 confirmados en RF](V20_MARGIN15_20261107.md) |
+| Tasas privadas superiores | [8 bits hasta 2,388 MS/s y candidatos 10/12/14](V20_HIGHER_RATES_20261107.md) |
+| 2,222 MS/s experimental | [Tasa integrada, pruebas y límites](V20_222MSPS_20261107.md) |
+| V20 arranque y recuperación | [Archivos de nube, preparación del receptor y reconexión](V20_ARRANQUE_RECUPERACION_20261105.md) |
+| V20 copia PCM incorporada | [Alcance, prueba larga y pareja actual](V20_PCM_COPY_20261106.md) |
+| V20 margen RADIO/A0 | [Comparación privada de consultas de estado](V20_RADIO_POLL_20261106.md) |
+| V20 PING incorporado | [Margen, cadena de recibos y pareja instalada](V20_PING_20261106.md) |
+| V20 coste de CHUNK | [Desglose privado de decode, validación y publicación](../experiments/v20/wav_chunk_profile/README.md) |
+| V20 eficiencia, FPS y margen | [Mediciones, cachés acotadas y reintento PCM](V20_EFICIENCIA_GENERAL_20261105.md) |
 | V20 estabilidad de tasas | [2 MS/s con RADIO/A0 y candidatos ADC10/12](V20_ESTABILIDAD_TASAS_20261103.md) |
 | V20 recuperación frente a V19 | [Synth con un Play, detalle y vista mixta](V20_RECUPERACION_20261103.md) |
 | V20 envolvente retirada | [Evidencia histórica del experimento](V20_ENVOLVENTE_20261102.md) |

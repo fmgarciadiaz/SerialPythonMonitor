@@ -31,6 +31,58 @@ def prepare_vertices(x,y,step,gap_cut,time_mode,dt,detect_gaps=True):
     return xo,yo
 
 
+def _uniform_clock(x,spacing,tolerance):
+    """Validate adjacent pairs with bounded temporary storage, including edges."""
+    scratch=np.empty(min(65536,len(x)-1),dtype=float)
+    for start in range(0,len(x)-1,len(scratch)):
+        count=min(len(scratch),len(x)-1-start);delta=scratch[:count]
+        np.subtract(x[start+1:start+count+1],x[start:start+count],out=delta)
+        if max(abs(float(delta.min())-spacing),abs(float(delta.max())-spacing))>tolerance:return False
+    return True
+
+
+def reduce_dense_trace(x,y,xmin,xmax,pixels,gap_cut,time_mode,dt,*,clock_roundoff=0.):
+    """Reduce a continuous uniform clock before copying it to the painter.
+
+    Nonfinite values, irregular clocks and real gaps keep the full path. The
+    caller retains the original frame for cursors and measurements.
+    clock_roundoff is an optional absolute bound in X units; normal callers
+    retain the original strict tolerance.
+    """
+    x=np.asarray(x);y=np.asarray(y);n=len(x)
+    if n<=pixels*4 or len(y)!=n or xmax<=xmin:return None
+    if not np.isfinite(x).all() or not np.isfinite(y).all():return None
+    spacing=(float(x[-1])-float(x[0]))/(n-1)
+    if spacing<=0 or not np.isfinite(spacing):return None
+    if not np.isfinite(clock_roundoff) or clock_roundoff<0:raise ValueError('Invalid clock roundoff bound')
+    tolerance=max(clock_roundoff,1e-9+1e-9*abs(spacing),2*abs(float(np.spacing(max(abs(float(x[0])),abs(float(x[-1])))))))
+    if not _uniform_clock(x,spacing,tolerance):return None
+    threshold=(max(3.*dt,1500.) if dt>0 else 2000.) if time_mode else 2.
+    if gap_cut and spacing>threshold:return None
+    # Retain one neighbour outside each viewport edge for segments crossing it.
+    start=max(0,int(np.searchsorted(x,xmin,side='left'))-1)
+    end=min(n,int(np.searchsorted(x,xmax,side='right'))+1)
+    if end-start<=pixels*4:return None
+    stride=max(1,int(np.ceil((xmax-xmin)/(pixels*spacing))))
+    values=y[start:end];blocks=len(values)//stride
+    matrix=values[:blocks*stride].reshape(blocks,stride)
+    starts=np.arange(blocks,dtype=np.intp)*stride
+    tail=blocks*stride
+    selected=np.empty((blocks+int(tail<len(values)),4),dtype=np.intp)
+    low=matrix.argmin(axis=1);high=matrix.argmax(axis=1)
+    selected[:blocks,0]=starts;selected[:blocks,1]=starts+np.minimum(low,high)
+    selected[:blocks,2]=starts+np.maximum(low,high);selected[:blocks,3]=starts+stride-1
+    if tail<len(values):
+        low=tail+int(np.argmin(values[tail:]));high=tail+int(np.argmax(values[tail:]))
+        selected[-1]=(tail,min(low,high),max(low,high),len(values)-1)
+    # Blocks are disjoint and the four local positions are ordered. Remove
+    # adjacent duplicates instead of hashing/sorting the entire index array.
+    selected=selected.ravel();keep=np.empty(len(selected),dtype=bool)
+    keep[0]=True;keep[1:]=selected[1:]!=selected[:-1]
+    selected=selected[keep]+start
+    return x[selected],y[selected]
+
+
 def paint_traces(image,traces,rect,options):
     """Paint every vertex; both the worker and equivalence tests use this path."""
     xmin,xmax,ymin,ymax=rect
@@ -39,7 +91,7 @@ def paint_traces(image,traces,rect,options):
         painter.setClipRect(0,0,image.width(),image.height())
         painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing,options['style']=='Suave')
         for x,y,color in traces:
-            x,y=prepare_vertices(x,y,options['step'],options['gap_cut'],options['time_mode'],options['dt'])
+            x,y=prepare_vertices(x,y,options['step'],options['gap_cut'],options['time_mode'],options['dt'],not options.get('continuous_reduced',False))
             pen=pg.mkPen(color,width=(2 if options['style']=='Intenso' else 1)*options.get('dpr',1.))
             pen.setCosmetic(True);painter.setPen(pen)
             # Map vertices first. A cosmetic pen under a very small world-X
@@ -255,6 +307,15 @@ class TemporalRaster:
             if xmax<=xmin or ymax<=ymin:return
             options=dict(step=o.trace_mode=='Escalón',gap_cut=o.auto_gap_cut,time_mode=o.x_axis_time_mode,
                          dt=ctx[-1],style=o.trace_style_combo.currentText(),dpr=ctx[6])
+            # Reduce before the second copy into shared memory and before
+            # constructing step vertices or mapping into device coordinates.
+            # Only apply when every trace is proven continuous; otherwise retain
+            # the existing full-fidelity gap path for the whole frame.
+            reduced=[reduce_dense_trace(x,y,xmin,xmax,ctx[4],options['gap_cut'],
+                                       options['time_mode'],options['dt']) for x,y,_ in traces]
+            if traces and all(pair is not None for pair in reduced):
+                traces=[(pair[0],pair[1],trace[2]) for pair,trace in zip(reduced,traces)]
+                options['continuous_reduced']=True
             self.worker.submit(traces,(xmin,xmax,ymin,ymax),(ctx[4],ctx[5]),options,key,frame)
         except Exception as exc:self.error(exc)
 

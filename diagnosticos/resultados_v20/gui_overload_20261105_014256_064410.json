@@ -1,0 +1,754 @@
+{
+  "error": "Entrega GUI atrasado: presupuesto excedido (muestras 1.62018e+06/1.6e+06); adquisici\u00f3n detenida sin descartar datos.",
+  "monotonic": 1103033.212873003,
+  "bits": 8,
+  "rate": 2000000,
+  "pending_gui": 38,
+  "pending_gui_peak": 38,
+  "pending_dsp": 0,
+  "pending_dsp_peak": 4,
+  "retained_samples": 1579192,
+  "retained_seconds": 0.7895960000000001,
+  "retained_bytes": 45228544,
+  "retained_batches": 38,
+  "delivery_limits": {
+    "samples": 1600000,
+    "seconds": 1.0,
+    "bytes": 67108864,
+    "batches": 256
+  },
+  "delivery_peaks": {
+    "samples": 1579192,
+    "seconds": 0.7895960000000001,
+    "bytes": 45228544,
+    "batches": 38
+  },
+  "rf_pending_samples": 0,
+  "radio_enabled": true,
+  "limit_details": {
+    "scope": "Entrega GUI",
+    "current": {
+      "samples": 1579192,
+      "seconds": 0.7895960000000001,
+      "bytes": 45228544,
+      "batches": 38
+    },
+    "projected": {
+      "samples": 1620176,
+      "seconds": 0.810088,
+      "bytes": 46402336,
+      "batches": 39
+    },
+    "limits": {
+      "samples": 1600000,
+      "seconds": 1.0,
+      "bytes": 67108864,
+      "batches": 256
+    },
+    "exceeded": [
+      "samples"
+    ],
+    "peaks": {
+      "samples": 1579192,
+      "seconds": 0.7895960000000001,
+      "bytes": 45228544,
+      "batches": 38
+    },
+    "context": {
+      "bits": 8,
+      "channels": 1,
+      "actual_rate": 2000000.0
+    }
+  },
+  "gui_thread_stack_at_notification": [
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v20/app.py\", line 7290, in <module>\n    main()\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v20/app.py\", line 7286, in main\n    sys.exit(app.exec())\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v20/app.py\", line 3317, in _wait_a0_for_radio_scan\n    self.radio_output_panel.stop(reason='Pausa suave A0 para Scan')\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v20/radio_output_panel.py\", line 209, in stop\n    record_stop(self.owner,self.source,reason,status)\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v20/radio_output_panel.py\", line 25, in record_stop\n    with path.open('a',encoding='utf-8') as stream:stream.write(json.dumps(entry,ensure_ascii=False)+'\\n')\n"
+  ],
+  "gui_thread_stack_at_failure": [
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v20/app.py\", line 7290, in <module>\n    main()\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v20/app.py\", line 7286, in main\n    sys.exit(app.exec())\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v20/app.py\", line 3317, in _wait_a0_for_radio_scan\n    self.radio_output_panel.stop(reason='Pausa suave A0 para Scan')\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v20/radio_output_panel.py\", line 209, in stop\n    record_stop(self.owner,self.source,reason,status)\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v20/radio_output_panel.py\", line 25, in record_stop\n    with path.open('a',encoding='utf-8') as stream:stream.write(json.dumps(entry,ensure_ascii=False)+'\\n')\n"
+  ],
+  "time": "2026-11-05T01:42:56.064299",
+  "radio_playing": true,
+  "us": false,
+  "scan_pending": false,
+  "multiscan_active": false,
+  "scan_status": "RADIO 40 kHz \u00b7 57477 muestras",
+  "a0_active": true,
+  "analysis_mode": 0,
+  "fft_mode": "Spectre",
+  "fft_size": "2048",
+  "heatmap_size": "2048",
+  "filter_source": "OFF",
+  "gui_delay_max_ms": 2223.131289007142,
+  "window_visible": true,
+  "window_minimized": false,
+  "wav_path": "",
+  "wav_rate": 40000,
+  "wav_preparing": false,
+  "wav_active": true,
+  "wav_dialog_open": false,
+  "slow_gui_callbacks": [
+    [
+      "render_frame",
+      1102966.615964104,
+      21.164332050830126
+    ],
+    [
+      "render_frame",
+      1102966.765768781,
+      54.574319161474705
+    ],
+    [
+      "render_frame",
+      1102967.305146539,
+      52.40640207193792
+    ],
+    [
+      "render_frame",
+      1102967.741282052,
+      20.531103014945984
+    ],
+    [
+      "render_frame",
+      1102967.84746655,
+      53.40153514407575
+    ],
+    [
+      "render_frame",
+      1102967.962906456,
+      20.097607979550958
+    ],
+    [
+      "render_frame",
+      1102968.420916828,
+      50.85461609996855
+    ],
+    [
+      "render_frame",
+      1102968.944919721,
+      51.929234992712736
+    ],
+    [
+      "render_frame",
+      1102969.263629135,
+      20.27357299812138
+    ],
+    [
+      "render_frame",
+      1102969.530329296,
+      53.05601004511118
+    ],
+    [
+      "render_frame",
+      1102969.932458299,
+      20.567493047565222
+    ],
+    [
+      "render_frame",
+      1102970.104526709,
+      53.54649107903242
+    ],
+    [
+      "render_frame",
+      1102970.680365739,
+      54.60086604580283
+    ],
+    [
+      "render_frame",
+      1102971.207413123,
+      51.26236006617546
+    ],
+    [
+      "render_frame",
+      1102971.320562199,
+      21.53903408907354
+    ],
+    [
+      "render_frame",
+      1102971.726008754,
+      56.01858301088214
+    ],
+    [
+      "render_frame",
+      1102971.975552017,
+      20.754656055942178
+    ],
+    [
+      "render_frame",
+      1102972.278564585,
+      54.095740197226405
+    ],
+    [
+      "render_frame",
+      1102972.590247901,
+      21.56903315335512
+    ],
+    [
+      "render_frame",
+      1102972.79755956,
+      61.99553492479026
+    ],
+    [
+      "render_frame",
+      1102973.178479676,
+      20.282094134017825
+    ],
+    [
+      "render_frame",
+      1102973.306344415,
+      49.615377094596624
+    ],
+    [
+      "render_frame",
+      1102973.62140204,
+      129.08777501434088
+    ],
+    [
+      "render_frame",
+      1102974.15931543,
+      150.07354505360126
+    ],
+    [
+      "render_frame",
+      1102974.740959857,
+      131.11464702524245
+    ],
+    [
+      "render_frame",
+      1102975.223691124,
+      88.08952593244612
+    ],
+    [
+      "render_frame",
+      1102975.647701525,
+      89.51909700408578
+    ],
+    [
+      "render_frame",
+      1102976.017390719,
+      84.99388908967376
+    ],
+    [
+      "render_frame",
+      1102976.35721971,
+      84.2082619201392
+    ],
+    [
+      "render_frame",
+      1102976.693038336,
+      82.53533719107509
+    ],
+    [
+      "render_frame",
+      1102977.037810833,
+      95.83838609978557
+    ],
+    [
+      "render_frame",
+      1102977.420942419,
+      93.85168715380132
+    ],
+    [
+      "render_frame",
+      1102977.792554877,
+      89.19216389767826
+    ],
+    [
+      "render_frame",
+      1102978.245572003,
+      184.29509084671736
+    ],
+    [
+      "render_frame",
+      1102978.834994143,
+      88.78449304029346
+    ],
+    [
+      "render_frame",
+      1102979.39972946,
+      93.84625009261072
+    ],
+    [
+      "render_frame",
+      1102979.940302692,
+      140.56894299574196
+    ],
+    [
+      "render_frame",
+      1102980.506125475,
+      142.97291892580688
+    ],
+    [
+      "render_frame",
+      1102981.055388574,
+      119.13479515351355
+    ],
+    [
+      "render_frame",
+      1102981.559675603,
+      128.16560012288392
+    ],
+    [
+      "render_frame",
+      1102982.132076918,
+      186.2735878676176
+    ],
+    [
+      "render_frame",
+      1102982.806395807,
+      173.47335303202271
+    ],
+    [
+      "render_frame",
+      1102983.262370078,
+      113.05021308362484
+    ],
+    [
+      "render_frame",
+      1102983.931610494,
+      226.69656411744654
+    ],
+    [
+      "render_frame",
+      1102984.525794296,
+      93.63471996039152
+    ],
+    [
+      "render_frame",
+      1102985.030705986,
+      98.22180098854005
+    ],
+    [
+      "render_frame",
+      1102985.663474455,
+      125.1025260426104
+    ],
+    [
+      "render_frame",
+      1102986.252999495,
+      168.11244608834386
+    ],
+    [
+      "render_frame",
+      1102986.875528731,
+      121.11796112731099
+    ],
+    [
+      "render_frame",
+      1102987.435079527,
+      129.92097111418843
+    ],
+    [
+      "render_frame",
+      1102988.033824446,
+      206.31454698741436
+    ],
+    [
+      "render_frame",
+      1102988.647083424,
+      112.48099687509239
+    ],
+    [
+      "render_frame",
+      1102989.165446067,
+      129.4962209649384
+    ],
+    [
+      "render_frame",
+      1102989.543085256,
+      46.08480981551111
+    ],
+    [
+      "render_frame",
+      1102989.853410281,
+      33.27746386639774
+    ],
+    [
+      "render_frame",
+      1102990.036095068,
+      40.93496222048998
+    ],
+    [
+      "render_frame",
+      1102990.209653451,
+      29.207458021119237
+    ],
+    [
+      "render_frame",
+      1102990.362413136,
+      30.123240780085325
+    ],
+    [
+      "render_frame",
+      1102990.524589555,
+      55.67221692763269
+    ],
+    [
+      "render_frame",
+      1102990.727171121,
+      35.37129098549485
+    ],
+    [
+      "render_frame",
+      1102990.914423264,
+      39.27367995493114
+    ],
+    [
+      "render_frame",
+      1102991.076547,
+      38.86790503747761
+    ],
+    [
+      "render_frame",
+      1102991.251716657,
+      57.99990403465927
+    ],
+    [
+      "render_frame",
+      1102991.498217063,
+      51.67726497165859
+    ],
+    [
+      "render_frame",
+      1102991.696296057,
+      42.58605604991317
+    ],
+    [
+      "render_frame",
+      1102991.981928089,
+      25.22112801671028
+    ],
+    [
+      "render_frame",
+      1102992.669058315,
+      21.81032206863165
+    ],
+    [
+      "render_frame",
+      1102993.19297899,
+      28.60069600865245
+    ],
+    [
+      "render_frame",
+      1102994.356318121,
+      28.231709031388164
+    ],
+    [
+      "render_frame",
+      1102998.493644995,
+      20.47648001462221
+    ],
+    [
+      "render_frame",
+      1102998.651481419,
+      21.907371003180742
+    ],
+    [
+      "render_frame",
+      1103000.329456103,
+      29.30480777285993
+    ],
+    [
+      "render_frame",
+      1103000.439461114,
+      20.78313590027392
+    ],
+    [
+      "render_frame",
+      1103000.928810142,
+      21.173011977225542
+    ],
+    [
+      "render_frame",
+      1103001.032696488,
+      29.92933406494558
+    ],
+    [
+      "render_frame",
+      1103001.257050281,
+      27.06985711120069
+    ],
+    [
+      "render_frame",
+      1103001.446696522,
+      33.75497506931424
+    ],
+    [
+      "render_frame",
+      1103002.515322812,
+      27.94794295914471
+    ],
+    [
+      "render_frame",
+      1103003.334390011,
+      29.37164017930627
+    ],
+    [
+      "render_frame",
+      1103003.630434965,
+      20.281529054045677
+    ],
+    [
+      "render_frame",
+      1103003.763166843,
+      35.72636214084923
+    ],
+    [
+      "render_frame",
+      1103004.298932563,
+      28.889954090118408
+    ],
+    [
+      "render_frame",
+      1103004.707600801,
+      23.83257495239377
+    ],
+    [
+      "render_frame",
+      1103005.377626309,
+      35.260613076388836
+    ],
+    [
+      "render_frame",
+      1103007.358261757,
+      20.804634084925056
+    ],
+    [
+      "render_frame",
+      1103008.399141482,
+      26.7268109600991
+    ],
+    [
+      "render_frame",
+      1103009.455209415,
+      22.867699852213264
+    ],
+    [
+      "render_frame",
+      1103009.622430095,
+      20.29274799861014
+    ],
+    [
+      "render_frame",
+      1103009.785590459,
+      21.691508824005723
+    ],
+    [
+      "render_frame",
+      1103009.947852012,
+      22.441067034378648
+    ],
+    [
+      "render_frame",
+      1103010.380638908,
+      25.165436090901494
+    ],
+    [
+      "render_frame",
+      1103010.490231172,
+      29.357209103181958
+    ],
+    [
+      "render_frame",
+      1103011.234509131,
+      34.36185186728835
+    ],
+    [
+      "render_frame",
+      1103011.499722368,
+      26.625138940289617
+    ],
+    [
+      "render_frame",
+      1103011.640874311,
+      29.797695111483335
+    ],
+    [
+      "render_frame",
+      1103011.912628237,
+      33.9470140170306
+    ],
+    [
+      "render_frame",
+      1103012.087513738,
+      28.402018127962947
+    ],
+    [
+      "render_frame",
+      1103012.268431992,
+      63.816900132223964
+    ],
+    [
+      "render_frame",
+      1103012.486172459,
+      26.38010587543249
+    ],
+    [
+      "render_frame",
+      1103012.706471114,
+      52.221135003492236
+    ],
+    [
+      "render_frame",
+      1103012.885039081,
+      21.028094924986362
+    ],
+    [
+      "render_frame",
+      1103013.045521421,
+      26.282828068360686
+    ],
+    [
+      "render_frame",
+      1103013.192120981,
+      32.927827909588814
+    ],
+    [
+      "render_frame",
+      1103013.312872872,
+      20.909519167616963
+    ],
+    [
+      "render_frame",
+      1103013.585455722,
+      21.278994157910347
+    ],
+    [
+      "render_frame",
+      1103013.737954468,
+      23.037310922518373
+    ],
+    [
+      "render_frame",
+      1103013.914246194,
+      34.807892981916666
+    ],
+    [
+      "render_frame",
+      1103014.044663543,
+      25.40712314657867
+    ],
+    [
+      "render_frame",
+      1103014.15892925,
+      24.070997955277562
+    ],
+    [
+      "render_frame",
+      1103014.287539145,
+      44.26659410819411
+    ],
+    [
+      "render_frame",
+      1103014.447169428,
+      20.706844050437212
+    ],
+    [
+      "render_frame",
+      1103014.584328158,
+      22.89723395369947
+    ],
+    [
+      "render_frame",
+      1103014.70179438,
+      20.166330970823765
+    ],
+    [
+      "render_frame",
+      1103014.811604149,
+      27.155661955475807
+    ],
+    [
+      "render_frame",
+      1103014.915468834,
+      22.145055001601577
+    ],
+    [
+      "render_frame",
+      1103015.226460024,
+      27.625452959910035
+    ],
+    [
+      "render_frame",
+      1103015.352230295,
+      31.977914972230792
+    ],
+    [
+      "render_frame",
+      1103015.474395538,
+      24.620687821879983
+    ],
+    [
+      "render_frame",
+      1103015.584294457,
+      27.425245149061084
+    ],
+    [
+      "render_frame",
+      1103015.758139393,
+      28.209061827510595
+    ],
+    [
+      "render_frame",
+      1103015.978748958,
+      37.37768693827093
+    ],
+    [
+      "render_frame",
+      1103016.131648606,
+      38.88043505139649
+    ],
+    [
+      "render_frame",
+      1103016.279469934,
+      30.328467022627592
+    ],
+    [
+      "render_frame",
+      1103016.424458187,
+      44.73126702941954
+    ],
+    [
+      "render_frame",
+      1103016.738096004,
+      24.851369904354215
+    ],
+    [
+      "render_frame",
+      1103017.526934187,
+      25.435055838897824
+    ],
+    [
+      "render_frame",
+      1103020.613295995,
+      22.592957830056548
+    ],
+    [
+      "render_frame",
+      1103022.019068438,
+      22.782854037359357
+    ]
+  ],
+  "selected_columns": {
+    "CH1": true,
+    "CH2": false,
+    "FILTER": false,
+    "RADIO": true
+  },
+  "horizontal_samples": 274846,
+  "trigger_enabled": false,
+  "trigger_source": "CH1",
+  "detail": 50,
+  "trace_style": "R\u00e1pido",
+  "temporal_paint_ms": 6.423558108508587,
+  "temporal_paint_max_ms": 56.7599309142679,
+  "temporal_prepare_ms": 12.428988935425878,
+  "render_interval_ms": 37
+}

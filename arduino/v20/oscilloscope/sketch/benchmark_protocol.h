@@ -1,4 +1,5 @@
 #pragma once
+#include "ping_words.h"
 #include "crc32_fast.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -82,16 +83,7 @@ SCOPE_FAST_HOT inline bool valid_ping(const uint8_t *p) {
         0x2d1c0bfaU,0x71604f3eU,0xb5a49382U,0xf9e8d7c6U,0x3d2c1b0aU,0x81705f4eU,0xc5b4a392U,0x09f8e7d6U,
         0x4d3c2b1aU,0x91806f5eU,0xd5c4b3a2U,
     };
-    for(size_t i=0;i<PAYLOAD_BYTES/4;++i) {
-        uint32_t actual;
-        __builtin_memcpy(&actual,p+HEADER_BYTES+i*4,4);
-        // SCP1 and the STM32 are little endian; host contract checks this too.
-#if __BYTE_ORDER__ != __ORDER_LITTLE_ENDIAN__
-        actual=__builtin_bswap32(actual);
-#endif
-        if(actual!=(seed^masks[i]))return false;
-    }
-    return true;
+    return scope_ping_words::matches(p+HEADER_BYTES,masks,seed,PAYLOAD_BYTES/4);
 }
 // DATA payload: último PING válido, errores SPI, PING inválidos,
 // transferencias cortas, último retorno y error persistente (int32), tiempos

@@ -13,6 +13,12 @@ def number(value, spec='g'):
     kind = spec[-1] if spec[-1:] in ('f', 'g', 'e') else 'g'
     return locale.toString(float(value), kind, precision)
 
+
+def measured_frequency(value):
+    """Compact frequency for measurement cards; leave storage untouched."""
+    if abs(value)<1000:return number(value,'.1f')+' Hz'
+    return number(value/1000,'.1f' if round(abs(value)/1000,2)>=100 else '.2f')+' kHz'
+
 class Formats:
     pass
 

@@ -39,6 +39,9 @@ validación física. [Arquitectura del sistema](docs/ARQUITECTURA.md) ·
 
 Conectá la entrada de un circuito y observá su voltaje a lo largo del tiempo. Escalas, posición, trigger y captura SINGLE ayudan a detenerte en la forma de onda que querés estudiar.
 
+Muestreo de hasta **2,22 MS/s en CH1 a 8 bits**, como opción experimental.
+[Tasas y alcance de las pruebas](docs/V20_222MSPS_20261107.md).
+
 [Controles y detalles de V(t)](docs/GUIA_FUNCIONES.md#vt).
 
 ## FFT · espectro de frecuencia
@@ -177,7 +180,7 @@ conda activate Python_3_13_DataScience
 python -m monitor.v20 --gui
 ```
 
-Demo permite recorrer la interfaz sin conectar una placa. Para usar el UNO Q,
+La pareja estable es V20. La nueva [V21 de desarrollo](monitor/v21/README.md) permite probar la interfaz mientras se prepara su pareja independiente para el Q. Demo permite recorrer la interfaz sin conectar una placa. Para usar el UNO Q,
 consultá la [guía de conexión y preparación](monitor/v20/README.md) y la
 [documentación de versiones y respaldos](docs/VERSIONES.md). Las tasas y modos
 dependen de la configuración y de la evidencia disponible; las capturas de esta

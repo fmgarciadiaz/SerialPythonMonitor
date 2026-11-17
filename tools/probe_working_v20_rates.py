@@ -1,5 +1,5 @@
 """Installed-only private ADC screen; retain V20 and restore its live snapshot."""
-import argparse,hashlib,json,signal,sys,time
+import argparse,hashlib,json,signal,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
@@ -8,38 +8,15 @@ from monitor.v20.io.receiver_lifecycle import ReceiverLifecycle
 from monitor.v20.receiver.unoq_acquisition import Configuration
 from monitor.v20.receiver.unoq_config_receiver import OutputReceiver
 from monitor.v20.q_support.prepare import atomic_report
-from tools.relay_wire_metrics_v19 import WireMetrics
-from tools.private_v20_pair import reserve_screen
 
-from tools.private_rate_profiles_v20 import PRIVATE_PROFILES,diagnostic_profiles
+from tools.private_rate_profiles_v20 import diagnostic_profiles
 
 
 def screen(receiver,config,seconds,progress=lambda row:None):
-    receiver.configure(config)
-    if receiver.config_applied is None or receiver.config!=config:
-        raise RuntimeError('Configuration was not confirmed')
-    metrics=WireMetrics(config.bits,config.rate,config.period,config.node_pairs,config.channels)
-    original=receiver.connection.read
-    def read():
-        data=original();metrics.feed(data);return data
-    before=receiver.decoder.pairs;receiver.connection.read=read;started=time.monotonic()
-    last_progress=started
-    try:
-        while time.monotonic()-started<seconds:
-            receiver.pump();now=time.monotonic()
-            if now-last_progress>=5:
-                status=receiver.decoder.status or {}
-                progress(dict(rate=config.rate,elapsed=now-started,samples=receiver.decoder.pairs-before,
-                    status={k:status.get(k) for k in ('dropped','fatal','queue','queue_peak','slack_ticks','send_ticks')}))
-                last_progress=now
-    finally:receiver.connection.read=original
-    samples=receiver.decoder.pairs-before;status=receiver.decoder.status or {}
-    result=metrics.report();result.update(elapsed_seconds=time.monotonic()-started,
-        validated_samples=samples,integrity_pass=samples>0 and status.get('dropped')==0 and status.get('fatal')==0,
-        dropped=status.get('dropped'),fatal=status.get('fatal'),queue_capacity=config._native.get('queue_slots',4),
-        applied_request_id=receiver.config_applied.request_id,applied_epoch=receiver.config_applied.epoch)
-    result['private_reserve']=reserve_screen(result['all'],result['queue_capacity'])
-    return result
+    # Require both elapsed time and the complete expected sample quantity.
+    from tools.trial_tcp_partial_v20 import strict_screen
+    return strict_screen(receiver, config, seconds)
+
 
 
 def main():

@@ -1,0 +1,4823 @@
+{
+  "version": 20,
+  "private": true,
+  "promoted": false,
+  "ok": false,
+  "cases": [
+    {
+      "bits": 14,
+      "rate": 40000,
+      "seconds": 10,
+      "operation_elapsed_seconds": 10.08305044285953,
+      "operation_wall_seconds": 10.08274793624878,
+      "metrics": {
+        "profile": [
+          14,
+          40000,
+          25,
+          2048,
+          2
+        ],
+        "node_budget_ticks": 51200,
+        "epoch_count": 0,
+        "all": {
+          "frames": 0,
+          "samples": 0,
+          "empty_status_frames": 0,
+          "send_nodes": 0,
+          "mean_send_margin": null,
+          "mcu_queue_peak": 0,
+          "min_slack_ticks": null,
+          "sampled_queue_max": 0,
+          "send_ticks_max": 0,
+          "send_over_budget_nodes": 0,
+          "headroom_pass": false
+        },
+        "radio_playing": {
+          "frames": 0,
+          "samples": 0,
+          "empty_status_frames": 0,
+          "send_nodes": 0,
+          "mean_send_margin": null,
+          "mcu_queue_peak": 0,
+          "min_slack_ticks": null,
+          "sampled_queue_max": 0,
+          "send_ticks_max": 0,
+          "send_over_budget_nodes": 0,
+          "headroom_pass": false
+        },
+        "phases": {},
+        "phase_events": [],
+        "phase_events_omitted": 0,
+        "slowest_node_observations": [],
+        "node_timing_note": "Eight largest previous-node sends, one observation per epoch/node start. Copy/poll are cumulative MCU maxima; prepare/check refer to previous physical batch. Same observation does not establish simultaneity or causality.",
+        "chunk_timing": {},
+        "physical_batch_mix": {
+          "acquisition:other+other": 6339
+        },
+        "physical_batch_mix_omitted": 0,
+        "final_rf_followed_by_idle": {},
+        "wav_rf_max_consecutive_batches": {},
+        "stop_roundtrips": [],
+        "stop_pending_count": 0,
+        "stop_observations_omitted": 0,
+        "wav_chunk_timing": null,
+        "ordinary_timing_valid": true,
+        "performance_acceptance_eligible": true,
+        "spi_batch_timing": {
+          "histogram_upper_bounds_exclusive_us": [
+            5,
+            10,
+            20,
+            50,
+            100,
+            200,
+            500,
+            1000,
+            5000
+          ],
+          "groups": [],
+          "omitted_batches": 0,
+          "note": "Fields describe previous physical batch. Dedup by epoch/sequence//2; only batches containing target native RF/status are covered. Phase/mix are host observations, not causal attribution."
+        },
+        "ack_batch_timing": {
+          "groups": [],
+          "matched_replies": 0,
+          "unmatched_replies": 0,
+          "pending": 0,
+          "evicted": 0,
+          "omitted_groups": 0,
+          "note": "Native half 1 metadata, categorized by same-batch WAV reply id/session. prepare/check describe prior iteration; check includes decode_pair and command processing, not IRQ-lock duration alone. No WAV ACK does not mean no command. Lifecycle reply counters include non-target profiles; timing groups only target RF. ACK-only and RF+ACK pairs lack coverage."
+        },
+        "raw_chunk_ack_latency": {
+          "enabled": false,
+          "matched": 0,
+          "raw_max_ms": 0.0,
+          "raw_mean_ms": null,
+          "decoded": 0,
+          "decode_max_ms": 0.0,
+          "pending_sends": 0,
+          "pending_decode": 0,
+          "omitted": 0,
+          "slow": [],
+          "note": "Complete-frame socket read time versus entry to decoder event handling; correlated CHUNK ids/session, normal receiver validation unchanged"
+        },
+        "phase_caveat": "Host observation boundaries, not MCU event timestamps. Sampled queue is a lower bound; cumulative peak remains acceptance gate. Send counters refer to previous node. Retune is not visible on this wire.",
+        "pending_bytes": 0,
+        "tcp_fifo_headroom_measured": false,
+        "frame_kinds": {
+          "15": 12679
+        },
+        "radio_playing_frame_kinds": {},
+        "sent_commands": {},
+        "radio_playing_sent_commands": {},
+        "note": "MCU queue/slack/send counters; send weighted once per complete node start. Cumulative MCU peak includes startup.",
+        "elapsed_seconds": 10.04311893414706,
+        "validated_samples": 400134,
+        "required_samples": 400000,
+        "duration_pass": true,
+        "quantity_pass": true,
+        "dropped": 0,
+        "fatal": 0,
+        "queue_capacity": 4,
+        "applied_request_id": 3757102494,
+        "applied_epoch": 1,
+        "private_reserve": {
+          "publicly_accepted": false,
+          "capacity": 4,
+          "legacy_headroom_pass": false,
+          "free_at_peak": 4,
+          "passes": false,
+          "criterion": "Mean margin >=10%, cumulative peak strictly below half capacity, positive slack; private screen only"
+        },
+        "integrity_pass": true
+      }
+    },
+    {
+      "bits": 8,
+      "rate": 2388059,
+      "seconds": 20,
+      "operation_elapsed_seconds": 20.07221357501112,
+      "operation_wall_seconds": 20.071594715118408,
+      "metrics": {
+        "profile": [
+          8,
+          2388059,
+          67,
+          3488,
+          1
+        ],
+        "node_budget_ticks": 233696,
+        "epoch_count": 1,
+        "all": {
+          "frames": 54773,
+          "samples": 47762056,
+          "empty_status_frames": 0,
+          "send_nodes": 13693,
+          "mean_send_margin": 0.020237664562409496,
+          "mcu_queue_peak": 6,
+          "min_slack_ticks": 115824,
+          "sampled_queue_max": 5,
+          "send_ticks_max": 341576,
+          "send_over_budget_nodes": 2253,
+          "headroom_pass": false
+        },
+        "radio_playing": {
+          "frames": 0,
+          "samples": 0,
+          "empty_status_frames": 0,
+          "send_nodes": 0,
+          "mean_send_margin": null,
+          "mcu_queue_peak": 0,
+          "min_slack_ticks": null,
+          "sampled_queue_max": 0,
+          "send_ticks_max": 0,
+          "send_over_budget_nodes": 0,
+          "headroom_pass": false
+        },
+        "phases": {
+          "acquisition": {
+            "frames": 54773,
+            "samples": 47762056,
+            "empty_status_frames": 0,
+            "send_nodes": 13693,
+            "mean_send_margin": 0.020237664562409496,
+            "mcu_queue_peak": 6,
+            "min_slack_ticks": 115824,
+            "sampled_queue_max": 5,
+            "send_ticks_max": 341576,
+            "send_over_budget_nodes": 2253,
+            "headroom_pass": false
+          }
+        },
+        "phase_events": [
+          {
+            "kind": "first_rf_in_phase",
+            "phase": "acquisition",
+            "snapshot": {
+              "epoch": "2",
+              "node": 0,
+              "index": 0,
+              "queue": 1,
+              "queue_peak": 1,
+              "slack_min_ticks": 183028
+            }
+          },
+          {
+            "kind": "cumulative_peak",
+            "phase": "acquisition",
+            "previous_peak": null,
+            "snapshot": {
+              "epoch": "2",
+              "node": 0,
+              "index": 0,
+              "queue": 1,
+              "queue_peak": 1,
+              "slack_min_ticks": 183028,
+              "copy_max_ticks": 38353,
+              "poll_max_ticks": 64646,
+              "previous_node_send_ticks": 0,
+              "previous_batch_prepare_us": 105,
+              "previous_batch_check_us": 69,
+              "previous_batch_origin": "unknown"
+            },
+            "host_observed_at": 1294242.278472104,
+            "recent_chunks": []
+          },
+          {
+            "kind": "cumulative_peak",
+            "phase": "acquisition",
+            "previous_peak": 1,
+            "snapshot": {
+              "epoch": "2",
+              "node": 1,
+              "index": 3488,
+              "queue": 1,
+              "queue_peak": 2,
+              "slack_min_ticks": 183028,
+              "copy_max_ticks": 38594,
+              "poll_max_ticks": 95988,
+              "previous_node_send_ticks": 234047,
+              "previous_batch_prepare_us": 48,
+              "previous_batch_check_us": 54,
+              "previous_batch_origin": "same_epoch_profile"
+            },
+            "host_observed_at": 1294242.279784622,
+            "recent_chunks": []
+          },
+          {
+            "kind": "cumulative_peak",
+            "phase": "acquisition",
+            "previous_peak": 2,
+            "snapshot": {
+              "epoch": "2",
+              "node": 7132,
+              "index": 24876416,
+              "queue": 2,
+              "queue_peak": 3,
+              "slack_min_ticks": 131023,
+              "copy_max_ticks": 39798,
+              "poll_max_ticks": 112067,
+              "previous_node_send_ticks": 297887,
+              "previous_batch_prepare_us": 48,
+              "previous_batch_check_us": 54,
+              "previous_batch_origin": "same_epoch_profile"
+            },
+            "host_observed_at": 1294252.704150131,
+            "recent_chunks": []
+          },
+          {
+            "kind": "cumulative_peak",
+            "phase": "acquisition",
+            "previous_peak": 3,
+            "snapshot": {
+              "epoch": "2",
+              "node": 7134,
+              "index": 24883392,
+              "queue": 3,
+              "queue_peak": 4,
+              "slack_min_ticks": 131023,
+              "copy_max_ticks": 39798,
+              "poll_max_ticks": 112067,
+              "previous_node_send_ticks": 324223,
+              "previous_batch_prepare_us": 64,
+              "previous_batch_check_us": 305,
+              "previous_batch_origin": "same_epoch_profile"
+            },
+            "host_observed_at": 1294252.708430035,
+            "recent_chunks": []
+          },
+          {
+            "kind": "cumulative_peak",
+            "phase": "acquisition",
+            "previous_peak": 4,
+            "snapshot": {
+              "epoch": "2",
+              "node": 7141,
+              "index": 24907808,
+              "queue": 4,
+              "queue_peak": 5,
+              "slack_min_ticks": 131023,
+              "copy_max_ticks": 39798,
+              "poll_max_ticks": 112067,
+              "previous_node_send_ticks": 301460,
+              "previous_batch_prepare_us": 54,
+              "previous_batch_check_us": 48,
+              "previous_batch_origin": "same_epoch_profile"
+            },
+            "host_observed_at": 1294252.719288188,
+            "recent_chunks": []
+          },
+          {
+            "kind": "cumulative_peak",
+            "phase": "acquisition",
+            "previous_peak": 5,
+            "snapshot": {
+              "epoch": "2",
+              "node": 7152,
+              "index": 24946176,
+              "queue": 5,
+              "queue_peak": 6,
+              "slack_min_ticks": 130451,
+              "copy_max_ticks": 39798,
+              "poll_max_ticks": 112067,
+              "previous_node_send_ticks": 309890,
+              "previous_batch_prepare_us": 48,
+              "previous_batch_check_us": 54,
+              "previous_batch_origin": "same_epoch_profile"
+            },
+            "host_observed_at": 1294252.736805608,
+            "recent_chunks": []
+          }
+        ],
+        "phase_events_omitted": 0,
+        "slowest_node_observations": [
+          {
+            "epoch": "2",
+            "node": 7133,
+            "index": 24879904,
+            "queue": 2,
+            "queue_peak": 3,
+            "slack_min_ticks": 131023,
+            "copy_max_ticks": 39798,
+            "poll_max_ticks": 112067,
+            "previous_node_send_ticks": 341576,
+            "previous_batch_prepare_us": 48,
+            "previous_batch_check_us": 64,
+            "previous_batch_origin": "same_epoch_profile",
+            "phase": "acquisition"
+          },
+          {
+            "epoch": "2",
+            "node": 7134,
+            "index": 24883392,
+            "queue": 3,
+            "queue_peak": 4,
+            "slack_min_ticks": 131023,
+            "copy_max_ticks": 39798,
+            "poll_max_ticks": 112067,
+            "previous_node_send_ticks": 324223,
+            "previous_batch_prepare_us": 64,
+            "previous_batch_check_us": 305,
+            "previous_batch_origin": "same_epoch_profile",
+            "phase": "acquisition"
+          },
+          {
+            "epoch": "2",
+            "node": 7152,
+            "index": 24946176,
+            "queue": 5,
+            "queue_peak": 6,
+            "slack_min_ticks": 130451,
+            "copy_max_ticks": 39798,
+            "poll_max_ticks": 112067,
+            "previous_node_send_ticks": 309890,
+            "previous_batch_prepare_us": 48,
+            "previous_batch_check_us": 54,
+            "previous_batch_origin": "same_epoch_profile",
+            "phase": "acquisition"
+          },
+          {
+            "epoch": "2",
+            "node": 11975,
+            "index": 41768800,
+            "queue": 5,
+            "queue_peak": 6,
+            "slack_min_ticks": 115824,
+            "copy_max_ticks": 39798,
+            "poll_max_ticks": 112183,
+            "previous_node_send_ticks": 304232,
+            "previous_batch_prepare_us": 48,
+            "previous_batch_check_us": 48,
+            "previous_batch_origin": "same_epoch_profile",
+            "phase": "acquisition"
+          },
+          {
+            "epoch": "2",
+            "node": 7141,
+            "index": 24907808,
+            "queue": 4,
+            "queue_peak": 5,
+            "slack_min_ticks": 131023,
+            "copy_max_ticks": 39798,
+            "poll_max_ticks": 112067,
+            "previous_node_send_ticks": 301460,
+            "previous_batch_prepare_us": 54,
+            "previous_batch_check_us": 48,
+            "previous_batch_origin": "same_epoch_profile",
+            "phase": "acquisition"
+          },
+          {
+            "epoch": "2",
+            "node": 7351,
+            "index": 25640288,
+            "queue": 5,
+            "queue_peak": 6,
+            "slack_min_ticks": 117147,
+            "copy_max_ticks": 39798,
+            "poll_max_ticks": 112067,
+            "previous_node_send_ticks": 301188,
+            "previous_batch_prepare_us": 48,
+            "previous_batch_check_us": 48,
+            "previous_batch_origin": "same_epoch_profile",
+            "phase": "acquisition"
+          },
+          {
+            "epoch": "2",
+            "node": 7400,
+            "index": 25811200,
+            "queue": 5,
+            "queue_peak": 6,
+            "slack_min_ticks": 117147,
+            "copy_max_ticks": 39798,
+            "poll_max_ticks": 112067,
+            "previous_node_send_ticks": 301033,
+            "previous_batch_prepare_us": 48,
+            "previous_batch_check_us": 48,
+            "previous_batch_origin": "same_epoch_profile",
+            "phase": "acquisition"
+          },
+          {
+            "epoch": "2",
+            "node": 7548,
+            "index": 26327424,
+            "queue": 5,
+            "queue_peak": 6,
+            "slack_min_ticks": 117147,
+            "copy_max_ticks": 39798,
+            "poll_max_ticks": 112067,
+            "previous_node_send_ticks": 300775,
+            "previous_batch_prepare_us": 48,
+            "previous_batch_check_us": 48,
+            "previous_batch_origin": "same_epoch_profile",
+            "phase": "acquisition"
+          }
+        ],
+        "node_timing_note": "Eight largest previous-node sends, one observation per epoch/node start. Copy/poll are cumulative MCU maxima; prepare/check refer to previous physical batch. Same observation does not establish simultaneity or causality.",
+        "chunk_timing": {},
+        "physical_batch_mix": {
+          "acquisition:rf+rf": 27386
+        },
+        "physical_batch_mix_omitted": 0,
+        "final_rf_followed_by_idle": {},
+        "wav_rf_max_consecutive_batches": {},
+        "stop_roundtrips": [],
+        "stop_pending_count": 0,
+        "stop_observations_omitted": 0,
+        "wav_chunk_timing": null,
+        "ordinary_timing_valid": true,
+        "performance_acceptance_eligible": true,
+        "spi_batch_timing": {
+          "histogram_upper_bounds_exclusive_us": [
+            5,
+            10,
+            20,
+            50,
+            100,
+            200,
+            500,
+            1000,
+            5000
+          ],
+          "groups": [
+            {
+              "observed_phase": "acquisition",
+              "previous_batch": "acquisition:rf+rf",
+              "previous_origin": "same_epoch_profile",
+              "prepare": {
+                "count": 27386,
+                "total_us": 2055647,
+                "min_us": 48,
+                "max_us": 349,
+                "zero_count": 0,
+                "histogram": [
+                  0,
+                  0,
+                  0,
+                  11420,
+                  15280,
+                  229,
+                  457,
+                  0,
+                  0,
+                  0
+                ],
+                "mean_us": 75.06196596801286
+              },
+              "check": {
+                "count": 27386,
+                "total_us": 1366319,
+                "min_us": 48,
+                "max_us": 306,
+                "zero_count": 0,
+                "histogram": [
+                  0,
+                  0,
+                  0,
+                  23788,
+                  3522,
+                  0,
+                  76,
+                  0,
+                  0,
+                  0
+                ],
+                "mean_us": 49.89114876214124
+              }
+            },
+            {
+              "observed_phase": "acquisition",
+              "previous_batch": "unknown",
+              "previous_origin": "unknown",
+              "prepare": {
+                "count": 1,
+                "total_us": 105,
+                "min_us": 105,
+                "max_us": 105,
+                "zero_count": 0,
+                "histogram": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "mean_us": 105.0
+              },
+              "check": {
+                "count": 1,
+                "total_us": 69,
+                "min_us": 69,
+                "max_us": 69,
+                "zero_count": 0,
+                "histogram": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "mean_us": 69.0
+              }
+            }
+          ],
+          "omitted_batches": 0,
+          "note": "Fields describe previous physical batch. Dedup by epoch/sequence//2; only batches containing target native RF/status are covered. Phase/mix are host observations, not causal attribution."
+        },
+        "ack_batch_timing": {
+          "groups": [
+            {
+              "phase": "acquisition",
+              "ack_command": "no_wav_ack",
+              "reason": 0,
+              "prepare": {
+                "count": 27386,
+                "total_us": 2055704,
+                "min_us": 48,
+                "max_us": 349,
+                "zero_count": 0,
+                "histogram": [
+                  0,
+                  0,
+                  0,
+                  11419,
+                  15280,
+                  230,
+                  457,
+                  0,
+                  0,
+                  0
+                ],
+                "mean_us": 75.06404732344994
+              },
+              "check": {
+                "count": 27386,
+                "total_us": 1366340,
+                "min_us": 48,
+                "max_us": 306,
+                "zero_count": 0,
+                "histogram": [
+                  0,
+                  0,
+                  0,
+                  23787,
+                  3523,
+                  0,
+                  76,
+                  0,
+                  0,
+                  0
+                ],
+                "mean_us": 49.89191557730227
+              }
+            }
+          ],
+          "matched_replies": 0,
+          "unmatched_replies": 0,
+          "pending": 0,
+          "evicted": 0,
+          "omitted_groups": 0,
+          "note": "Native half 1 metadata, categorized by same-batch WAV reply id/session. prepare/check describe prior iteration; check includes decode_pair and command processing, not IRQ-lock duration alone. No WAV ACK does not mean no command. Lifecycle reply counters include non-target profiles; timing groups only target RF. ACK-only and RF+ACK pairs lack coverage."
+        },
+        "raw_chunk_ack_latency": {
+          "enabled": false,
+          "matched": 0,
+          "raw_max_ms": 0.0,
+          "raw_mean_ms": null,
+          "decoded": 0,
+          "decode_max_ms": 0.0,
+          "pending_sends": 0,
+          "pending_decode": 0,
+          "omitted": 0,
+          "slow": [],
+          "note": "Complete-frame socket read time versus entry to decoder event handling; correlated CHUNK ids/session, normal receiver validation unchanged"
+        },
+        "phase_caveat": "Host observation boundaries, not MCU event timestamps. Sampled queue is a lower bound; cumulative peak remains acceptance gate. Send counters refer to previous node. Retune is not visible on this wire.",
+        "pending_bytes": 0,
+        "tcp_fifo_headroom_measured": false,
+        "frame_kinds": {
+          "20": 54773
+        },
+        "radio_playing_frame_kinds": {},
+        "sent_commands": {},
+        "radio_playing_sent_commands": {},
+        "note": "MCU queue/slack/send counters; send weighted once per complete node start. Cumulative MCU peak includes startup.",
+        "elapsed_seconds": 20.01927639497444,
+        "validated_samples": 47762056,
+        "required_samples": 47761195,
+        "duration_pass": true,
+        "quantity_pass": true,
+        "dropped": 0,
+        "fatal": 0,
+        "queue_capacity": 16,
+        "applied_request_id": 3757102505,
+        "applied_epoch": 2,
+        "private_reserve": {
+          "publicly_accepted": false,
+          "capacity": 16,
+          "legacy_headroom_pass": false,
+          "free_at_peak": 10,
+          "passes": false,
+          "criterion": "Mean margin >=10%, cumulative peak strictly below half capacity, positive slack; private screen only"
+        },
+        "integrity_pass": true
+      }
+    },
+    {
+      "bits": 8,
+      "rate": 2388059,
+      "a0_rate": 40000,
+      "seconds": 20,
+      "scenario": "native_gui_radio_a0_after_rf",
+      "metrics": {
+        "integrity_pass": false,
+        "gui": {
+          "started": 1794521772.954974,
+          "stages": [
+            {
+              "stage": "connect_requested",
+              "elapsed": 0.8674176470376551,
+              "fft_metrics": {
+                "completed": 0,
+                "wall_max_ms": 0.0,
+                "first_completed_at": null
+              },
+              "fft_live_seconds": null,
+              "fft_costs_ms": [],
+              "fft_deferred": 0,
+              "fft_crop_active": false,
+              "render_metrics": {
+                "frames": 0,
+                "wall_seconds": 0.0,
+                "cpu_seconds": 0.0,
+                "max_wall_ms": 0.0,
+                "heartbeat_gap_max_ms": 762.3835748527199
+              },
+              "process_cpu_seconds": 3.892743,
+              "samples": 0,
+              "paint_events": 3,
+              "temporal_paints": {
+                "events": 3,
+                "new_data": 0,
+                "last_epoch": null
+              },
+              "temporal_prepare_ms": 0.0,
+              "time_window_samples": 9000,
+              "time_axis": true,
+              "trace_style": "R\u00e1pido",
+              "trace_mode": "Escal\u00f3n",
+              "applied_configuration": {
+                "bits": 14,
+                "rate": 40000,
+                "channels": 2
+              },
+              "exposed": true,
+              "radio_samples": 0,
+              "batch_processing_count": 0,
+              "pending_gui": 0,
+              "rf_ipc_kind": null,
+              "pending_dsp": 0,
+              "pending_gui_peak": 0,
+              "pending_dsp_peak": 0,
+              "gui_delay_max_ms": 0.0,
+              "retained_seconds": 0.0,
+              "radio_playing_seconds": null,
+              "wav_active": false,
+              "radio_a0": false,
+              "generator_mode": 7,
+              "radio_generator_visible": true,
+              "radio_eq_visible": true,
+              "radio_controls_visible": true,
+              "synth_transition": {
+                "phase": "idle",
+                "requested_at": null,
+                "playing_at": null,
+                "stop_requested_at": null,
+                "stopped_at": null,
+                "session": null,
+                "played": 0,
+                "prepare_timeout": 120.0,
+                "hold_seconds": 5,
+                "stop_timeout": 10.0,
+                "hold_completed": false,
+                "complete": false,
+                "voice_observations": 0,
+                "voice_min": null,
+                "voice_max": null
+              },
+              "synth_preparation": {
+                "request_pending": false,
+                "task_present": false,
+                "task_done": null,
+                "active": false,
+                "requested_rate": null,
+                "active_rate": null,
+                "synth_process_created": false
+              },
+              "synth_source": null,
+              "radio_a0_diagnostics": null,
+              "radio_generator_status": "Audio de RADIO \u2192 A0 \u00b7 20/40 kHz",
+              "radio_status": "RADIO \u00b7 mono \u00b7 salida 40 kHz",
+              "rf_history_samples": 0,
+              "display_curve_points": {
+                "CH1": 0,
+                "CH2": 0,
+                "FILTER": 0,
+                "RADIO": 0
+              },
+              "finite_curve_points": {
+                "CH1": 0,
+                "CH2": 0,
+                "FILTER": 0,
+                "RADIO": 0
+              },
+              "spectral_last_end": null,
+              "fft_finite_points": [],
+              "heatmap_finite_pixels": [
+                0,
+                0
+              ],
+              "heatmap_nonempty": [
+                false,
+                false
+              ],
+              "raster_published": 0,
+              "raster_visible": false,
+              "raster_worker_ms": 0,
+              "raster_capture_points": {},
+              "raster_worker_nice": null,
+              "raster_error": null,
+              "raster_busy": false,
+              "raster_rejected": 0,
+              "raster_last_rejection": [],
+              "temporal_paint_ms": 29.005410091485828,
+              "temporal_paint_max_ms": 38.395681884139776,
+              "render_interval_ms": 49,
+              "detail": 50,
+              "trigger_enabled": false,
+              "scan_not_before_sample": -1,
+              "status": "Aplicando adquisici\u00f3n\u2026"
+            },
+            {
+              "stage": "radio_play",
+              "elapsed": 3.4716238870751113,
+              "fft_metrics": {
+                "completed": 0,
+                "wall_max_ms": 0.0,
+                "first_completed_at": null
+              },
+              "fft_live_seconds": null,
+              "fft_costs_ms": [],
+              "fft_deferred": 0,
+              "fft_crop_active": false,
+              "render_metrics": {
+                "frames": 56,
+                "wall_seconds": 0.023713963804766536,
+                "cpu_seconds": 0.021721802999999262,
+                "max_wall_ms": 11.106651974841952,
+                "heartbeat_gap_max_ms": 762.3835748527199
+              },
+              "process_cpu_seconds": 5.202339,
+              "samples": 55808,
+              "paint_events": 8,
+              "temporal_paints": {
+                "events": 8,
+                "new_data": 0,
+                "last_epoch": null
+              },
+              "temporal_prepare_ms": 10.906073031947017,
+              "time_window_samples": 537313,
+              "time_axis": true,
+              "trace_style": "R\u00e1pido",
+              "trace_mode": "Escal\u00f3n",
+              "applied_configuration": {
+                "bits": 8,
+                "rate": 2388059,
+                "channels": 1
+              },
+              "exposed": true,
+              "radio_samples": 0,
+              "batch_processing_count": 3,
+              "pending_gui": 1,
+              "rf_ipc_kind": "RawRfBatch",
+              "pending_dsp": 0,
+              "pending_gui_peak": 3,
+              "pending_dsp_peak": 0,
+              "gui_delay_max_ms": 37.41152002476156,
+              "retained_seconds": 0.02154385,
+              "radio_playing_seconds": null,
+              "wav_active": false,
+              "radio_a0": false,
+              "generator_mode": 7,
+              "radio_generator_visible": true,
+              "radio_eq_visible": true,
+              "radio_controls_visible": true,
+              "synth_transition": {
+                "phase": "idle",
+                "requested_at": null,
+                "playing_at": null,
+                "stop_requested_at": null,
+                "stopped_at": null,
+                "session": null,
+                "played": 0,
+                "prepare_timeout": 120.0,
+                "hold_seconds": 5,
+                "stop_timeout": 10.0,
+                "hold_completed": false,
+                "complete": false,
+                "voice_observations": 0,
+                "voice_min": null,
+                "voice_max": null
+              },
+              "synth_preparation": {
+                "request_pending": false,
+                "task_present": false,
+                "task_done": null,
+                "active": false,
+                "requested_rate": null,
+                "active_rate": null,
+                "synth_process_created": false
+              },
+              "synth_source": null,
+              "radio_a0_diagnostics": null,
+              "radio_generator_status": "RADIO encendida \u00b7 40 kHz \u00b7 A0 detenido",
+              "radio_status": "RADIO esperando muestras de CH1",
+              "rf_history_samples": 55808,
+              "display_curve_points": {
+                "CH1": 6897,
+                "CH2": 0,
+                "FILTER": 0,
+                "RADIO": 0
+              },
+              "finite_curve_points": {
+                "CH1": 6897,
+                "CH2": 0,
+                "FILTER": 0,
+                "RADIO": 0
+              },
+              "spectral_last_end": null,
+              "fft_finite_points": [],
+              "heatmap_finite_pixels": [
+                0,
+                0
+              ],
+              "heatmap_nonempty": [
+                false,
+                false
+              ],
+              "raster_published": 0,
+              "raster_visible": false,
+              "raster_worker_ms": 0.0,
+              "raster_capture_points": {
+                "CH1": 3449
+              },
+              "raster_worker_nice": null,
+              "raster_error": null,
+              "raster_busy": false,
+              "raster_rejected": 0,
+              "raster_last_rejection": [],
+              "temporal_paint_ms": 0.0,
+              "temporal_paint_max_ms": 38.395681884139776,
+              "render_interval_ms": 33,
+              "detail": 50,
+              "trigger_enabled": false,
+              "scan_not_before_sample": 10464,
+              "status": "Activo \u00b7 SPI \u00b7 8 bits \u00b7 2.388,06 kHz"
+            },
+            {
+              "stage": "periodic",
+              "elapsed": 5.076483148150146,
+              "fft_metrics": {
+                "completed": 0,
+                "wall_max_ms": 0.0,
+                "first_completed_at": null
+              },
+              "fft_live_seconds": null,
+              "fft_costs_ms": [],
+              "fft_deferred": 0,
+              "fft_crop_active": false,
+              "render_metrics": {
+                "frames": 69,
+                "wall_seconds": 0.2357253145892173,
+                "cpu_seconds": 0.2188573019999991,
+                "max_wall_ms": 28.979868162423372,
+                "heartbeat_gap_max_ms": 762.3835748527199
+              },
+              "process_cpu_seconds": 7.272601,
+              "samples": 4095784,
+              "paint_events": 29,
+              "temporal_paints": {
+                "events": 29,
+                "new_data": 14,
+                "last_epoch": 3344992
+              },
+              "temporal_prepare_ms": 28.82326301187277,
+              "time_window_samples": 537313,
+              "time_axis": true,
+              "trace_style": "R\u00e1pido",
+              "trace_mode": "Escal\u00f3n",
+              "applied_configuration": {
+                "bits": 8,
+                "rate": 2388059,
+                "channels": 1
+              },
+              "exposed": true,
+              "radio_samples": 14193,
+              "batch_processing_count": 77,
+              "pending_gui": 3,
+              "rf_ipc_kind": "RawRfBatch",
+              "pending_dsp": 1,
+              "pending_gui_peak": 9,
+              "pending_dsp_peak": 2,
+              "gui_delay_max_ms": 218.6183671001345,
+              "retained_seconds": 0.06280580000000002,
+              "radio_playing_seconds": null,
+              "wav_active": false,
+              "radio_a0": false,
+              "generator_mode": 7,
+              "radio_generator_visible": true,
+              "radio_eq_visible": true,
+              "radio_controls_visible": true,
+              "synth_transition": {
+                "phase": "idle",
+                "requested_at": null,
+                "playing_at": null,
+                "stop_requested_at": null,
+                "stopped_at": null,
+                "session": null,
+                "played": 0,
+                "prepare_timeout": 120.0,
+                "hold_seconds": 5,
+                "stop_timeout": 10.0,
+                "hold_completed": false,
+                "complete": false,
+                "voice_observations": 0,
+                "voice_min": null,
+                "voice_max": null
+              },
+              "synth_preparation": {
+                "request_pending": false,
+                "task_present": false,
+                "task_done": null,
+                "active": false,
+                "requested_rate": null,
+                "active_rate": null,
+                "synth_process_created": false
+              },
+              "synth_source": null,
+              "radio_a0_diagnostics": null,
+              "radio_generator_status": "RADIO encendida \u00b7 40 kHz \u00b7 A0 detenido",
+              "radio_status": "RADIO 40 kHz \u00b7 7444 muestras",
+              "rf_history_samples": 4095784,
+              "display_curve_points": {
+                "CH1": 7285,
+                "CH2": 0,
+                "FILTER": 0,
+                "RADIO": 3233
+              },
+              "finite_curve_points": {
+                "CH1": 7285,
+                "CH2": 0,
+                "FILTER": 0,
+                "RADIO": 3233
+              },
+              "spectral_last_end": null,
+              "fft_finite_points": [],
+              "heatmap_finite_pixels": [
+                0,
+                0
+              ],
+              "heatmap_nonempty": [
+                false,
+                false
+              ],
+              "raster_published": 0,
+              "raster_visible": false,
+              "raster_worker_ms": 0.0,
+              "raster_capture_points": {
+                "CH1": 3643,
+                "RADIO": 1617
+              },
+              "raster_worker_nice": null,
+              "raster_error": null,
+              "raster_busy": false,
+              "raster_rejected": 0,
+              "raster_last_rejection": [],
+              "temporal_paint_ms": 23.10402184180566,
+              "temporal_paint_max_ms": 38.395681884139776,
+              "render_interval_ms": 92,
+              "detail": 50,
+              "trigger_enabled": false,
+              "scan_not_before_sample": 10464,
+              "status": "Activo \u00b7 SPI \u00b7 8 bits \u00b7 2.388,06 kHz",
+              "paint_fps_interval": 5.712758515542622
+            },
+            {
+              "stage": "radio_a0_play",
+              "elapsed": 7.0390860410407186,
+              "fft_metrics": {
+                "completed": 0,
+                "wall_max_ms": 0.0,
+                "first_completed_at": null
+              },
+              "fft_live_seconds": null,
+              "fft_costs_ms": [],
+              "fft_deferred": 0,
+              "fft_crop_active": false,
+              "render_metrics": {
+                "frames": 91,
+                "wall_seconds": 0.25689078751020133,
+                "cpu_seconds": 0.2384513239999997,
+                "max_wall_ms": 28.979868162423372,
+                "heartbeat_gap_max_ms": 762.3835748527199
+              },
+              "process_cpu_seconds": 8.967195,
+              "samples": 8897016,
+              "paint_events": 29,
+              "temporal_paints": {
+                "events": 29,
+                "new_data": 14,
+                "last_epoch": 3344992
+              },
+              "temporal_prepare_ms": 24.499773560091853,
+              "time_window_samples": 537313,
+              "time_axis": true,
+              "trace_style": "R\u00e1pido",
+              "trace_mode": "Escal\u00f3n",
+              "applied_configuration": {
+                "bits": 8,
+                "rate": 2388059,
+                "channels": 1
+              },
+              "exposed": false,
+              "radio_samples": 94613,
+              "batch_processing_count": 175,
+              "pending_gui": 0,
+              "rf_ipc_kind": "RawRfBatch",
+              "pending_dsp": 0,
+              "pending_gui_peak": 9,
+              "pending_dsp_peak": 2,
+              "gui_delay_max_ms": 218.6183671001345,
+              "retained_seconds": 2.7755575615628914e-17,
+              "radio_playing_seconds": null,
+              "wav_active": true,
+              "radio_a0": true,
+              "generator_mode": 7,
+              "radio_generator_visible": true,
+              "radio_eq_visible": true,
+              "radio_controls_visible": true,
+              "synth_transition": {
+                "phase": "idle",
+                "requested_at": null,
+                "playing_at": null,
+                "stop_requested_at": null,
+                "stopped_at": null,
+                "session": null,
+                "played": 0,
+                "prepare_timeout": 120.0,
+                "hold_seconds": 5,
+                "stop_timeout": 10.0,
+                "hold_completed": false,
+                "complete": false,
+                "voice_observations": 0,
+                "voice_min": null,
+                "voice_max": null
+              },
+              "synth_preparation": {
+                "request_pending": false,
+                "task_present": false,
+                "task_done": null,
+                "active": false,
+                "requested_rate": null,
+                "active_rate": null,
+                "synth_process_created": false
+              },
+              "synth_source": null,
+              "radio_a0_diagnostics": {
+                "input_source": "RADIO",
+                "rate": 40000,
+                "played": 0,
+                "accepted": 0,
+                "pcm_transport": null,
+                "transport_underrun": null,
+                "delivery": {
+                  "feed_gap_max_ms": 0.0,
+                  "chunk_gap_max_ms": 0.0,
+                  "audio_waits": 0,
+                  "transport_max_ms": {},
+                  "feed_age_ms": null,
+                  "chunk_age_ms": null,
+                  "events": []
+                },
+                "buffered_samples": 0,
+                "buffer_minimum": null,
+                "retunes": 0,
+                "error": null,
+                "closed": false,
+                "transition_silence_samples": 0,
+                "loop_score": 0.0,
+                "loop_hits": 0
+              },
+              "radio_generator_status": "Preparando audio de RADIO\u2026",
+              "radio_status": "RADIO 40 kHz \u00b7 91254 muestras",
+              "rf_history_samples": 8897016,
+              "display_curve_points": {
+                "CH1": 7259,
+                "CH2": 0,
+                "FILTER": 0,
+                "RADIO": 5395
+              },
+              "finite_curve_points": {
+                "CH1": 7259,
+                "CH2": 0,
+                "FILTER": 0,
+                "RADIO": 5395
+              },
+              "spectral_last_end": null,
+              "fft_finite_points": [],
+              "heatmap_finite_pixels": [
+                0,
+                0
+              ],
+              "heatmap_nonempty": [
+                false,
+                false
+              ],
+              "raster_published": 0,
+              "raster_visible": false,
+              "raster_worker_ms": 0.0,
+              "raster_capture_points": {
+                "CH1": 3630,
+                "RADIO": 9000
+              },
+              "raster_worker_nice": null,
+              "raster_error": null,
+              "raster_busy": false,
+              "raster_rejected": 0,
+              "raster_last_rejection": [],
+              "temporal_paint_ms": 23.10402184180566,
+              "temporal_paint_max_ms": 38.395681884139776,
+              "render_interval_ms": 92,
+              "detail": 50,
+              "trigger_enabled": false,
+              "scan_not_before_sample": 10464,
+              "status": "Activo \u00b7 SPI \u00b7 8 bits \u00b7 2.388,06 kHz"
+            },
+            {
+              "stage": "before_close",
+              "elapsed": 8.13865565508604,
+              "fft_metrics": {
+                "completed": 0,
+                "wall_max_ms": 0.0,
+                "first_completed_at": null
+              },
+              "fft_live_seconds": null,
+              "fft_costs_ms": [],
+              "fft_deferred": 0,
+              "fft_crop_active": false,
+              "render_metrics": {
+                "frames": 103,
+                "wall_seconds": 0.2573883046861738,
+                "cpu_seconds": 0.23895713499999793,
+                "max_wall_ms": 28.979868162423372,
+                "heartbeat_gap_max_ms": 762.3835748527199
+              },
+              "process_cpu_seconds": 9.414659,
+              "samples": 10273032,
+              "paint_events": 29,
+              "temporal_paints": {
+                "events": 29,
+                "new_data": 14,
+                "last_epoch": 3344992
+              },
+              "temporal_prepare_ms": 24.499773560091853,
+              "time_window_samples": 537313,
+              "time_axis": true,
+              "trace_style": "R\u00e1pido",
+              "trace_mode": "Escal\u00f3n",
+              "applied_configuration": {
+                "bits": 8,
+                "rate": 2388059,
+                "channels": 1
+              },
+              "exposed": false,
+              "radio_samples": 117662,
+              "batch_processing_count": 205,
+              "pending_gui": 0,
+              "rf_ipc_kind": "RawRfBatch",
+              "pending_dsp": 0,
+              "pending_gui_peak": 9,
+              "pending_dsp_peak": 3,
+              "gui_delay_max_ms": 218.6183671001345,
+              "retained_seconds": 2.42861286636753e-17,
+              "radio_playing_seconds": null,
+              "wav_active": false,
+              "radio_a0": false,
+              "generator_mode": 7,
+              "radio_generator_visible": true,
+              "radio_eq_visible": true,
+              "radio_controls_visible": true,
+              "synth_transition": {
+                "phase": "idle",
+                "requested_at": null,
+                "playing_at": null,
+                "stop_requested_at": null,
+                "stopped_at": null,
+                "session": null,
+                "played": 0,
+                "prepare_timeout": 120.0,
+                "hold_seconds": 5,
+                "stop_timeout": 10.0,
+                "hold_completed": false,
+                "complete": false,
+                "voice_observations": 0,
+                "voice_min": null,
+                "voice_max": null
+              },
+              "synth_preparation": {
+                "request_pending": false,
+                "task_present": false,
+                "task_done": null,
+                "active": false,
+                "requested_rate": null,
+                "active_rate": null,
+                "synth_process_created": false
+              },
+              "synth_source": null,
+              "radio_a0_diagnostics": null,
+              "radio_generator_status": "Audio de RADIO \u2192 A0 \u00b7 20/40 kHz",
+              "radio_status": "RADIO 40 kHz \u00b7 116961 muestras",
+              "rf_history_samples": 9812239,
+              "display_curve_points": {
+                "CH1": 7259,
+                "CH2": 0,
+                "FILTER": 0,
+                "RADIO": 5395
+              },
+              "finite_curve_points": {
+                "CH1": 7259,
+                "CH2": 0,
+                "FILTER": 0,
+                "RADIO": 5395
+              },
+              "spectral_last_end": null,
+              "fft_finite_points": [],
+              "heatmap_finite_pixels": [
+                0,
+                0
+              ],
+              "heatmap_nonempty": [
+                false,
+                false
+              ],
+              "raster_published": 0,
+              "raster_visible": false,
+              "raster_worker_ms": 0.0,
+              "raster_capture_points": {
+                "CH1": 3630,
+                "RADIO": 9000
+              },
+              "raster_worker_nice": null,
+              "raster_error": null,
+              "raster_busy": false,
+              "raster_rejected": 0,
+              "raster_last_rejection": [],
+              "temporal_paint_ms": 23.10402184180566,
+              "temporal_paint_max_ms": 38.395681884139776,
+              "render_interval_ms": 92,
+              "detail": 50,
+              "trigger_enabled": false,
+              "scan_not_before_sample": 10464,
+              "status": "Desconectando Q; esperando apagado de salida\u2026"
+            }
+          ],
+          "errors": [
+            "RuntimeError: El Q cerr\u00f3 el flujo.",
+            "RuntimeError: El Q cerr\u00f3 el flujo.",
+            "Assertion failed: radio_playing_40k",
+            "Assertion failed: radio_stop_confirmed",
+            "Assertion failed: radio_progress",
+            "Assertion failed: radio_hold_completed",
+            "Assertion failed: shutdown_confirmed",
+            "Assertion failed: radio_generator_panel_visible"
+          ],
+          "paint_events": 29,
+          "panel_only": false,
+          "scan": {
+            "requested": false,
+            "completed": false,
+            "candidate_count": null
+          },
+          "assertions": {
+            "radio_playing_40k": false,
+            "radio_stop_confirmed": false,
+            "radio_progress": false,
+            "radio_hold_completed": false,
+            "scan_completed": true,
+            "wav_playing": true,
+            "wav_progress": true,
+            "wav_stop_confirmed": true,
+            "fm_playing": true,
+            "fm_progress": true,
+            "fm_stop_confirmed": true,
+            "fm_hold_completed": true,
+            "fm_configured_voices_rendered": true,
+            "fm_sustained_voices_observed": true,
+            "fm_selected_dac_rate": true,
+            "shutdown_confirmed": false,
+            "worker_released": true,
+            "radio_generator_panel_visible": false
+          },
+          "render_interval_ms": 16,
+          "fps_target": "vt",
+          "monotonic_started": 1294266.432759994,
+          "display": {
+            "platform": "cocoa",
+            "dpr": 2.0,
+            "size": [
+              1320,
+              920
+            ],
+            "screen": "Built-in Retina Display",
+            "exposed": false
+          },
+          "radio_hold_seconds": 0.0,
+          "radio_played_samples": 0,
+          "radio_accepted_samples": 0,
+          "render_metrics": {
+            "frames": 103,
+            "wall_seconds": 0.2573883046861738,
+            "cpu_seconds": 0.23895713499999793,
+            "max_wall_ms": 28.979868162423372,
+            "heartbeat_gap_max_ms": 762.3835748527199
+          },
+          "synth_transition": {
+            "phase": "idle",
+            "requested_at": null,
+            "playing_at": null,
+            "stop_requested_at": null,
+            "stopped_at": null,
+            "session": null,
+            "played": 0,
+            "prepare_timeout": 120.0,
+            "hold_seconds": 5,
+            "stop_timeout": 10.0,
+            "hold_completed": false,
+            "complete": false,
+            "voice_observations": 0,
+            "voice_min": null,
+            "voice_max": null
+          },
+          "synth_remote_voice_peak": 0,
+          "wav_statuses": [
+            {
+              "elapsed": 3.325685056159273,
+              "phase": "initial",
+              "request_id": 3084004945,
+              "session": 0,
+              "state": 0,
+              "reason": 0,
+              "free_blocks": 30,
+              "accepted": 0,
+              "played": 0,
+              "total": 0,
+              "rate": 20000,
+              "rates_mask": 7,
+              "queue_slots": 30
+            },
+            {
+              "elapsed": 7.060562418075278,
+              "phase": "initial",
+              "request_id": 3084004956,
+              "session": 3084004955,
+              "state": 1,
+              "reason": 0,
+              "free_blocks": 30,
+              "accepted": 0,
+              "played": 0,
+              "total": 3456000000,
+              "rate": 40000,
+              "rates_mask": 7,
+              "queue_slots": 30
+            },
+            {
+              "elapsed": 7.595483356155455,
+              "phase": "initial",
+              "request_id": 3084004973,
+              "session": 3084004955,
+              "state": 1,
+              "reason": 0,
+              "free_blocks": 13,
+              "accepted": 8160,
+              "played": 0,
+              "total": 3456000000,
+              "rate": 40000,
+              "rates_mask": 7,
+              "queue_slots": 30
+            }
+          ],
+          "finished": 1794521782.726323,
+          "exposed": false,
+          "shutdown_status": [
+            false,
+            "Salida sin confirmar"
+          ],
+          "closed": true,
+          "worker_released": true
+        },
+        "wire": {
+          "profile": [
+            8,
+            2388059,
+            67,
+            3488,
+            1
+          ],
+          "node_budget_ticks": 233696,
+          "epoch_count": 1,
+          "all": {
+            "frames": 11970,
+            "samples": 10437840,
+            "empty_status_frames": 24,
+            "send_nodes": 2992,
+            "mean_send_margin": -0.001156136570495958,
+            "mcu_queue_peak": 16,
+            "min_slack_ticks": 115452,
+            "sampled_queue_max": 16,
+            "send_ticks_max": 502635,
+            "send_over_budget_nodes": 504,
+            "headroom_pass": false
+          },
+          "radio_playing": {
+            "frames": 0,
+            "samples": 0,
+            "empty_status_frames": 0,
+            "send_nodes": 0,
+            "mean_send_margin": null,
+            "mcu_queue_peak": 0,
+            "min_slack_ticks": null,
+            "sampled_queue_max": 0,
+            "send_ticks_max": 0,
+            "send_over_budget_nodes": 0,
+            "headroom_pass": false
+          },
+          "phases": {
+            "acquisition": {
+              "frames": 12,
+              "samples": 10464,
+              "empty_status_frames": 0,
+              "send_nodes": 3,
+              "mean_send_margin": -0.0015062303163084767,
+              "mcu_queue_peak": 6,
+              "min_slack_ticks": 115529,
+              "sampled_queue_max": 5,
+              "send_ticks_max": 253886,
+              "send_over_budget_nodes": 1,
+              "headroom_pass": false
+            },
+            "preparing": {
+              "frames": 1515,
+              "samples": 1321080,
+              "empty_status_frames": 14,
+              "send_nodes": 378,
+              "mean_send_margin": -0.018645124457804307,
+              "mcu_queue_peak": 16,
+              "min_slack_ticks": 115452,
+              "sampled_queue_max": 16,
+              "send_ticks_max": 502635,
+              "send_over_budget_nodes": 78,
+              "headroom_pass": false
+            },
+            "stopped": {
+              "frames": 10443,
+              "samples": 9106296,
+              "empty_status_frames": 10,
+              "send_nodes": 2611,
+              "mean_send_margin": 0.001376183499454231,
+              "mcu_queue_peak": 8,
+              "min_slack_ticks": 115452,
+              "sampled_queue_max": 8,
+              "send_ticks_max": 366257,
+              "send_over_budget_nodes": 425,
+              "headroom_pass": false
+            }
+          },
+          "phase_events": [
+            {
+              "kind": "first_rf_in_phase",
+              "phase": "acquisition",
+              "snapshot": {
+                "epoch": "2",
+                "node": 18728,
+                "index": 65325008,
+                "queue": 5,
+                "queue_peak": 6,
+                "slack_min_ticks": 115529
+              }
+            },
+            {
+              "kind": "cumulative_peak",
+              "phase": "acquisition",
+              "previous_peak": null,
+              "snapshot": {
+                "epoch": "2",
+                "node": 18728,
+                "index": 65325008,
+                "queue": 5,
+                "queue_peak": 6,
+                "slack_min_ticks": 115529,
+                "copy_max_ticks": 39798,
+                "poll_max_ticks": 112183,
+                "previous_node_send_ticks": 229952,
+                "previous_batch_prepare_us": 91,
+                "previous_batch_check_us": 48,
+                "previous_batch_origin": "unknown"
+              },
+              "host_observed_at": 1294269.656203295,
+              "recent_chunks": []
+            },
+            {
+              "kind": "phase",
+              "phase": "stopped",
+              "previous": "acquisition",
+              "last_observed_rf": {
+                "epoch": "2",
+                "node": 18731,
+                "index": 65334600,
+                "queue": 5,
+                "queue_peak": 6,
+                "slack_min_ticks": 115529
+              }
+            },
+            {
+              "kind": "first_rf_in_phase",
+              "phase": "stopped",
+              "snapshot": {
+                "epoch": "2",
+                "node": 18731,
+                "index": 65335472,
+                "queue": 5,
+                "queue_peak": 6,
+                "slack_min_ticks": 115529
+              }
+            },
+            {
+              "kind": "cumulative_peak",
+              "phase": "stopped",
+              "previous_peak": 6,
+              "snapshot": {
+                "epoch": "2",
+                "node": 18734,
+                "index": 65344192,
+                "queue": 6,
+                "queue_peak": 7,
+                "slack_min_ticks": 115529,
+                "copy_max_ticks": 39798,
+                "poll_max_ticks": 112183,
+                "previous_node_send_ticks": 346169,
+                "previous_batch_prepare_us": 90,
+                "previous_batch_check_us": 48,
+                "previous_batch_origin": "same_epoch_profile"
+              },
+              "host_observed_at": 1294269.664646055,
+              "recent_chunks": []
+            },
+            {
+              "kind": "cumulative_peak",
+              "phase": "stopped",
+              "previous_peak": 7,
+              "snapshot": {
+                "epoch": "2",
+                "node": 18775,
+                "index": 65487200,
+                "queue": 7,
+                "queue_peak": 8,
+                "slack_min_ticks": 115529,
+                "copy_max_ticks": 39798,
+                "poll_max_ticks": 112183,
+                "previous_node_send_ticks": 362563,
+                "previous_batch_prepare_us": 90,
+                "previous_batch_check_us": 48,
+                "previous_batch_origin": "same_epoch_profile"
+              },
+              "host_observed_at": 1294269.727113439,
+              "recent_chunks": []
+            },
+            {
+              "kind": "phase",
+              "phase": "preparing",
+              "previous": "stopped",
+              "last_observed_rf": {
+                "epoch": "2",
+                "node": 21342,
+                "index": 74440896,
+                "queue": 7,
+                "queue_peak": 8,
+                "slack_min_ticks": 115452
+              }
+            },
+            {
+              "kind": "first_rf_in_phase",
+              "phase": "preparing",
+              "snapshot": {
+                "epoch": "2",
+                "node": 21342,
+                "index": 74441768,
+                "queue": 7,
+                "queue_peak": 8,
+                "slack_min_ticks": 115452
+              }
+            },
+            {
+              "kind": "cumulative_peak",
+              "phase": "preparing",
+              "previous_peak": 8,
+              "snapshot": {
+                "epoch": "2",
+                "node": 21343,
+                "index": 74444384,
+                "queue": 8,
+                "queue_peak": 9,
+                "slack_min_ticks": 115452,
+                "copy_max_ticks": 39798,
+                "poll_max_ticks": 112183,
+                "previous_node_send_ticks": 325800,
+                "previous_batch_prepare_us": 75,
+                "previous_batch_check_us": 54,
+                "previous_batch_origin": "same_epoch_profile"
+              },
+              "host_observed_at": 1294273.481366064,
+              "recent_chunks": []
+            },
+            {
+              "kind": "cumulative_peak",
+              "phase": "preparing",
+              "previous_peak": 9,
+              "snapshot": {
+                "epoch": "2",
+                "node": 21679,
+                "index": 75616352,
+                "queue": 9,
+                "queue_peak": 10,
+                "slack_min_ticks": 115452,
+                "copy_max_ticks": 39798,
+                "poll_max_ticks": 112183,
+                "previous_node_send_ticks": 502635,
+                "previous_batch_prepare_us": 78,
+                "previous_batch_check_us": 109,
+                "previous_batch_origin": "same_epoch_profile"
+              },
+              "host_observed_at": 1294273.974231659,
+              "recent_chunks": [
+                {
+                  "sent_at": 1294273.966729685,
+                  "phase": "preparing",
+                  "request_id": 3084004958
+                },
+                {
+                  "sent_at": 1294273.966835426,
+                  "phase": "preparing",
+                  "request_id": 3084004959
+                },
+                {
+                  "sent_at": 1294273.966920734,
+                  "phase": "preparing",
+                  "request_id": 3084004960
+                },
+                {
+                  "sent_at": 1294273.966984442,
+                  "phase": "preparing",
+                  "request_id": 3084004961
+                },
+                {
+                  "sent_at": 1294273.96704211,
+                  "phase": "preparing",
+                  "request_id": 3084004962
+                },
+                {
+                  "sent_at": 1294273.967097251,
+                  "phase": "preparing",
+                  "request_id": 3084004963
+                },
+                {
+                  "sent_at": 1294273.967148736,
+                  "phase": "preparing",
+                  "request_id": 3084004964
+                },
+                {
+                  "sent_at": 1294273.973420657,
+                  "phase": "preparing",
+                  "request_id": 3084004965
+                }
+              ]
+            },
+            {
+              "kind": "cumulative_peak",
+              "phase": "preparing",
+              "previous_peak": 10,
+              "snapshot": {
+                "epoch": "2",
+                "node": 21680,
+                "index": 75619840,
+                "queue": 10,
+                "queue_peak": 11,
+                "slack_min_ticks": 115452,
+                "copy_max_ticks": 39798,
+                "poll_max_ticks": 112183,
+                "previous_node_send_ticks": 341789,
+                "previous_batch_prepare_us": 48,
+                "previous_batch_check_us": 94,
+                "previous_batch_origin": "same_epoch_profile"
+              },
+              "host_observed_at": 1294273.977519389,
+              "recent_chunks": [
+                {
+                  "sent_at": 1294273.966729685,
+                  "phase": "preparing",
+                  "request_id": 3084004958
+                },
+                {
+                  "sent_at": 1294273.966835426,
+                  "phase": "preparing",
+                  "request_id": 3084004959
+                },
+                {
+                  "sent_at": 1294273.966920734,
+                  "phase": "preparing",
+                  "request_id": 3084004960
+                },
+                {
+                  "sent_at": 1294273.966984442,
+                  "phase": "preparing",
+                  "request_id": 3084004961
+                },
+                {
+                  "sent_at": 1294273.96704211,
+                  "phase": "preparing",
+                  "request_id": 3084004962
+                },
+                {
+                  "sent_at": 1294273.967097251,
+                  "phase": "preparing",
+                  "request_id": 3084004963
+                },
+                {
+                  "sent_at": 1294273.967148736,
+                  "phase": "preparing",
+                  "request_id": 3084004964
+                },
+                {
+                  "sent_at": 1294273.973420657,
+                  "phase": "preparing",
+                  "request_id": 3084004965
+                }
+              ]
+            },
+            {
+              "kind": "cumulative_peak",
+              "phase": "preparing",
+              "previous_peak": 11,
+              "snapshot": {
+                "epoch": "2",
+                "node": 21684,
+                "index": 75633792,
+                "queue": 11,
+                "queue_peak": 12,
+                "slack_min_ticks": 115452,
+                "copy_max_ticks": 39798,
+                "poll_max_ticks": 112183,
+                "previous_node_send_ticks": 358423,
+                "previous_batch_prepare_us": 91,
+                "previous_batch_check_us": 48,
+                "previous_batch_origin": "same_epoch_profile"
+              },
+              "host_observed_at": 1294273.983638525,
+              "recent_chunks": [
+                {
+                  "sent_at": 1294273.966835426,
+                  "phase": "preparing",
+                  "request_id": 3084004959
+                },
+                {
+                  "sent_at": 1294273.966920734,
+                  "phase": "preparing",
+                  "request_id": 3084004960
+                },
+                {
+                  "sent_at": 1294273.966984442,
+                  "phase": "preparing",
+                  "request_id": 3084004961
+                },
+                {
+                  "sent_at": 1294273.96704211,
+                  "phase": "preparing",
+                  "request_id": 3084004962
+                },
+                {
+                  "sent_at": 1294273.967097251,
+                  "phase": "preparing",
+                  "request_id": 3084004963
+                },
+                {
+                  "sent_at": 1294273.967148736,
+                  "phase": "preparing",
+                  "request_id": 3084004964
+                },
+                {
+                  "sent_at": 1294273.973420657,
+                  "phase": "preparing",
+                  "request_id": 3084004965
+                },
+                {
+                  "sent_at": 1294273.979653532,
+                  "phase": "preparing",
+                  "request_id": 3084004966
+                }
+              ]
+            },
+            {
+              "kind": "cumulative_peak",
+              "phase": "preparing",
+              "previous_peak": 12,
+              "snapshot": {
+                "epoch": "2",
+                "node": 21692,
+                "index": 75661696,
+                "queue": 12,
+                "queue_peak": 13,
+                "slack_min_ticks": 115452,
+                "copy_max_ticks": 39798,
+                "poll_max_ticks": 112183,
+                "previous_node_send_ticks": 404237,
+                "previous_batch_prepare_us": 75,
+                "previous_batch_check_us": 300,
+                "previous_batch_origin": "same_epoch_profile"
+              },
+              "host_observed_at": 1294273.997398998,
+              "recent_chunks": [
+                {
+                  "sent_at": 1294273.966984442,
+                  "phase": "preparing",
+                  "request_id": 3084004961
+                },
+                {
+                  "sent_at": 1294273.96704211,
+                  "phase": "preparing",
+                  "request_id": 3084004962
+                },
+                {
+                  "sent_at": 1294273.967097251,
+                  "phase": "preparing",
+                  "request_id": 3084004963
+                },
+                {
+                  "sent_at": 1294273.967148736,
+                  "phase": "preparing",
+                  "request_id": 3084004964
+                },
+                {
+                  "sent_at": 1294273.973420657,
+                  "phase": "preparing",
+                  "request_id": 3084004965
+                },
+                {
+                  "sent_at": 1294273.979653532,
+                  "phase": "preparing",
+                  "request_id": 3084004966
+                },
+                {
+                  "sent_at": 1294273.985389714,
+                  "phase": "preparing",
+                  "request_id": 3084004967
+                },
+                {
+                  "sent_at": 1294273.991534946,
+                  "phase": "preparing",
+                  "request_id": 3084004968
+                }
+              ]
+            },
+            {
+              "kind": "cumulative_peak",
+              "phase": "preparing",
+              "previous_peak": 13,
+              "snapshot": {
+                "epoch": "2",
+                "node": 21699,
+                "index": 75686112,
+                "queue": 13,
+                "queue_peak": 14,
+                "slack_min_ticks": 115452,
+                "copy_max_ticks": 39798,
+                "poll_max_ticks": 112183,
+                "previous_node_send_ticks": 345141,
+                "previous_batch_prepare_us": 90,
+                "previous_batch_check_us": 54,
+                "previous_batch_origin": "same_epoch_profile"
+              },
+              "host_observed_at": 1294274.008190777,
+              "recent_chunks": [
+                {
+                  "sent_at": 1294273.967097251,
+                  "phase": "preparing",
+                  "request_id": 3084004963
+                },
+                {
+                  "sent_at": 1294273.967148736,
+                  "phase": "preparing",
+                  "request_id": 3084004964
+                },
+                {
+                  "sent_at": 1294273.973420657,
+                  "phase": "preparing",
+                  "request_id": 3084004965
+                },
+                {
+                  "sent_at": 1294273.979653532,
+                  "phase": "preparing",
+                  "request_id": 3084004966
+                },
+                {
+                  "sent_at": 1294273.985389714,
+                  "phase": "preparing",
+                  "request_id": 3084004967
+                },
+                {
+                  "sent_at": 1294273.991534946,
+                  "phase": "preparing",
+                  "request_id": 3084004968
+                },
+                {
+                  "sent_at": 1294273.998077677,
+                  "phase": "preparing",
+                  "request_id": 3084004969
+                },
+                {
+                  "sent_at": 1294274.003694594,
+                  "phase": "preparing",
+                  "request_id": 3084004970
+                }
+              ]
+            },
+            {
+              "kind": "cumulative_peak",
+              "phase": "preparing",
+              "previous_peak": 14,
+              "snapshot": {
+                "epoch": "2",
+                "node": 21706,
+                "index": 75710528,
+                "queue": 14,
+                "queue_peak": 15,
+                "slack_min_ticks": 115452,
+                "copy_max_ticks": 39798,
+                "poll_max_ticks": 112183,
+                "previous_node_send_ticks": 353166,
+                "previous_batch_prepare_us": 90,
+                "previous_batch_check_us": 48,
+                "previous_batch_origin": "same_epoch_profile"
+              },
+              "host_observed_at": 1294274.020480675,
+              "recent_chunks": [
+                {
+                  "sent_at": 1294273.973420657,
+                  "phase": "preparing",
+                  "request_id": 3084004965
+                },
+                {
+                  "sent_at": 1294273.979653532,
+                  "phase": "preparing",
+                  "request_id": 3084004966
+                },
+                {
+                  "sent_at": 1294273.985389714,
+                  "phase": "preparing",
+                  "request_id": 3084004967
+                },
+                {
+                  "sent_at": 1294273.991534946,
+                  "phase": "preparing",
+                  "request_id": 3084004968
+                },
+                {
+                  "sent_at": 1294273.998077677,
+                  "phase": "preparing",
+                  "request_id": 3084004969
+                },
+                {
+                  "sent_at": 1294274.003694594,
+                  "phase": "preparing",
+                  "request_id": 3084004970
+                },
+                {
+                  "sent_at": 1294274.009549328,
+                  "phase": "preparing",
+                  "request_id": 3084004971
+                },
+                {
+                  "sent_at": 1294274.015428627,
+                  "phase": "preparing",
+                  "request_id": 3084004972
+                }
+              ]
+            },
+            {
+              "kind": "cumulative_peak",
+              "phase": "preparing",
+              "previous_peak": 15,
+              "snapshot": {
+                "epoch": "2",
+                "node": 21714,
+                "index": 75738432,
+                "queue": 15,
+                "queue_peak": 16,
+                "slack_min_ticks": 115452,
+                "copy_max_ticks": 39798,
+                "poll_max_ticks": 112183,
+                "previous_node_send_ticks": 355473,
+                "previous_batch_prepare_us": 95,
+                "previous_batch_check_us": 48,
+                "previous_batch_origin": "same_epoch_profile"
+              },
+              "host_observed_at": 1294274.033786635,
+              "recent_chunks": [
+                {
+                  "sent_at": 1294273.991534946,
+                  "phase": "preparing",
+                  "request_id": 3084004968
+                },
+                {
+                  "sent_at": 1294273.998077677,
+                  "phase": "preparing",
+                  "request_id": 3084004969
+                },
+                {
+                  "sent_at": 1294274.003694594,
+                  "phase": "preparing",
+                  "request_id": 3084004970
+                },
+                {
+                  "sent_at": 1294274.009549328,
+                  "phase": "preparing",
+                  "request_id": 3084004971
+                },
+                {
+                  "sent_at": 1294274.015428627,
+                  "phase": "preparing",
+                  "request_id": 3084004972
+                },
+                {
+                  "sent_at": 1294274.021880623,
+                  "phase": "preparing",
+                  "request_id": 3084004973
+                },
+                {
+                  "sent_at": 1294274.028598222,
+                  "phase": "preparing",
+                  "request_id": 3084004974
+                },
+                {
+                  "sent_at": 1294274.033298632,
+                  "phase": "preparing",
+                  "request_id": 3084004975
+                }
+              ]
+            },
+            {
+              "kind": "phase",
+              "phase": "stopping",
+              "previous": "preparing",
+              "last_observed_rf": {
+                "epoch": "2",
+                "node": 0,
+                "index": 0,
+                "queue": 16,
+                "queue_peak": 16,
+                "slack_min_ticks": 115452
+              }
+            }
+          ],
+          "phase_events_omitted": 0,
+          "slowest_node_observations": [
+            {
+              "epoch": "2",
+              "node": 21679,
+              "index": 75616352,
+              "queue": 9,
+              "queue_peak": 10,
+              "slack_min_ticks": 115452,
+              "copy_max_ticks": 39798,
+              "poll_max_ticks": 112183,
+              "previous_node_send_ticks": 502635,
+              "previous_batch_prepare_us": 78,
+              "previous_batch_check_us": 109,
+              "previous_batch_origin": "same_epoch_profile",
+              "phase": "preparing"
+            },
+            {
+              "epoch": "2",
+              "node": 21692,
+              "index": 75661696,
+              "queue": 12,
+              "queue_peak": 13,
+              "slack_min_ticks": 115452,
+              "copy_max_ticks": 39798,
+              "poll_max_ticks": 112183,
+              "previous_node_send_ticks": 404237,
+              "previous_batch_prepare_us": 75,
+              "previous_batch_check_us": 300,
+              "previous_batch_origin": "same_epoch_profile",
+              "phase": "preparing"
+            },
+            {
+              "epoch": "2",
+              "node": 18774,
+              "index": 65483712,
+              "queue": 6,
+              "queue_peak": 7,
+              "slack_min_ticks": 115529,
+              "copy_max_ticks": 39798,
+              "poll_max_ticks": 112183,
+              "previous_node_send_ticks": 366257,
+              "previous_batch_prepare_us": 333,
+              "previous_batch_check_us": 48,
+              "previous_batch_origin": "same_epoch_profile",
+              "phase": "stopped"
+            },
+            {
+              "epoch": "2",
+              "node": 21696,
+              "index": 75675648,
+              "queue": 12,
+              "queue_peak": 13,
+              "slack_min_ticks": 115452,
+              "copy_max_ticks": 39798,
+              "poll_max_ticks": 112183,
+              "previous_node_send_ticks": 364707,
+              "previous_batch_prepare_us": 326,
+              "previous_batch_check_us": 48,
+              "previous_batch_origin": "same_epoch_profile",
+              "phase": "preparing"
+            },
+            {
+              "epoch": "2",
+              "node": 18775,
+              "index": 65487200,
+              "queue": 7,
+              "queue_peak": 8,
+              "slack_min_ticks": 115529,
+              "copy_max_ticks": 39798,
+              "poll_max_ticks": 112183,
+              "previous_node_send_ticks": 362563,
+              "previous_batch_prepare_us": 90,
+              "previous_batch_check_us": 48,
+              "previous_batch_origin": "same_epoch_profile",
+              "phase": "stopped"
+            },
+            {
+              "epoch": "2",
+              "node": 18753,
+              "index": 65410464,
+              "queue": 6,
+              "queue_peak": 7,
+              "slack_min_ticks": 115529,
+              "copy_max_ticks": 39798,
+              "poll_max_ticks": 112183,
+              "previous_node_send_ticks": 362285,
+              "previous_batch_prepare_us": 75,
+              "previous_batch_check_us": 48,
+              "previous_batch_origin": "same_epoch_profile",
+              "phase": "stopped"
+            },
+            {
+              "epoch": "2",
+              "node": 21684,
+              "index": 75633792,
+              "queue": 11,
+              "queue_peak": 12,
+              "slack_min_ticks": 115452,
+              "copy_max_ticks": 39798,
+              "poll_max_ticks": 112183,
+              "previous_node_send_ticks": 358423,
+              "previous_batch_prepare_us": 91,
+              "previous_batch_check_us": 48,
+              "previous_batch_origin": "same_epoch_profile",
+              "phase": "preparing"
+            },
+            {
+              "epoch": "2",
+              "node": 18732,
+              "index": 65337216,
+              "queue": 5,
+              "queue_peak": 6,
+              "slack_min_ticks": 115529,
+              "copy_max_ticks": 39798,
+              "poll_max_ticks": 112183,
+              "previous_node_send_ticks": 358089,
+              "previous_batch_prepare_us": 75,
+              "previous_batch_check_us": 54,
+              "previous_batch_origin": "same_epoch_profile",
+              "phase": "stopped"
+            }
+          ],
+          "node_timing_note": "Eight largest previous-node sends, one observation per epoch/node start. Copy/poll are cumulative MCU maxima; prepare/check refer to previous physical batch. Same observation does not establish simultaneity or causality.",
+          "chunk_timing": {
+            "preparing": {
+              "count": 21,
+              "max_gap_ms": 6.717598997056484,
+              "gaps": {
+                "lt1ms": 7,
+                "1to3ms": 0,
+                "3to6ms": 6,
+                "6to12ms": 7,
+                "ge12ms": 0
+              }
+            }
+          },
+          "physical_batch_mix": {
+            "acquisition:rf+rf": 6,
+            "acquisition:wav+rf": 1,
+            "stopped:rf+idle": 10,
+            "stopped:rf+rf": 5211,
+            "stopped:other+rf": 9,
+            "stopped:wav+rf": 1,
+            "preparing:rf+rf": 740,
+            "preparing:rf+idle": 14,
+            "preparing:wav+rf": 21
+          },
+          "physical_batch_mix_omitted": 0,
+          "final_rf_followed_by_idle": {
+            "stopped": 10,
+            "preparing": 14
+          },
+          "wav_rf_max_consecutive_batches": {
+            "acquisition": 1,
+            "stopped": 1,
+            "preparing": 8
+          },
+          "stop_roundtrips": [],
+          "stop_pending_count": 1,
+          "stop_observations_omitted": 0,
+          "wav_chunk_timing": null,
+          "ordinary_timing_valid": true,
+          "performance_acceptance_eligible": true,
+          "spi_batch_timing": {
+            "histogram_upper_bounds_exclusive_us": [
+              5,
+              10,
+              20,
+              50,
+              100,
+              200,
+              500,
+              1000,
+              5000
+            ],
+            "groups": [
+              {
+                "observed_phase": "acquisition",
+                "previous_batch": "acquisition:rf+rf",
+                "previous_origin": "same_epoch_profile",
+                "prepare": {
+                  "count": 5,
+                  "total_us": 332,
+                  "min_us": 48,
+                  "max_us": 97,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    3,
+                    2,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 66.4
+                },
+                "check": {
+                  "count": 5,
+                  "total_us": 240,
+                  "min_us": 48,
+                  "max_us": 48,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    5,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 48.0
+                }
+              },
+              {
+                "observed_phase": "acquisition",
+                "previous_batch": "unknown",
+                "previous_origin": "unknown",
+                "prepare": {
+                  "count": 1,
+                  "total_us": 91,
+                  "min_us": 91,
+                  "max_us": 91,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 91.0
+                },
+                "check": {
+                  "count": 1,
+                  "total_us": 48,
+                  "min_us": 48,
+                  "max_us": 48,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 48.0
+                }
+              },
+              {
+                "observed_phase": "preparing",
+                "previous_batch": "preparing:rf+idle",
+                "previous_origin": "same_epoch_profile",
+                "prepare": {
+                  "count": 13,
+                  "total_us": 1304,
+                  "min_us": 75,
+                  "max_us": 326,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    12,
+                    0,
+                    1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 100.3076923076923
+                },
+                "check": {
+                  "count": 13,
+                  "total_us": 904,
+                  "min_us": 48,
+                  "max_us": 300,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    9,
+                    3,
+                    0,
+                    1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 69.53846153846153
+                }
+              },
+              {
+                "observed_phase": "preparing",
+                "previous_batch": "preparing:rf+rf",
+                "previous_origin": "same_epoch_profile",
+                "prepare": {
+                  "count": 740,
+                  "total_us": 57500,
+                  "min_us": 48,
+                  "max_us": 348,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    309,
+                    394,
+                    17,
+                    20,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 77.70270270270271
+                },
+                "check": {
+                  "count": 740,
+                  "total_us": 38149,
+                  "min_us": 48,
+                  "max_us": 351,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    654,
+                    78,
+                    2,
+                    6,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 51.5527027027027
+                }
+              },
+              {
+                "observed_phase": "preparing",
+                "previous_batch": "preparing:wav+rf",
+                "previous_origin": "same_epoch_profile",
+                "prepare": {
+                  "count": 21,
+                  "total_us": 2286,
+                  "min_us": 78,
+                  "max_us": 141,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    9,
+                    12,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 108.85714285714286
+                },
+                "check": {
+                  "count": 21,
+                  "total_us": 1387,
+                  "min_us": 48,
+                  "max_us": 109,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    13,
+                    4,
+                    4,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 66.04761904761905
+                }
+              },
+              {
+                "observed_phase": "preparing",
+                "previous_batch": "stopped:other+rf",
+                "previous_origin": "same_epoch_profile",
+                "prepare": {
+                  "count": 1,
+                  "total_us": 123,
+                  "min_us": 123,
+                  "max_us": 123,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 123.0
+                },
+                "check": {
+                  "count": 1,
+                  "total_us": 48,
+                  "min_us": 48,
+                  "max_us": 48,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 48.0
+                }
+              },
+              {
+                "observed_phase": "stopped",
+                "previous_batch": "acquisition:rf+rf",
+                "previous_origin": "same_epoch_profile",
+                "prepare": {
+                  "count": 1,
+                  "total_us": 97,
+                  "min_us": 97,
+                  "max_us": 97,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 97.0
+                },
+                "check": {
+                  "count": 1,
+                  "total_us": 83,
+                  "min_us": 83,
+                  "max_us": 83,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 83.0
+                }
+              },
+              {
+                "observed_phase": "stopped",
+                "previous_batch": "acquisition:wav+rf",
+                "previous_origin": "same_epoch_profile",
+                "prepare": {
+                  "count": 1,
+                  "total_us": 94,
+                  "min_us": 94,
+                  "max_us": 94,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 94.0
+                },
+                "check": {
+                  "count": 1,
+                  "total_us": 48,
+                  "min_us": 48,
+                  "max_us": 48,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 48.0
+                }
+              },
+              {
+                "observed_phase": "stopped",
+                "previous_batch": "stopped:other+rf",
+                "previous_origin": "same_epoch_profile",
+                "prepare": {
+                  "count": 8,
+                  "total_us": 857,
+                  "min_us": 80,
+                  "max_us": 129,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    3,
+                    5,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 107.125
+                },
+                "check": {
+                  "count": 8,
+                  "total_us": 390,
+                  "min_us": 48,
+                  "max_us": 54,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    7,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 48.75
+                }
+              },
+              {
+                "observed_phase": "stopped",
+                "previous_batch": "stopped:rf+idle",
+                "previous_origin": "same_epoch_profile",
+                "prepare": {
+                  "count": 10,
+                  "total_us": 1044,
+                  "min_us": 75,
+                  "max_us": 333,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    9,
+                    0,
+                    1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 104.4
+                },
+                "check": {
+                  "count": 10,
+                  "total_us": 506,
+                  "min_us": 48,
+                  "max_us": 68,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    8,
+                    2,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 50.6
+                }
+              },
+              {
+                "observed_phase": "stopped",
+                "previous_batch": "stopped:rf+rf",
+                "previous_origin": "same_epoch_profile",
+                "prepare": {
+                  "count": 5211,
+                  "total_us": 415003,
+                  "min_us": 48,
+                  "max_us": 349,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    2166,
+                    2816,
+                    48,
+                    181,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 79.63980042218384
+                },
+                "check": {
+                  "count": 5211,
+                  "total_us": 258194,
+                  "min_us": 48,
+                  "max_us": 306,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    4707,
+                    485,
+                    0,
+                    19,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 49.54787948570332
+                }
+              },
+              {
+                "observed_phase": "stopped",
+                "previous_batch": "stopped:wav+rf",
+                "previous_origin": "same_epoch_profile",
+                "prepare": {
+                  "count": 1,
+                  "total_us": 127,
+                  "min_us": 127,
+                  "max_us": 127,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 127.0
+                },
+                "check": {
+                  "count": 1,
+                  "total_us": 48,
+                  "min_us": 48,
+                  "max_us": 48,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 48.0
+                }
+              }
+            ],
+            "omitted_batches": 0,
+            "note": "Fields describe previous physical batch. Dedup by epoch/sequence//2; only batches containing target native RF/status are covered. Phase/mix are host observations, not causal attribution."
+          },
+          "ack_batch_timing": {
+            "groups": [
+              {
+                "phase": "acquisition",
+                "ack_command": "no_wav_ack",
+                "reason": 0,
+                "prepare": {
+                  "count": 6,
+                  "total_us": 423,
+                  "min_us": 48,
+                  "max_us": 97,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    3,
+                    3,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 70.5
+                },
+                "check": {
+                  "count": 6,
+                  "total_us": 288,
+                  "min_us": 48,
+                  "max_us": 48,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    6,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 48.0
+                }
+              },
+              {
+                "phase": "preparing",
+                "ack_command": "begin",
+                "reason": 0,
+                "prepare": {
+                  "count": 1,
+                  "total_us": 48,
+                  "min_us": 48,
+                  "max_us": 48,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 48.0
+                },
+                "check": {
+                  "count": 1,
+                  "total_us": 105,
+                  "min_us": 105,
+                  "max_us": 105,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 105.0
+                }
+              },
+              {
+                "phase": "preparing",
+                "ack_command": "chunk",
+                "reason": 0,
+                "prepare": {
+                  "count": 20,
+                  "total_us": 1462,
+                  "min_us": 48,
+                  "max_us": 127,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    8,
+                    9,
+                    3,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 73.1
+                },
+                "check": {
+                  "count": 20,
+                  "total_us": 2194,
+                  "min_us": 94,
+                  "max_us": 351,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    14,
+                    5,
+                    1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 109.7
+                }
+              },
+              {
+                "phase": "preparing",
+                "ack_command": "no_wav_ack",
+                "reason": 0,
+                "prepare": {
+                  "count": 754,
+                  "total_us": 59703,
+                  "min_us": 48,
+                  "max_us": 348,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    300,
+                    406,
+                    27,
+                    21,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 79.1816976127321
+                },
+                "check": {
+                  "count": 754,
+                  "total_us": 38189,
+                  "min_us": 48,
+                  "max_us": 306,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    677,
+                    71,
+                    0,
+                    6,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 50.648541114058354
+                }
+              },
+              {
+                "phase": "stopped",
+                "ack_command": "no_wav_ack",
+                "reason": 0,
+                "prepare": {
+                  "count": 5230,
+                  "total_us": 417077,
+                  "min_us": 48,
+                  "max_us": 349,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    2165,
+                    2829,
+                    54,
+                    182,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 79.7470363288719
+                },
+                "check": {
+                  "count": 5230,
+                  "total_us": 259103,
+                  "min_us": 48,
+                  "max_us": 306,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    4724,
+                    487,
+                    0,
+                    19,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 49.54168260038241
+                }
+              },
+              {
+                "phase": "stopped",
+                "ack_command": "query",
+                "reason": 0,
+                "prepare": {
+                  "count": 2,
+                  "total_us": 145,
+                  "min_us": 48,
+                  "max_us": 97,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    1,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 72.5
+                },
+                "check": {
+                  "count": 2,
+                  "total_us": 166,
+                  "min_us": 83,
+                  "max_us": 83,
+                  "zero_count": 0,
+                  "histogram": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    2,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "mean_us": 83.0
+                }
+              }
+            ],
+            "matched_replies": 23,
+            "unmatched_replies": 0,
+            "pending": 3,
+            "evicted": 0,
+            "omitted_groups": 0,
+            "note": "Native half 1 metadata, categorized by same-batch WAV reply id/session. prepare/check describe prior iteration; check includes decode_pair and command processing, not IRQ-lock duration alone. No WAV ACK does not mean no command. Lifecycle reply counters include non-target profiles; timing groups only target RF. ACK-only and RF+ACK pairs lack coverage."
+          },
+          "raw_chunk_ack_latency": {
+            "enabled": false,
+            "matched": 0,
+            "raw_max_ms": 0.0,
+            "raw_mean_ms": null,
+            "decoded": 0,
+            "decode_max_ms": 0.0,
+            "pending_sends": 0,
+            "pending_decode": 0,
+            "omitted": 0,
+            "slow": [],
+            "note": "Complete-frame socket read time versus entry to decoder event handling; correlated CHUNK ids/session, normal receiver validation unchanged"
+          },
+          "phase_caveat": "Host observation boundaries, not MCU event timestamps. Sampled queue is a lower bound; cumulative peak remains acceptance gate. Send counters refer to previous node. Retune is not visible on this wire.",
+          "pending_bytes": 0,
+          "tcp_fifo_headroom_measured": false,
+          "frame_kinds": {
+            "20": 11994,
+            "12": 23,
+            "9": 7,
+            "5": 2
+          },
+          "radio_playing_frame_kinds": {},
+          "sent_commands": {
+            "11:0": 3,
+            "10": 6,
+            "4": 1,
+            "2": 3,
+            "8": 1,
+            "11:1": 1,
+            "13": 21,
+            "11:3": 1
+          },
+          "radio_playing_sent_commands": {},
+          "note": "MCU queue/slack/send counters; send weighted once per complete node start. Cumulative MCU peak includes startup.",
+          "native_counters_expected": true
+        },
+        "required_assertions": [
+          "radio_playing_40k",
+          "radio_stop_confirmed",
+          "radio_progress",
+          "radio_hold_completed",
+          "shutdown_confirmed",
+          "worker_released",
+          "radio_generator_panel_visible"
+        ],
+        "wire_integrity_note": "WireMetrics rejects dropped/fatal/invalid native frames during feed; nonempty native PLAYING frames required.",
+        "exposure_observed": true,
+        "private_reserve": {
+          "publicly_accepted": false,
+          "capacity": 16,
+          "legacy_headroom_pass": false,
+          "free_at_peak": 16,
+          "passes": false,
+          "criterion": "Mean margin >=10%, cumulative peak strictly below half capacity, positive slack; private screen only"
+        },
+        "returncode": 1,
+        "timed_out": false
+      }
+    }
+  ],
+  "kind": "wav_current_firmware",
+  "radio": false,
+  "radio_after_rf": true,
+  "build_report_sha256": "389c2782f79ff7f185befa7c72b059f7f63da281bd8588f750a1d39bca20b071",
+  "baseline": {
+    "identity": {
+      "board_serial": "1060031107",
+      "app": "scope-v20-20261031-225916-main-1",
+      "firmware_sha256": "6b5adf49fef44d7c51a66ec27a29b8230c3f279dbfcef242011c993e6525d92c",
+      "relay_sha256": "8da69a848a36b3f318740818cfacbcbfbc8f194952e0f7d58880371621dc7c10"
+    },
+    "app_root": "/home/arduino/ArduinoApps/scope-v20-20261031-225916",
+    "firmware": "/home/arduino/ArduinoApps/scope-v20-20261031-225916/.cache/sketch/sketch.ino.bin",
+    "relay_binary": "/home/arduino/.cache/serialmonitor/v20-gui-4d89d08e74c742eca9ce4fd9504ddada/unoq_stream",
+    "app": {
+      "Id": "54a5a8eae25178b55c35dec770fba2ea0539a83481c06cf2348c4ed269bd3252",
+      "Created": "2026-11-12T22:09:39.56813299Z",
+      "Path": "/run.sh",
+      "Args": [],
+      "State": {
+        "Status": "running",
+        "Running": true,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 962216,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-11-12T22:09:40.287929117Z",
+        "FinishedAt": "0001-01-01T00:00:00Z"
+      },
+      "Image": "sha256:cb4b25a861ca0773d60ea7768beb057e747c2bdf349501619ca6437bcf7fce5a",
+      "ResolvConfPath": "/var/lib/docker/containers/54a5a8eae25178b55c35dec770fba2ea0539a83481c06cf2348c4ed269bd3252/resolv.conf",
+      "HostnamePath": "/var/lib/docker/containers/54a5a8eae25178b55c35dec770fba2ea0539a83481c06cf2348c4ed269bd3252/hostname",
+      "HostsPath": "/var/lib/docker/containers/54a5a8eae25178b55c35dec770fba2ea0539a83481c06cf2348c4ed269bd3252/hosts",
+      "LogPath": "/var/lib/docker/containers/54a5a8eae25178b55c35dec770fba2ea0539a83481c06cf2348c4ed269bd3252/54a5a8eae25178b55c35dec770fba2ea0539a83481c06cf2348c4ed269bd3252-json.log",
+      "Name": "/scope-v20-20261031-225916-main-1",
+      "RestartCount": 0,
+      "Driver": "overlay2",
+      "Platform": "linux",
+      "MountLabel": "",
+      "ProcessLabel": "",
+      "AppArmorProfile": "",
+      "ExecIDs": null,
+      "HostConfig": {
+        "Binds": [
+          "/dev:/dev:rw",
+          "/home/arduino/ArduinoApps/scope-v20-20261031-225916:/app:rw"
+        ],
+        "ContainerIDFile": "",
+        "LogConfig": {
+          "Type": "json-file",
+          "Config": {
+            "max-file": "2",
+            "max-size": "5m"
+          }
+        },
+        "NetworkMode": "scope-v20-20261031-225916_default",
+        "PortBindings": {},
+        "RestartPolicy": {
+          "Name": "no",
+          "MaximumRetryCount": 0
+        },
+        "AutoRemove": false,
+        "VolumeDriver": "",
+        "VolumesFrom": null,
+        "ConsoleSize": [
+          0,
+          0
+        ],
+        "CapAdd": null,
+        "CapDrop": null,
+        "CgroupnsMode": "private",
+        "Dns": null,
+        "DnsOptions": null,
+        "DnsSearch": null,
+        "ExtraHosts": [
+          "msgpack-rpc-router:host-gateway"
+        ],
+        "GroupAdd": [
+          "44",
+          "29",
+          "991",
+          "20",
+          "110",
+          "1001"
+        ],
+        "IpcMode": "private",
+        "Cgroup": "",
+        "Links": null,
+        "OomScoreAdj": 0,
+        "PidMode": "",
+        "Privileged": false,
+        "PublishAllPorts": false,
+        "ReadonlyRootfs": false,
+        "SecurityOpt": null,
+        "UTSMode": "",
+        "UsernsMode": "",
+        "ShmSize": 67108864,
+        "Runtime": "runc",
+        "Isolation": "",
+        "CpuShares": 0,
+        "Memory": 0,
+        "NanoCpus": 0,
+        "CgroupParent": "",
+        "BlkioWeight": 0,
+        "BlkioWeightDevice": null,
+        "BlkioDeviceReadBps": null,
+        "BlkioDeviceWriteBps": null,
+        "BlkioDeviceReadIOps": null,
+        "BlkioDeviceWriteIOps": null,
+        "CpuPeriod": 0,
+        "CpuQuota": 0,
+        "CpuRealtimePeriod": 0,
+        "CpuRealtimeRuntime": 0,
+        "CpusetCpus": "",
+        "CpusetMems": "",
+        "Devices": null,
+        "DeviceCgroupRules": [
+          "c 226:* rmw",
+          "c 250:* rmw",
+          "c 504:* rmw",
+          "c 81:* rmw",
+          "c 116:* rmw",
+          "c 10:261 rmw"
+        ],
+        "DeviceRequests": null,
+        "MemoryReservation": 0,
+        "MemorySwap": 0,
+        "MemorySwappiness": null,
+        "OomKillDisable": null,
+        "PidsLimit": null,
+        "Ulimits": null,
+        "CpuCount": 0,
+        "CpuPercent": 0,
+        "IOMaximumIOps": 0,
+        "IOMaximumBandwidth": 0,
+        "Mounts": [
+          {
+            "Type": "bind",
+            "Source": "/sys/firmware/devicetree/base/model",
+            "Target": "/sys/firmware/devicetree/base/model",
+            "ReadOnly": true,
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led1_g",
+            "Target": "/dev/leds/builtin/led1_g",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led2_b",
+            "Target": "/dev/leds/builtin/led2_b",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/run/arduino-router.sock",
+            "Target": "/run/arduino-router.sock",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/run/user/1000/pipewire-0",
+            "Target": "/run/user/1000/pipewire-0",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led2_r",
+            "Target": "/dev/leds/builtin/led2_r",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/var/run/arduino-router.sock",
+            "Target": "/var/run/arduino-router.sock",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led2_g",
+            "Target": "/dev/leds/builtin/led2_g",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/var/run/arduino-cloud-connector",
+            "Target": "/var/run/arduino-cloud-connector",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/run/udev",
+            "Target": "/run/udev",
+            "ReadOnly": true,
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led1_b",
+            "Target": "/dev/leds/builtin/led1_b",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led1_r",
+            "Target": "/dev/leds/builtin/led1_r",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/run/arduino-cloud-connector",
+            "Target": "/run/arduino-cloud-connector",
+            "BindOptions": {}
+          }
+        ],
+        "MaskedPaths": [
+          "/proc/asound",
+          "/proc/acpi",
+          "/proc/kcore",
+          "/proc/keys",
+          "/proc/latency_stats",
+          "/proc/timer_list",
+          "/proc/timer_stats",
+          "/proc/sched_debug",
+          "/proc/scsi",
+          "/sys/firmware",
+          "/sys/devices/virtual/powercap"
+        ],
+        "ReadonlyPaths": [
+          "/proc/bus",
+          "/proc/fs",
+          "/proc/irq",
+          "/proc/sys",
+          "/proc/sysrq-trigger"
+        ]
+      },
+      "GraphDriver": {
+        "Data": {
+          "LowerDir": "/var/lib/docker/overlay2/6aa933b416966caba9840531c1cc4417ca874bb0fb2ea6ddc38f89770751519a-init/diff:/var/lib/docker/overlay2/54dc7dc6075ba52f47075239415c325339d4d27ec04282598926fc64615c270f/diff:/var/lib/docker/overlay2/200af58df11641383662d5109d08403fa83619b0f65bb219519b7328e649b85a/diff:/var/lib/docker/overlay2/cb0e962099cb50a5e576a1337cfff8b3f7afbce9d2efe15e6b73027778f23ec3/diff:/var/lib/docker/overlay2/8b71a72d075fae588c0bfeaad56a8f25f71092339a57b6ac239f8a1b373f044c/diff:/var/lib/docker/overlay2/e74d8062e1dda90e0f6c7434d48873a32365ce9cb77cf7763c06aa02b637afc8/diff:/var/lib/docker/overlay2/979b57b01c829bb6153ed06f8743cbac1b714667d18fb5ab036207310ade5398/diff:/var/lib/docker/overlay2/5eb501f55698ba7627d0d6329d44aaf64cbfe60789ef8115b5e8b812562bbce7/diff:/var/lib/docker/overlay2/94213380e80843c57580845fdc4f258bf02ba7ab0201bba43daf5aa8f44229cd/diff:/var/lib/docker/overlay2/f8183e9fd363ac7bab793f32819bed79a563312256c01ed3a31ea4b2c1414a2a/diff:/var/lib/docker/overlay2/cab61d92de4921337e8bee430aac7dec6a281898e00b3c327f5f146b1d991664/diff:/var/lib/docker/overlay2/515462cf4f4c1d97ee16f1eca7ddb57ca36aaf3c051cf3ff445e73bf8083a470/diff:/var/lib/docker/overlay2/b8290e9f20037d42e96309bca96d2a600cab99c450bf9314aac332907626aaeb/diff:/var/lib/docker/overlay2/96f45e4a54d4766174eb0151dd8bbdd90235a1ca668aa81107d8b359a45dc77c/diff:/var/lib/docker/overlay2/d00db401cd597bee078dd7509312875c11a4099d4c250f1757a479ae99ad187a/diff:/var/lib/docker/overlay2/a38b4e0ba9ff538da86b9a72f0ad4c034ff59ef8441d58d4d69dd131ba31086a/diff:/var/lib/docker/overlay2/63c587ac49c453e013c36739d30c18bb5e3377fbd26a0e70526a3ebd3f489eb8/diff:/var/lib/docker/overlay2/39dc47f7a574b03a0443345084924e566d5e3a2db7ba08a14f59f1ee57c2d13b/diff:/var/lib/docker/overlay2/700788c83ea60b12e7aa712fc743f41c431c59cf15adaeef1aa1aa2dcbf3212a/diff:/var/lib/docker/overlay2/d2f171e603bcf1d818c77341e80a0bea0e23d71acdbbfe8fff294abbf01574b6/diff:/var/lib/docker/overlay2/09ef472a92a0705889be4aed58bb65fb48af654dc115ada00cd146e532b7ba2f/diff:/var/lib/docker/overlay2/d9d41335ddd1188035501cad761d124a3047227bcc397845402cbc9812e9e5ca/diff:/var/lib/docker/overlay2/3c79a76cc1f669fbf7603aa3054f7082c8ffcce0b5b8c30f2d1d647cde48d927/diff:/var/lib/docker/overlay2/7c967511f30e5f9871e84be2659c06ebaebf8add2c549606f1b4e53457e330bc/diff:/var/lib/docker/overlay2/1157bdfbb1ca40fbc53c9955191dbbc1a6ce8f9c818e78da04e89708c8f55092/diff:/var/lib/docker/overlay2/29211ad29f89b3050a0e3cee4f5ce55a1a54f52a830e33e551450403a4f21428/diff",
+          "MergedDir": "/var/lib/docker/overlay2/6aa933b416966caba9840531c1cc4417ca874bb0fb2ea6ddc38f89770751519a/merged",
+          "UpperDir": "/var/lib/docker/overlay2/6aa933b416966caba9840531c1cc4417ca874bb0fb2ea6ddc38f89770751519a/diff",
+          "WorkDir": "/var/lib/docker/overlay2/6aa933b416966caba9840531c1cc4417ca874bb0fb2ea6ddc38f89770751519a/work"
+        },
+        "Name": "overlay2"
+      },
+      "Mounts": [
+        {
+          "Type": "bind",
+          "Source": "/run/arduino-router.sock",
+          "Destination": "/run/arduino-router.sock",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/var/run/arduino-router.sock",
+          "Destination": "/var/run/arduino-router.sock",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev/leds/builtin/led2_g",
+          "Destination": "/dev/leds/builtin/led2_g",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev/leds/builtin/led1_r",
+          "Destination": "/dev/leds/builtin/led1_r",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev/leds/builtin/led1_g",
+          "Destination": "/dev/leds/builtin/led1_g",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev",
+          "Destination": "/dev",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/home/arduino/ArduinoApps/scope-v20-20261031-225916",
+          "Destination": "/app",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/sys/firmware/devicetree/base/model",
+          "Destination": "/sys/firmware/devicetree/base/model",
+          "Mode": "",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/run/user/1000/pipewire-0",
+          "Destination": "/run/user/1000/pipewire-0",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/run/arduino-cloud-connector",
+          "Destination": "/run/arduino-cloud-connector",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev/leds/builtin/led2_r",
+          "Destination": "/dev/leds/builtin/led2_r",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/var/run/arduino-cloud-connector",
+          "Destination": "/var/run/arduino-cloud-connector",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/run/udev",
+          "Destination": "/run/udev",
+          "Mode": "",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev/leds/builtin/led1_b",
+          "Destination": "/dev/leds/builtin/led1_b",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev/leds/builtin/led2_b",
+          "Destination": "/dev/leds/builtin/led2_b",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        }
+      ],
+      "Config": {
+        "Hostname": "54a5a8eae251",
+        "Domainname": "",
+        "User": "1000:1000",
+        "AttachStdin": false,
+        "AttachStdout": true,
+        "AttachStderr": true,
+        "Tty": false,
+        "OpenStdin": false,
+        "StdinOnce": false,
+        "Env": [
+          "APP_HOME=/home/arduino/ArduinoApps/scope-v20-20261031-225916",
+          "HOST_DSP_INSTALLATION_PATH=",
+          "HOST_IP=",
+          "XDG_RUNTIME_DIR=/run/user/1000",
+          "BOARD_NAME=unoq",
+          "VIDEO_DEVICE=",
+          "CONFIGURED_CARRIERS=",
+          "MODELS_PATH=/var/lib/arduino-app-cli/models",
+          "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305",
+          "PYTHON_VERSION=3.13.15",
+          "PYTHON_SHA256=1e66a7945a48390ee4c2a4268a0e4185884059a13c4aab6d148aa208deea4a76",
+          "UV_CONSTRAINT=/etc/uv-constraints.txt",
+          "PIP_CONSTRAINT=/etc/uv-constraints.txt",
+          "HOME=/home/app",
+          "USER=arduino",
+          "PIPEWIRE_REMOTE=/run/user/1000/pipewire-0"
+        ],
+        "Cmd": null,
+        "Image": "ghcr.io/arduino/app-bricks/python-apps-base:0.13.1",
+        "Volumes": null,
+        "WorkingDir": "/app",
+        "Entrypoint": [
+          "/run.sh"
+        ],
+        "OnBuild": null,
+        "Labels": {
+          "cc.arduino.app": "true",
+          "cc.arduino.app.main": "true",
+          "cc.arduino.app.path": "/home/arduino/ArduinoApps/scope-v20-20261031-225916",
+          "com.docker.compose.config-hash": "153bf677a5f0b81de3485f0c50f7ca614d7171ec24f5c87fb5e38c3e2e475fee",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.depends_on": "",
+          "com.docker.compose.image": "sha256:cb4b25a861ca0773d60ea7768beb057e747c2bdf349501619ca6437bcf7fce5a",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "scope-v20-20261031-225916",
+          "com.docker.compose.project.config_files": "/home/arduino/ArduinoApps/scope-v20-20261031-225916/.cache/app-compose.yaml",
+          "com.docker.compose.project.working_dir": "/home/arduino/ArduinoApps/scope-v20-20261031-225916/.cache",
+          "com.docker.compose.replace": "main-1",
+          "com.docker.compose.service": "main",
+          "com.docker.compose.version": "",
+          "org.opencontainers.image.created": "2026-09-29T13:20:54.761Z",
+          "org.opencontainers.image.description": "The code of the Arduino App Lab Bricks",
+          "org.opencontainers.image.licenses": "MPL-2.0",
+          "org.opencontainers.image.revision": "c261ddea2206fc35617db8725f9f96112ec4e3ed",
+          "org.opencontainers.image.source": "https://github.com/arduino/app-bricks-py",
+          "org.opencontainers.image.title": "app-bricks-py",
+          "org.opencontainers.image.url": "https://github.com/arduino/app-bricks-py",
+          "org.opencontainers.image.version": "0.13.1"
+        }
+      },
+      "NetworkSettings": {
+        "Bridge": "",
+        "SandboxID": "8cb6de1ef6d7dfb7b03ae8802c762904f6a392f57ce0c7e5dbd4f1eb0efdca85",
+        "SandboxKey": "/var/run/docker/netns/8cb6de1ef6d7",
+        "Ports": {},
+        "HairpinMode": false,
+        "LinkLocalIPv6Address": "",
+        "LinkLocalIPv6PrefixLen": 0,
+        "SecondaryIPAddresses": null,
+        "SecondaryIPv6Addresses": null,
+        "EndpointID": "",
+        "Gateway": "",
+        "GlobalIPv6Address": "",
+        "GlobalIPv6PrefixLen": 0,
+        "IPAddress": "",
+        "IPPrefixLen": 0,
+        "IPv6Gateway": "",
+        "MacAddress": "",
+        "Networks": {
+          "scope-v20-20261031-225916_default": {
+            "IPAMConfig": null,
+            "Links": null,
+            "Aliases": [
+              "scope-v20-20261031-225916-main-1",
+              "main"
+            ],
+            "MacAddress": "02:42:ac:18:00:02",
+            "NetworkID": "2a5df1a2655903eab1311b22d126da8383f930f642b568593ba6a7bdb90aa370",
+            "EndpointID": "f61d10c6774357557063fb8e11289faf0085a12fdd3e08417a2510a6a35dccdb",
+            "Gateway": "172.24.0.1",
+            "IPAddress": "172.24.0.2",
+            "IPPrefixLen": 16,
+            "IPv6Gateway": "",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "DriverOpts": null,
+            "DNSNames": [
+              "scope-v20-20261031-225916-main-1",
+              "main",
+              "54a5a8eae251"
+            ]
+          }
+        }
+      }
+    },
+    "relay": {
+      "Id": "b3d0af6c8c6742cb968436e38b955f25cddfc23b581926a1202182070142d36e",
+      "Created": "2026-11-01T23:41:35.971920597Z",
+      "Path": "/work/unoq_stream",
+      "Args": [],
+      "State": {
+        "Status": "running",
+        "Running": true,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 962436,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-11-12T22:09:41.142173754Z",
+        "FinishedAt": "2026-11-11T16:49:16.775656175Z"
+      },
+      "Image": "sha256:22b878f2712b7b2fe0fddaa677393886045746819e127615cafca4c63b306015",
+      "ResolvConfPath": "/var/lib/docker/containers/b3d0af6c8c6742cb968436e38b955f25cddfc23b581926a1202182070142d36e/resolv.conf",
+      "HostnamePath": "/var/lib/docker/containers/b3d0af6c8c6742cb968436e38b955f25cddfc23b581926a1202182070142d36e/hostname",
+      "HostsPath": "/var/lib/docker/containers/b3d0af6c8c6742cb968436e38b955f25cddfc23b581926a1202182070142d36e/hosts",
+      "LogPath": "/var/lib/docker/containers/b3d0af6c8c6742cb968436e38b955f25cddfc23b581926a1202182070142d36e/b3d0af6c8c6742cb968436e38b955f25cddfc23b581926a1202182070142d36e-json.log",
+      "Name": "/serialmonitor-usb-stream-v20",
+      "RestartCount": 0,
+      "Driver": "overlay2",
+      "Platform": "linux",
+      "MountLabel": "",
+      "ProcessLabel": "",
+      "AppArmorProfile": "",
+      "ExecIDs": null,
+      "HostConfig": {
+        "Binds": null,
+        "ContainerIDFile": "",
+        "LogConfig": {
+          "Type": "json-file",
+          "Config": {
+            "max-file": "2",
+            "max-size": "10m"
+          }
+        },
+        "NetworkMode": "host",
+        "PortBindings": {},
+        "RestartPolicy": {
+          "Name": "no",
+          "MaximumRetryCount": 0
+        },
+        "AutoRemove": false,
+        "VolumeDriver": "",
+        "VolumesFrom": null,
+        "ConsoleSize": [
+          0,
+          0
+        ],
+        "CapAdd": [
+          "SYS_NICE"
+        ],
+        "CapDrop": [
+          "ALL"
+        ],
+        "CgroupnsMode": "private",
+        "Dns": [],
+        "DnsOptions": [],
+        "DnsSearch": [],
+        "ExtraHosts": null,
+        "GroupAdd": null,
+        "IpcMode": "private",
+        "Cgroup": "",
+        "Links": null,
+        "OomScoreAdj": 0,
+        "PidMode": "",
+        "Privileged": false,
+        "PublishAllPorts": false,
+        "ReadonlyRootfs": true,
+        "SecurityOpt": [
+          "no-new-privileges"
+        ],
+        "UTSMode": "",
+        "UsernsMode": "",
+        "ShmSize": 67108864,
+        "Runtime": "runc",
+        "Isolation": "",
+        "CpuShares": 0,
+        "Memory": 0,
+        "NanoCpus": 0,
+        "CgroupParent": "",
+        "BlkioWeight": 0,
+        "BlkioWeightDevice": [],
+        "BlkioDeviceReadBps": [],
+        "BlkioDeviceWriteBps": [],
+        "BlkioDeviceReadIOps": [],
+        "BlkioDeviceWriteIOps": [],
+        "CpuPeriod": 0,
+        "CpuQuota": 0,
+        "CpuRealtimePeriod": 0,
+        "CpuRealtimeRuntime": 0,
+        "CpusetCpus": "",
+        "CpusetMems": "",
+        "Devices": [
+          {
+            "PathOnHost": "/dev/spidev0.0",
+            "PathInContainer": "/dev/spidev0.0",
+            "CgroupPermissions": "rw"
+          },
+          {
+            "PathOnHost": "/dev/gpiochip1",
+            "PathInContainer": "/dev/gpiochip1",
+            "CgroupPermissions": "rw"
+          }
+        ],
+        "DeviceCgroupRules": null,
+        "DeviceRequests": null,
+        "MemoryReservation": 0,
+        "MemorySwap": 0,
+        "MemorySwappiness": null,
+        "OomKillDisable": null,
+        "PidsLimit": null,
+        "Ulimits": [],
+        "CpuCount": 0,
+        "CpuPercent": 0,
+        "IOMaximumIOps": 0,
+        "IOMaximumBandwidth": 0,
+        "Mounts": [
+          {
+            "Type": "bind",
+            "Source": "/home/arduino/.cache/serialmonitor/v20-gui-4d89d08e74c742eca9ce4fd9504ddada/unoq_stream",
+            "Target": "/work/unoq_stream",
+            "ReadOnly": true
+          },
+          {
+            "Type": "bind",
+            "Source": "/sys/devices/system/cpu/cpufreq/policy0/scaling_governor",
+            "Target": "/scope_cpu_governor"
+          }
+        ],
+        "MaskedPaths": [
+          "/proc/asound",
+          "/proc/acpi",
+          "/proc/kcore",
+          "/proc/keys",
+          "/proc/latency_stats",
+          "/proc/timer_list",
+          "/proc/timer_stats",
+          "/proc/sched_debug",
+          "/proc/scsi",
+          "/sys/firmware",
+          "/sys/devices/virtual/powercap"
+        ],
+        "ReadonlyPaths": [
+          "/proc/bus",
+          "/proc/fs",
+          "/proc/irq",
+          "/proc/sys",
+          "/proc/sysrq-trigger"
+        ]
+      },
+      "GraphDriver": {
+        "Data": {
+          "LowerDir": "/var/lib/docker/overlay2/2878b2318f6c8e59b1a546c51b8ec82ddf4c8e450199484db24ed2cfd97b028c-init/diff:/var/lib/docker/overlay2/d44c10d7f3ead90724c72f7b59db1512e64f2a7df254c38b0a86c7f767485af4/diff:/var/lib/docker/overlay2/fbc34bc221e04b5ec300aa2af7d1113138d9331a8c9e1d89e685345da8483f02/diff:/var/lib/docker/overlay2/22dae50a59d69cfcd7a9bf5471d26697b5e9eb5b5249260e017c0ebdbfa7022c/diff:/var/lib/docker/overlay2/3f556d3c5834855fe06f7d17e3771bc8b5733571ea3af4a763c9841c305517ce/diff:/var/lib/docker/overlay2/8b8ffc0ae644f215db80b120ae6a4dd2b451db561ad5ce3c1b3a63d78f1290a5/diff:/var/lib/docker/overlay2/d9250ffc65e0357bd8b627e189f80c1c86bda6054bd80ae5fac68dd67af5eda3/diff:/var/lib/docker/overlay2/0e975bc62dd242a25184e28a0c0c07c93eb61c837b0f2bed2349c9ba90459f98/diff:/var/lib/docker/overlay2/5840fe07acfc47093da5a207f61653bc8855698a5c64e3f43b55559d33a38e75/diff:/var/lib/docker/overlay2/d4eca522e87bb424e991078151b8d69b4c1ec82d8207f52723cdb0fa50b4499f/diff:/var/lib/docker/overlay2/9706038d1c56e15bfa24105999266de812a9e90d6fdb7fef6db36947e2f4ea8c/diff:/var/lib/docker/overlay2/8555706bd8a2795730097a13efd59e65d120d6f43fa6b1c3a84cb44857086794/diff:/var/lib/docker/overlay2/6f8d80193936dd5de18ad8ce45040037c8ee4a55f7161b1774571cb99d2a566b/diff:/var/lib/docker/overlay2/86881765be623495a3f84360b63ba1a9de5abf07d18e1645acacfb204baba2a7/diff:/var/lib/docker/overlay2/147ce11877e3feec47dc6a0eb9a33bba66f8a88234962b356f0417fa518aff26/diff:/var/lib/docker/overlay2/0f5fd448972f343b2ab00355bb731e47423e8b17bedb44f0957f135561a9d2d3/diff:/var/lib/docker/overlay2/21349ef42547f51c781667f043eb6c1f96e1ba5bf8d9f2229304945c6e85c0a4/diff:/var/lib/docker/overlay2/7f1de31fbf51e091b5491c782d1a15a21ee544e8a75e6bf05168799b14fe2fba/diff:/var/lib/docker/overlay2/e7083cf187ea0246e4ef20e4078298ba380f6ad9b359cd5de26cf77d3413c9d6/diff:/var/lib/docker/overlay2/1d76b401a8120586fc6361b49dbd20cd1502169bf00d4b97606ada324a4d918f/diff:/var/lib/docker/overlay2/31b156ca310f21dcd7c24962137e251580cb1cc2e25baa2da0b2db319c98eaf3/diff",
+          "MergedDir": "/var/lib/docker/overlay2/2878b2318f6c8e59b1a546c51b8ec82ddf4c8e450199484db24ed2cfd97b028c/merged",
+          "UpperDir": "/var/lib/docker/overlay2/2878b2318f6c8e59b1a546c51b8ec82ddf4c8e450199484db24ed2cfd97b028c/diff",
+          "WorkDir": "/var/lib/docker/overlay2/2878b2318f6c8e59b1a546c51b8ec82ddf4c8e450199484db24ed2cfd97b028c/work"
+        },
+        "Name": "overlay2"
+      },
+      "Mounts": [
+        {
+          "Type": "bind",
+          "Source": "/home/arduino/.cache/serialmonitor/v20-gui-4d89d08e74c742eca9ce4fd9504ddada/unoq_stream",
+          "Destination": "/work/unoq_stream",
+          "Mode": "",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/sys/devices/system/cpu/cpufreq/policy0/scaling_governor",
+          "Destination": "/scope_cpu_governor",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        }
+      ],
+      "Config": {
+        "Hostname": "arturino",
+        "Domainname": "",
+        "User": "0:0",
+        "AttachStdin": false,
+        "AttachStdout": false,
+        "AttachStderr": false,
+        "Tty": false,
+        "OpenStdin": false,
+        "StdinOnce": false,
+        "Env": [
+          "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305",
+          "PYTHON_VERSION=3.13.14",
+          "PYTHON_SHA256=639e43243c620a308f968213df9e00f2f8f62332f7adbaa7a7eeb9783057c690",
+          "UV_CONSTRAINT=/etc/uv-constraints.txt",
+          "PIP_CONSTRAINT=/etc/uv-constraints.txt",
+          "HOME=/home/app",
+          "USER=arduino",
+          "PIPEWIRE_REMOTE=/run/user/1000/pipewire-0"
+        ],
+        "Cmd": null,
+        "Image": "ghcr.io/arduino/app-bricks/python-apps-base:0.12.0",
+        "Volumes": null,
+        "WorkingDir": "/app",
+        "Entrypoint": [
+          "/work/unoq_stream"
+        ],
+        "OnBuild": null,
+        "Labels": {
+          "org.opencontainers.image.created": "2026-08-05T14:13:47.899Z",
+          "org.opencontainers.image.description": "The code of the Arduino App Lab Bricks",
+          "org.opencontainers.image.licenses": "MPL-2.0",
+          "org.opencontainers.image.revision": "7b1504fa79d6d05169aa286d53fe97c318499b2a",
+          "org.opencontainers.image.source": "https://github.com/arduino/app-bricks-py",
+          "org.opencontainers.image.title": "app-bricks-py",
+          "org.opencontainers.image.url": "https://github.com/arduino/app-bricks-py",
+          "org.opencontainers.image.version": "0.12.0"
+        }
+      },
+      "NetworkSettings": {
+        "Bridge": "",
+        "SandboxID": "f5d57008962429393c1b5bc709c9b1deb20942c26d862cb0307bb0e5f784f781",
+        "SandboxKey": "/var/run/docker/netns/default",
+        "Ports": {},
+        "HairpinMode": false,
+        "LinkLocalIPv6Address": "",
+        "LinkLocalIPv6PrefixLen": 0,
+        "SecondaryIPAddresses": null,
+        "SecondaryIPv6Addresses": null,
+        "EndpointID": "",
+        "Gateway": "",
+        "GlobalIPv6Address": "",
+        "GlobalIPv6PrefixLen": 0,
+        "IPAddress": "",
+        "IPPrefixLen": 0,
+        "IPv6Gateway": "",
+        "MacAddress": "",
+        "Networks": {
+          "host": {
+            "IPAMConfig": null,
+            "Links": null,
+            "Aliases": null,
+            "MacAddress": "",
+            "NetworkID": "f9da40f64b25bdd9167bd84f1c507b1245c4bef5d9a11bcfa3b83fa32c85aa64",
+            "EndpointID": "f50a83e0fbefdc64fac1b354ed4adb5e2160404b9abac2b43d836a19f447b987",
+            "Gateway": "",
+            "IPAddress": "",
+            "IPPrefixLen": 0,
+            "IPv6Gateway": "",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "DriverOpts": null,
+            "DNSNames": null
+          }
+        }
+      }
+    }
+  },
+  "job": "/tmp/serialmonitor-v20-recovery-ee7e6b8f851348c7882bc5183141333e",
+  "launch_payload": {
+    "baseline": {
+      "identity": {
+        "board_serial": "1060031107",
+        "app": "scope-v20-20261031-225916-main-1",
+        "firmware_sha256": "6b5adf49fef44d7c51a66ec27a29b8230c3f279dbfcef242011c993e6525d92c",
+        "relay_sha256": "8da69a848a36b3f318740818cfacbcbfbc8f194952e0f7d58880371621dc7c10"
+      },
+      "app_root": "/home/arduino/ArduinoApps/scope-v20-20261031-225916",
+      "firmware": "/home/arduino/ArduinoApps/scope-v20-20261031-225916/.cache/sketch/sketch.ino.bin",
+      "relay_binary": "/home/arduino/.cache/serialmonitor/v20-gui-4d89d08e74c742eca9ce4fd9504ddada/unoq_stream",
+      "app": {
+        "Id": "54a5a8eae25178b55c35dec770fba2ea0539a83481c06cf2348c4ed269bd3252",
+        "Created": "2026-11-12T22:09:39.56813299Z",
+        "Path": "/run.sh",
+        "Args": [],
+        "State": {
+          "Status": "running",
+          "Running": true,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 962216,
+          "ExitCode": 0,
+          "Error": "",
+          "StartedAt": "2026-11-12T22:09:40.287929117Z",
+          "FinishedAt": "0001-01-01T00:00:00Z"
+        },
+        "Image": "sha256:cb4b25a861ca0773d60ea7768beb057e747c2bdf349501619ca6437bcf7fce5a",
+        "ResolvConfPath": "/var/lib/docker/containers/54a5a8eae25178b55c35dec770fba2ea0539a83481c06cf2348c4ed269bd3252/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/54a5a8eae25178b55c35dec770fba2ea0539a83481c06cf2348c4ed269bd3252/hostname",
+        "HostsPath": "/var/lib/docker/containers/54a5a8eae25178b55c35dec770fba2ea0539a83481c06cf2348c4ed269bd3252/hosts",
+        "LogPath": "/var/lib/docker/containers/54a5a8eae25178b55c35dec770fba2ea0539a83481c06cf2348c4ed269bd3252/54a5a8eae25178b55c35dec770fba2ea0539a83481c06cf2348c4ed269bd3252-json.log",
+        "Name": "/scope-v20-20261031-225916-main-1",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "",
+        "ExecIDs": null,
+        "HostConfig": {
+          "Binds": [
+            "/dev:/dev:rw",
+            "/home/arduino/ArduinoApps/scope-v20-20261031-225916:/app:rw"
+          ],
+          "ContainerIDFile": "",
+          "LogConfig": {
+            "Type": "json-file",
+            "Config": {
+              "max-file": "2",
+              "max-size": "5m"
+            }
+          },
+          "NetworkMode": "scope-v20-20261031-225916_default",
+          "PortBindings": {},
+          "RestartPolicy": {
+            "Name": "no",
+            "MaximumRetryCount": 0
+          },
+          "AutoRemove": false,
+          "VolumeDriver": "",
+          "VolumesFrom": null,
+          "ConsoleSize": [
+            0,
+            0
+          ],
+          "CapAdd": null,
+          "CapDrop": null,
+          "CgroupnsMode": "private",
+          "Dns": null,
+          "DnsOptions": null,
+          "DnsSearch": null,
+          "ExtraHosts": [
+            "msgpack-rpc-router:host-gateway"
+          ],
+          "GroupAdd": [
+            "44",
+            "29",
+            "991",
+            "20",
+            "110",
+            "1001"
+          ],
+          "IpcMode": "private",
+          "Cgroup": "",
+          "Links": null,
+          "OomScoreAdj": 0,
+          "PidMode": "",
+          "Privileged": false,
+          "PublishAllPorts": false,
+          "ReadonlyRootfs": false,
+          "SecurityOpt": null,
+          "UTSMode": "",
+          "UsernsMode": "",
+          "ShmSize": 67108864,
+          "Runtime": "runc",
+          "Isolation": "",
+          "CpuShares": 0,
+          "Memory": 0,
+          "NanoCpus": 0,
+          "CgroupParent": "",
+          "BlkioWeight": 0,
+          "BlkioWeightDevice": null,
+          "BlkioDeviceReadBps": null,
+          "BlkioDeviceWriteBps": null,
+          "BlkioDeviceReadIOps": null,
+          "BlkioDeviceWriteIOps": null,
+          "CpuPeriod": 0,
+          "CpuQuota": 0,
+          "CpuRealtimePeriod": 0,
+          "CpuRealtimeRuntime": 0,
+          "CpusetCpus": "",
+          "CpusetMems": "",
+          "Devices": null,
+          "DeviceCgroupRules": [
+            "c 226:* rmw",
+            "c 250:* rmw",
+            "c 504:* rmw",
+            "c 81:* rmw",
+            "c 116:* rmw",
+            "c 10:261 rmw"
+          ],
+          "DeviceRequests": null,
+          "MemoryReservation": 0,
+          "MemorySwap": 0,
+          "MemorySwappiness": null,
+          "OomKillDisable": null,
+          "PidsLimit": null,
+          "Ulimits": null,
+          "CpuCount": 0,
+          "CpuPercent": 0,
+          "IOMaximumIOps": 0,
+          "IOMaximumBandwidth": 0,
+          "Mounts": [
+            {
+              "Type": "bind",
+              "Source": "/sys/firmware/devicetree/base/model",
+              "Target": "/sys/firmware/devicetree/base/model",
+              "ReadOnly": true,
+              "BindOptions": {}
+            },
+            {
+              "Type": "bind",
+              "Source": "/dev/leds/builtin/led1_g",
+              "Target": "/dev/leds/builtin/led1_g",
+              "BindOptions": {}
+            },
+            {
+              "Type": "bind",
+              "Source": "/dev/leds/builtin/led2_b",
+              "Target": "/dev/leds/builtin/led2_b",
+              "BindOptions": {}
+            },
+            {
+              "Type": "bind",
+              "Source": "/run/arduino-router.sock",
+              "Target": "/run/arduino-router.sock",
+              "BindOptions": {}
+            },
+            {
+              "Type": "bind",
+              "Source": "/run/user/1000/pipewire-0",
+              "Target": "/run/user/1000/pipewire-0",
+              "BindOptions": {}
+            },
+            {
+              "Type": "bind",
+              "Source": "/dev/leds/builtin/led2_r",
+              "Target": "/dev/leds/builtin/led2_r",
+              "BindOptions": {}
+            },
+            {
+              "Type": "bind",
+              "Source": "/var/run/arduino-router.sock",
+              "Target": "/var/run/arduino-router.sock",
+              "BindOptions": {}
+            },
+            {
+              "Type": "bind",
+              "Source": "/dev/leds/builtin/led2_g",
+              "Target": "/dev/leds/builtin/led2_g",
+              "BindOptions": {}
+            },
+            {
+              "Type": "bind",
+              "Source": "/var/run/arduino-cloud-connector",
+              "Target": "/var/run/arduino-cloud-connector",
+              "BindOptions": {}
+            },
+            {
+              "Type": "bind",
+              "Source": "/run/udev",
+              "Target": "/run/udev",
+              "ReadOnly": true,
+              "BindOptions": {}
+            },
+            {
+              "Type": "bind",
+              "Source": "/dev/leds/builtin/led1_b",
+              "Target": "/dev/leds/builtin/led1_b",
+              "BindOptions": {}
+            },
+            {
+              "Type": "bind",
+              "Source": "/dev/leds/builtin/led1_r",
+              "Target": "/dev/leds/builtin/led1_r",
+              "BindOptions": {}
+            },
+            {
+              "Type": "bind",
+              "Source": "/run/arduino-cloud-connector",
+              "Target": "/run/arduino-cloud-connector",
+              "BindOptions": {}
+            }
+          ],
+          "MaskedPaths": [
+            "/proc/asound",
+            "/proc/acpi",
+            "/proc/kcore",
+            "/proc/keys",
+            "/proc/latency_stats",
+            "/proc/timer_list",
+            "/proc/timer_stats",
+            "/proc/sched_debug",
+            "/proc/scsi",
+            "/sys/firmware",
+            "/sys/devices/virtual/powercap"
+          ],
+          "ReadonlyPaths": [
+            "/proc/bus",
+            "/proc/fs",
+            "/proc/irq",
+            "/proc/sys",
+            "/proc/sysrq-trigger"
+          ]
+        },
+        "GraphDriver": {
+          "Data": {
+            "LowerDir": "/var/lib/docker/overlay2/6aa933b416966caba9840531c1cc4417ca874bb0fb2ea6ddc38f89770751519a-init/diff:/var/lib/docker/overlay2/54dc7dc6075ba52f47075239415c325339d4d27ec04282598926fc64615c270f/diff:/var/lib/docker/overlay2/200af58df11641383662d5109d08403fa83619b0f65bb219519b7328e649b85a/diff:/var/lib/docker/overlay2/cb0e962099cb50a5e576a1337cfff8b3f7afbce9d2efe15e6b73027778f23ec3/diff:/var/lib/docker/overlay2/8b71a72d075fae588c0bfeaad56a8f25f71092339a57b6ac239f8a1b373f044c/diff:/var/lib/docker/overlay2/e74d8062e1dda90e0f6c7434d48873a32365ce9cb77cf7763c06aa02b637afc8/diff:/var/lib/docker/overlay2/979b57b01c829bb6153ed06f8743cbac1b714667d18fb5ab036207310ade5398/diff:/var/lib/docker/overlay2/5eb501f55698ba7627d0d6329d44aaf64cbfe60789ef8115b5e8b812562bbce7/diff:/var/lib/docker/overlay2/94213380e80843c57580845fdc4f258bf02ba7ab0201bba43daf5aa8f44229cd/diff:/var/lib/docker/overlay2/f8183e9fd363ac7bab793f32819bed79a563312256c01ed3a31ea4b2c1414a2a/diff:/var/lib/docker/overlay2/cab61d92de4921337e8bee430aac7dec6a281898e00b3c327f5f146b1d991664/diff:/var/lib/docker/overlay2/515462cf4f4c1d97ee16f1eca7ddb57ca36aaf3c051cf3ff445e73bf8083a470/diff:/var/lib/docker/overlay2/b8290e9f20037d42e96309bca96d2a600cab99c450bf9314aac332907626aaeb/diff:/var/lib/docker/overlay2/96f45e4a54d4766174eb0151dd8bbdd90235a1ca668aa81107d8b359a45dc77c/diff:/var/lib/docker/overlay2/d00db401cd597bee078dd7509312875c11a4099d4c250f1757a479ae99ad187a/diff:/var/lib/docker/overlay2/a38b4e0ba9ff538da86b9a72f0ad4c034ff59ef8441d58d4d69dd131ba31086a/diff:/var/lib/docker/overlay2/63c587ac49c453e013c36739d30c18bb5e3377fbd26a0e70526a3ebd3f489eb8/diff:/var/lib/docker/overlay2/39dc47f7a574b03a0443345084924e566d5e3a2db7ba08a14f59f1ee57c2d13b/diff:/var/lib/docker/overlay2/700788c83ea60b12e7aa712fc743f41c431c59cf15adaeef1aa1aa2dcbf3212a/diff:/var/lib/docker/overlay2/d2f171e603bcf1d818c77341e80a0bea0e23d71acdbbfe8fff294abbf01574b6/diff:/var/lib/docker/overlay2/09ef472a92a0705889be4aed58bb65fb48af654dc115ada00cd146e532b7ba2f/diff:/var/lib/docker/overlay2/d9d41335ddd1188035501cad761d124a3047227bcc397845402cbc9812e9e5ca/diff:/var/lib/docker/overlay2/3c79a76cc1f669fbf7603aa3054f7082c8ffcce0b5b8c30f2d1d647cde48d927/diff:/var/lib/docker/overlay2/7c967511f30e5f9871e84be2659c06ebaebf8add2c549606f1b4e53457e330bc/diff:/var/lib/docker/overlay2/1157bdfbb1ca40fbc53c9955191dbbc1a6ce8f9c818e78da04e89708c8f55092/diff:/var/lib/docker/overlay2/29211ad29f89b3050a0e3cee4f5ce55a1a54f52a830e33e551450403a4f21428/diff",
+            "MergedDir": "/var/lib/docker/overlay2/6aa933b416966caba9840531c1cc4417ca874bb0fb2ea6ddc38f89770751519a/merged",
+            "UpperDir": "/var/lib/docker/overlay2/6aa933b416966caba9840531c1cc4417ca874bb0fb2ea6ddc38f89770751519a/diff",
+            "WorkDir": "/var/lib/docker/overlay2/6aa933b416966caba9840531c1cc4417ca874bb0fb2ea6ddc38f89770751519a/work"
+          },
+          "Name": "overlay2"
+        },
+        "Mounts": [
+          {
+            "Type": "bind",
+            "Source": "/run/arduino-router.sock",
+            "Destination": "/run/arduino-router.sock",
+            "Mode": "",
+            "RW": true,
+            "Propagation": "rprivate"
+          },
+          {
+            "Type": "bind",
+            "Source": "/var/run/arduino-router.sock",
+            "Destination": "/var/run/arduino-router.sock",
+            "Mode": "",
+            "RW": true,
+            "Propagation": "rprivate"
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led2_g",
+            "Destination": "/dev/leds/builtin/led2_g",
+            "Mode": "",
+            "RW": true,
+            "Propagation": "rprivate"
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led1_r",
+            "Destination": "/dev/leds/builtin/led1_r",
+            "Mode": "",
+            "RW": true,
+            "Propagation": "rprivate"
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led1_g",
+            "Destination": "/dev/leds/builtin/led1_g",
+            "Mode": "",
+            "RW": true,
+            "Propagation": "rprivate"
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev",
+            "Destination": "/dev",
+            "Mode": "rw",
+            "RW": true,
+            "Propagation": "rprivate"
+          },
+          {
+            "Type": "bind",
+            "Source": "/home/arduino/ArduinoApps/scope-v20-20261031-225916",
+            "Destination": "/app",
+            "Mode": "rw",
+            "RW": true,
+            "Propagation": "rprivate"
+          },
+          {
+            "Type": "bind",
+            "Source": "/sys/firmware/devicetree/base/model",
+            "Destination": "/sys/firmware/devicetree/base/model",
+            "Mode": "",
+            "RW": false,
+            "Propagation": "rprivate"
+          },
+          {
+            "Type": "bind",
+            "Source": "/run/user/1000/pipewire-0",
+            "Destination": "/run/user/1000/pipewire-0",
+            "Mode": "",
+            "RW": true,
+            "Propagation": "rprivate"
+          },
+          {
+            "Type": "bind",
+            "Source": "/run/arduino-cloud-connector",
+            "Destination": "/run/arduino-cloud-connector",
+            "Mode": "",
+            "RW": true,
+            "Propagation": "rprivate"
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led2_r",
+            "Destination": "/dev/leds/builtin/led2_r",
+            "Mode": "",
+            "RW": true,
+            "Propagation": "rprivate"
+          },
+          {
+            "Type": "bind",
+            "Source": "/var/run/arduino-cloud-connector",
+            "Destination": "/var/run/arduino-cloud-connector",
+            "Mode": "",
+            "RW": true,
+            "Propagation": "rprivate"
+          },
+          {
+            "Type": "bind",
+            "Source": "/run/udev",
+            "Destination": "/run/udev",
+            "Mode": "",
+            "RW": false,
+            "Propagation": "rprivate"
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led1_b",
+            "Destination": "/dev/leds/builtin/led1_b",
+            "Mode": "",
+            "RW": true,
+            "Propagation": "rprivate"
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led2_b",
+            "Destination": "/dev/leds/builtin/led2_b",
+            "Mode": "",
+            "RW": true,
+            "Propagation": "rprivate"
+          }
+        ],
+        "Config": {
+          "Hostname": "54a5a8eae251",
+          "Domainname": "",
+          "User": "1000:1000",
+          "AttachStdin": false,
+          "AttachStdout": true,
+          "AttachStderr": true,
+          "Tty": false,
+          "OpenStdin": false,
+          "StdinOnce": false,
+          "Env": [
+            "APP_HOME=/home/arduino/ArduinoApps/scope-v20-20261031-225916",
+            "HOST_DSP_INSTALLATION_PATH=",
+            "HOST_IP=",
+            "XDG_RUNTIME_DIR=/run/user/1000",
+            "BOARD_NAME=unoq",
+            "VIDEO_DEVICE=",
+            "CONFIGURED_CARRIERS=",
+            "MODELS_PATH=/var/lib/arduino-app-cli/models",
+            "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+            "GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305",
+            "PYTHON_VERSION=3.13.15",
+            "PYTHON_SHA256=1e66a7945a48390ee4c2a4268a0e4185884059a13c4aab6d148aa208deea4a76",
+            "UV_CONSTRAINT=/etc/uv-constraints.txt",
+            "PIP_CONSTRAINT=/etc/uv-constraints.txt",
+            "HOME=/home/app",
+            "USER=arduino",
+            "PIPEWIRE_REMOTE=/run/user/1000/pipewire-0"
+          ],
+          "Cmd": null,
+          "Image": "ghcr.io/arduino/app-bricks/python-apps-base:0.13.1",
+          "Volumes": null,
+          "WorkingDir": "/app",
+          "Entrypoint": [
+            "/run.sh"
+          ],
+          "OnBuild": null,
+          "Labels": {
+            "cc.arduino.app": "true",
+            "cc.arduino.app.main": "true",
+            "cc.arduino.app.path": "/home/arduino/ArduinoApps/scope-v20-20261031-225916",
+            "com.docker.compose.config-hash": "153bf677a5f0b81de3485f0c50f7ca614d7171ec24f5c87fb5e38c3e2e475fee",
+            "com.docker.compose.container-number": "1",
+            "com.docker.compose.depends_on": "",
+            "com.docker.compose.image": "sha256:cb4b25a861ca0773d60ea7768beb057e747c2bdf349501619ca6437bcf7fce5a",
+            "com.docker.compose.oneoff": "False",
+            "com.docker.compose.project": "scope-v20-20261031-225916",
+            "com.docker.compose.project.config_files": "/home/arduino/ArduinoApps/scope-v20-20261031-225916/.cache/app-compose.yaml",
+            "com.docker.compose.project.working_dir": "/home/arduino/ArduinoApps/scope-v20-20261031-225916/.cache",
+            "com.docker.compose.replace": "main-1",
+            "com.docker.compose.service": "main",
+            "com.docker.compose.version": "",
+            "org.opencontainers.image.created": "2026-09-29T13:20:54.761Z",
+            "org.opencontainers.image.description": "The code of the Arduino App Lab Bricks",
+            "org.opencontainers.image.licenses": "MPL-2.0",
+            "org.opencontainers.image.revision": "c261ddea2206fc35617db8725f9f96112ec4e3ed",
+            "org.opencontainers.image.source": "https://github.com/arduino/app-bricks-py",
+            "org.opencontainers.image.title": "app-bricks-py",
+            "org.opencontainers.image.url": "https://github.com/arduino/app-bricks-py",
+            "org.opencontainers.image.version": "0.13.1"
+          }
+        },
+        "NetworkSettings": {
+          "Bridge": "",
+          "SandboxID": "8cb6de1ef6d7dfb7b03ae8802c762904f6a392f57ce0c7e5dbd4f1eb0efdca85",
+          "SandboxKey": "/var/run/docker/netns/8cb6de1ef6d7",
+          "Ports": {},
+          "HairpinMode": false,
+          "LinkLocalIPv6Address": "",
+          "LinkLocalIPv6PrefixLen": 0,
+          "SecondaryIPAddresses": null,
+          "SecondaryIPv6Addresses": null,
+          "EndpointID": "",
+          "Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "IPAddress": "",
+          "IPPrefixLen": 0,
+          "IPv6Gateway": "",
+          "MacAddress": "",
+          "Networks": {
+            "scope-v20-20261031-225916_default": {
+              "IPAMConfig": null,
+              "Links": null,
+              "Aliases": [
+                "scope-v20-20261031-225916-main-1",
+                "main"
+              ],
+              "MacAddress": "02:42:ac:18:00:02",
+              "NetworkID": "2a5df1a2655903eab1311b22d126da8383f930f642b568593ba6a7bdb90aa370",
+              "EndpointID": "f61d10c6774357557063fb8e11289faf0085a12fdd3e08417a2510a6a35dccdb",
+              "Gateway": "172.24.0.1",
+              "IPAddress": "172.24.0.2",
+              "IPPrefixLen": 16,
+              "IPv6Gateway": "",
+              "GlobalIPv6Address": "",
+              "GlobalIPv6PrefixLen": 0,
+              "DriverOpts": null,
+              "DNSNames": [
+                "scope-v20-20261031-225916-main-1",
+                "main",
+                "54a5a8eae251"
+              ]
+            }
+          }
+        }
+      },
+      "relay": {
+        "Id": "b3d0af6c8c6742cb968436e38b955f25cddfc23b581926a1202182070142d36e",
+        "Created": "2026-11-01T23:41:35.971920597Z",
+        "Path": "/work/unoq_stream",
+        "Args": [],
+        "State": {
+          "Status": "running",
+          "Running": true,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 962436,
+          "ExitCode": 0,
+          "Error": "",
+          "StartedAt": "2026-11-12T22:09:41.142173754Z",
+          "FinishedAt": "2026-11-11T16:49:16.775656175Z"
+        },
+        "Image": "sha256:22b878f2712b7b2fe0fddaa677393886045746819e127615cafca4c63b306015",
+        "ResolvConfPath": "/var/lib/docker/containers/b3d0af6c8c6742cb968436e38b955f25cddfc23b581926a1202182070142d36e/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/b3d0af6c8c6742cb968436e38b955f25cddfc23b581926a1202182070142d36e/hostname",
+        "HostsPath": "/var/lib/docker/containers/b3d0af6c8c6742cb968436e38b955f25cddfc23b581926a1202182070142d36e/hosts",
+        "LogPath": "/var/lib/docker/containers/b3d0af6c8c6742cb968436e38b955f25cddfc23b581926a1202182070142d36e/b3d0af6c8c6742cb968436e38b955f25cddfc23b581926a1202182070142d36e-json.log",
+        "Name": "/serialmonitor-usb-stream-v20",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "",
+        "ExecIDs": null,
+        "HostConfig": {
+          "Binds": null,
+          "ContainerIDFile": "",
+          "LogConfig": {
+            "Type": "json-file",
+            "Config": {
+              "max-file": "2",
+              "max-size": "10m"
+            }
+          },
+          "NetworkMode": "host",
+          "PortBindings": {},
+          "RestartPolicy": {
+            "Name": "no",
+            "MaximumRetryCount": 0
+          },
+          "AutoRemove": false,
+          "VolumeDriver": "",
+          "VolumesFrom": null,
+          "ConsoleSize": [
+            0,
+            0
+          ],
+          "CapAdd": [
+            "SYS_NICE"
+          ],
+          "CapDrop": [
+            "ALL"
+          ],
+          "CgroupnsMode": "private",
+          "Dns": [],
+          "DnsOptions": [],
+          "DnsSearch": [],
+          "ExtraHosts": null,
+          "GroupAdd": null,
+          "IpcMode": "private",
+          "Cgroup": "",
+          "Links": null,
+          "OomScoreAdj": 0,
+          "PidMode": "",
+          "Privileged": false,
+          "PublishAllPorts": false,
+          "ReadonlyRootfs": true,
+          "SecurityOpt": [
+            "no-new-privileges"
+          ],
+          "UTSMode": "",
+          "UsernsMode": "",
+          "ShmSize": 67108864,
+          "Runtime": "runc",
+          "Isolation": "",
+          "CpuShares": 0,
+          "Memory": 0,
+          "NanoCpus": 0,
+          "CgroupParent": "",
+          "BlkioWeight": 0,
+          "BlkioWeightDevice": [],
+          "BlkioDeviceReadBps": [],
+          "BlkioDeviceWriteBps": [],
+          "BlkioDeviceReadIOps": [],
+          "BlkioDeviceWriteIOps": [],
+          "CpuPeriod": 0,
+          "CpuQuota": 0,
+          "CpuRealtimePeriod": 0,
+          "CpuRealtimeRuntime": 0,
+          "CpusetCpus": "",
+          "CpusetMems": "",
+          "Devices": [
+            {
+              "PathOnHost": "/dev/spidev0.0",
+              "PathInContainer": "/dev/spidev0.0",
+              "CgroupPermissions": "rw"
+            },
+            {
+              "PathOnHost": "/dev/gpiochip1",
+              "PathInContainer": "/dev/gpiochip1",
+              "CgroupPermissions": "rw"
+            }
+          ],
+          "DeviceCgroupRules": null,
+          "DeviceRequests": null,
+          "MemoryReservation": 0,
+          "MemorySwap": 0,
+          "MemorySwappiness": null,
+          "OomKillDisable": null,
+          "PidsLimit": null,
+          "Ulimits": [],
+          "CpuCount": 0,
+          "CpuPercent": 0,
+          "IOMaximumIOps": 0,
+          "IOMaximumBandwidth": 0,
+          "Mounts": [
+            {
+              "Type": "bind",
+              "Source": "/home/arduino/.cache/serialmonitor/v20-gui-4d89d08e74c742eca9ce4fd9504ddada/unoq_stream",
+              "Target": "/work/unoq_stream",
+              "ReadOnly": true
+            },
+            {
+              "Type": "bind",
+              "Source": "/sys/devices/system/cpu/cpufreq/policy0/scaling_governor",
+              "Target": "/scope_cpu_governor"
+            }
+          ],
+          "MaskedPaths": [
+            "/proc/asound",
+            "/proc/acpi",
+            "/proc/kcore",
+            "/proc/keys",
+            "/proc/latency_stats",
+            "/proc/timer_list",
+            "/proc/timer_stats",
+            "/proc/sched_debug",
+            "/proc/scsi",
+            "/sys/firmware",
+            "/sys/devices/virtual/powercap"
+          ],
+          "ReadonlyPaths": [
+            "/proc/bus",
+            "/proc/fs",
+            "/proc/irq",
+            "/proc/sys",
+            "/proc/sysrq-trigger"
+          ]
+        },
+        "GraphDriver": {
+          "Data": {
+            "LowerDir": "/var/lib/docker/overlay2/2878b2318f6c8e59b1a546c51b8ec82ddf4c8e450199484db24ed2cfd97b028c-init/diff:/var/lib/docker/overlay2/d44c10d7f3ead90724c72f7b59db1512e64f2a7df254c38b0a86c7f767485af4/diff:/var/lib/docker/overlay2/fbc34bc221e04b5ec300aa2af7d1113138d9331a8c9e1d89e685345da8483f02/diff:/var/lib/docker/overlay2/22dae50a59d69cfcd7a9bf5471d26697b5e9eb5b5249260e017c0ebdbfa7022c/diff:/var/lib/docker/overlay2/3f556d3c5834855fe06f7d17e3771bc8b5733571ea3af4a763c9841c305517ce/diff:/var/lib/docker/overlay2/8b8ffc0ae644f215db80b120ae6a4dd2b451db561ad5ce3c1b3a63d78f1290a5/diff:/var/lib/docker/overlay2/d9250ffc65e0357bd8b627e189f80c1c86bda6054bd80ae5fac68dd67af5eda3/diff:/var/lib/docker/overlay2/0e975bc62dd242a25184e28a0c0c07c93eb61c837b0f2bed2349c9ba90459f98/diff:/var/lib/docker/overlay2/5840fe07acfc47093da5a207f61653bc8855698a5c64e3f43b55559d33a38e75/diff:/var/lib/docker/overlay2/d4eca522e87bb424e991078151b8d69b4c1ec82d8207f52723cdb0fa50b4499f/diff:/var/lib/docker/overlay2/9706038d1c56e15bfa24105999266de812a9e90d6fdb7fef6db36947e2f4ea8c/diff:/var/lib/docker/overlay2/8555706bd8a2795730097a13efd59e65d120d6f43fa6b1c3a84cb44857086794/diff:/var/lib/docker/overlay2/6f8d80193936dd5de18ad8ce45040037c8ee4a55f7161b1774571cb99d2a566b/diff:/var/lib/docker/overlay2/86881765be623495a3f84360b63ba1a9de5abf07d18e1645acacfb204baba2a7/diff:/var/lib/docker/overlay2/147ce11877e3feec47dc6a0eb9a33bba66f8a88234962b356f0417fa518aff26/diff:/var/lib/docker/overlay2/0f5fd448972f343b2ab00355bb731e47423e8b17bedb44f0957f135561a9d2d3/diff:/var/lib/docker/overlay2/21349ef42547f51c781667f043eb6c1f96e1ba5bf8d9f2229304945c6e85c0a4/diff:/var/lib/docker/overlay2/7f1de31fbf51e091b5491c782d1a15a21ee544e8a75e6bf05168799b14fe2fba/diff:/var/lib/docker/overlay2/e7083cf187ea0246e4ef20e4078298ba380f6ad9b359cd5de26cf77d3413c9d6/diff:/var/lib/docker/overlay2/1d76b401a8120586fc6361b49dbd20cd1502169bf00d4b97606ada324a4d918f/diff:/var/lib/docker/overlay2/31b156ca310f21dcd7c24962137e251580cb1cc2e25baa2da0b2db319c98eaf3/diff",
+            "MergedDir": "/var/lib/docker/overlay2/2878b2318f6c8e59b1a546c51b8ec82ddf4c8e450199484db24ed2cfd97b028c/merged",
+            "UpperDir": "/var/lib/docker/overlay2/2878b2318f6c8e59b1a546c51b8ec82ddf4c8e450199484db24ed2cfd97b028c/diff",
+            "WorkDir": "/var/lib/docker/overlay2/2878b2318f6c8e59b1a546c51b8ec82ddf4c8e450199484db24ed2cfd97b028c/work"
+          },
+          "Name": "overlay2"
+        },
+        "Mounts": [
+          {
+            "Type": "bind",
+            "Source": "/home/arduino/.cache/serialmonitor/v20-gui-4d89d08e74c742eca9ce4fd9504ddada/unoq_stream",
+            "Destination": "/work/unoq_stream",
+            "Mode": "",
+            "RW": false,
+            "Propagation": "rprivate"
+          },
+          {
+            "Type": "bind",
+            "Source": "/sys/devices/system/cpu/cpufreq/policy0/scaling_governor",
+            "Destination": "/scope_cpu_governor",
+            "Mode": "",
+            "RW": true,
+            "Propagation": "rprivate"
+          }
+        ],
+        "Config": {
+          "Hostname": "arturino",
+          "Domainname": "",
+          "User": "0:0",
+          "AttachStdin": false,
+          "AttachStdout": false,
+          "AttachStderr": false,
+          "Tty": false,
+          "OpenStdin": false,
+          "StdinOnce": false,
+          "Env": [
+            "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+            "GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305",
+            "PYTHON_VERSION=3.13.14",
+            "PYTHON_SHA256=639e43243c620a308f968213df9e00f2f8f62332f7adbaa7a7eeb9783057c690",
+            "UV_CONSTRAINT=/etc/uv-constraints.txt",
+            "PIP_CONSTRAINT=/etc/uv-constraints.txt",
+            "HOME=/home/app",
+            "USER=arduino",
+            "PIPEWIRE_REMOTE=/run/user/1000/pipewire-0"
+          ],
+          "Cmd": null,
+          "Image": "ghcr.io/arduino/app-bricks/python-apps-base:0.12.0",
+          "Volumes": null,
+          "WorkingDir": "/app",
+          "Entrypoint": [
+            "/work/unoq_stream"
+          ],
+          "OnBuild": null,
+          "Labels": {
+            "org.opencontainers.image.created": "2026-08-05T14:13:47.899Z",
+            "org.opencontainers.image.description": "The code of the Arduino App Lab Bricks",
+            "org.opencontainers.image.licenses": "MPL-2.0",
+            "org.opencontainers.image.revision": "7b1504fa79d6d05169aa286d53fe97c318499b2a",
+            "org.opencontainers.image.source": "https://github.com/arduino/app-bricks-py",
+            "org.opencontainers.image.title": "app-bricks-py",
+            "org.opencontainers.image.url": "https://github.com/arduino/app-bricks-py",
+            "org.opencontainers.image.version": "0.12.0"
+          }
+        },
+        "NetworkSettings": {
+          "Bridge": "",
+          "SandboxID": "f5d57008962429393c1b5bc709c9b1deb20942c26d862cb0307bb0e5f784f781",
+          "SandboxKey": "/var/run/docker/netns/default",
+          "Ports": {},
+          "HairpinMode": false,
+          "LinkLocalIPv6Address": "",
+          "LinkLocalIPv6PrefixLen": 0,
+          "SecondaryIPAddresses": null,
+          "SecondaryIPv6Addresses": null,
+          "EndpointID": "",
+          "Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "IPAddress": "",
+          "IPPrefixLen": 0,
+          "IPv6Gateway": "",
+          "MacAddress": "",
+          "Networks": {
+            "host": {
+              "IPAMConfig": null,
+              "Links": null,
+              "Aliases": null,
+              "MacAddress": "",
+              "NetworkID": "f9da40f64b25bdd9167bd84f1c507b1245c4bef5d9a11bcfa3b83fa32c85aa64",
+              "EndpointID": "f50a83e0fbefdc64fac1b354ed4adb5e2160404b9abac2b43d836a19f447b987",
+              "Gateway": "",
+              "IPAddress": "",
+              "IPPrefixLen": 0,
+              "IPv6Gateway": "",
+              "GlobalIPv6Address": "",
+              "GlobalIPv6PrefixLen": 0,
+              "DriverOpts": null,
+              "DNSNames": null
+            }
+          }
+        }
+      }
+    },
+    "boot": {
+      "chip": "gpiochip1",
+      "ready_line": 70,
+      "reset_line": 38
+    },
+    "bsp": {
+      "/home/arduino/.arduino15/internal/arduino_zephyr_1.0.0_280fc2760e675f10/firmwares/zephyr-arduino_uno_q_stm32u585xx.config": "a1c866dac9f190630713405d831918bc294753fc82f76e7f6d4135daae7e2bba",
+      "/home/arduino/.arduino15/internal/arduino_zephyr_1.0.0_280fc2760e675f10/firmwares/zephyr-arduino_uno_q_stm32u585xx.dts": "64fcdc0926f42048b3d0e199f8053334bc650597238e42d589565f95447769e5",
+      "/home/arduino/.arduino15/internal/arduino_zephyr_1.0.0_280fc2760e675f10/firmwares/zephyr-arduino_uno_q_stm32u585xx.elf": "39d4a4fd47241663323f6e04f94dd8f5a9f9ad6582cf1df37f9709b74026adcd",
+      "/home/arduino/.arduino15/internal/arduino_zephyr_1.0.0_280fc2760e675f10/variants/_ldscripts/memory-static.ld": "cbe17b74e93d2a05f4e101366d036e6a9b3d89d400855349734d5419984d6341",
+      "/home/arduino/.arduino15/internal/arduino_zephyr_1.0.0_280fc2760e675f10/variants/_ldscripts/memory-check.ld": "ac38a058c316733e3405b4472eb6cf15c7d34400a4096983d4e27fa0f7e886e8",
+      "/home/arduino/.arduino15/internal/arduino_zephyr_1.0.0_280fc2760e675f10/variants/_ldscripts/build-dynamic.ld": "2aba77a8dbb9edf4aeeb96cbd460844fe3fcff81c5ff330ca557ed1218dbf02c",
+      "/home/arduino/.arduino15/internal/arduino_zephyr_1.0.0_280fc2760e675f10/variants/arduino_uno_q_stm32u585xx/syms-dynamic.ld": "946c78583eed20806317836e543dd6155970f70990a98c3e11b9c76c4dd8ebfd",
+      "/home/arduino/.arduino15/internal/arduino_zephyr_1.0.0_280fc2760e675f10/variants/_ldscripts/build-static.ld": "04be061156ebb88fa43537c811e0a8fdc2b721d1bcc0a1a9ac5990018536123e",
+      "/home/arduino/.arduino15/internal/arduino_zephyr_1.0.0_280fc2760e675f10/variants/arduino_uno_q_stm32u585xx/syms-static.ld": "f4f05a8a411196fad575360a1b6cc9f5f10a337864548e7387fb8580c4092d62"
+    },
+    "token": "ee7e6b8f851348c7882bc5183141333e",
+    "private_app": "/home/arduino/ArduinoApps/scope-v20-dma-trial-ee7e6b8f851348c7882bc5183141333e",
+    "private_container": "scope-v20-dma-trial-ee7e6b8f851348c7882bc5183141333e-main-1",
+    "candidate_name": "serialmonitor-usb-stream-v20-wav-ee7e6b8f851348c7882bc5183141333e",
+    "firmware_sha256": "6d7907457b6b5032a23b2ebd0b0a81fdfab497077e62426a7a2cc3e2d9cdc5b0",
+    "sources": {
+      "app.yaml": "cffb7e448b38026b5dfdd2b30cb4cd577d4ede861237b94ae8a009940e2d14d1",
+      "python/main.py": "46e0aafd839f40c6ce4dc8580d9c3422d6ed5339465259a2e567ea06346f7aa3",
+      "sketch/acquisition.h": "4b9eb5b1e9ba473bf06fd847489069d27f6e9d23b9f3ab5a53cf4e67693415e5",
+      "sketch/acquisition_memory.h": "0f86f9b8eceb0ec0851978c015a260d1f7e43214e6402f304811ca97d2b84161",
+      "sketch/acquisition_protocol.h": "83838fb7388aa6b837757b83b963f5951b174dd58b49d6b3be93c8c3aa51c376",
+      "sketch/acquisition_storage.h": "e4b37e8d2e21fce13dca7081219d08233851f9cb170d237f54fd03535349a742",
+      "sketch/additional_profiles.h": "b8d94095548a562807ba48fd08b6f9cb6c4148e9926ee80cf0e46bc6142e5591",
+      "sketch/batch2_ownership.h": "c7857c0738dc3114ae248045429a64e569d8dc1e5fdf81f56f09fbdc976363a7",
+      "sketch/batch_command.h": "e4755d4b1c21645937c1f46030ce432893d9b95ad9709feb8a050e3765daf9f6",
+      "sketch/benchmark_protocol.h": "c1ba3239ca2dc8c66a90b643fce123321667a9a195f309517c262f938d7b3adb",
+      "sketch/control_protocol.h": "1c9ea38fa73b7e6fcfb88bde462077b319b7ebada3eab787c33fdcbbaa84ee3a",
+      "sketch/crc32_fast.h": "5d80da2df5d483bb028cf98abdaa2aed0a12da1be7f2ceb8591269debee81959",
+      "sketch/frame_buffer.h": "ac0d1d25cbfd5db0ea629d6990a919bb72de07c116fa23f9689f7db1e32c37f5",
+      "sketch/frame_copy.h": "60938e91e5aed29a4824a2f058d9ed1129f1a7736721dc36098b55912f882118",
+      "sketch/generator.h": "e853fca473f9c13df50912a54fc621cee9f2fcb125ffe6f810670e93a17ebc77",
+      "sketch/generator_dma.h": "faec31f7ebb7cb64ec04d3c9c8e94225cd66a7513535f7eca9b4be6d282e697c",
+      "sketch/generator_protocol.h": "c241267801e21c326fbd854a324e6c82c01dc6e1ded51a7fbe2442c84299de75",
+      "sketch/generator_timing.h": "a2774f18e899e328a988150e46e017b512fd724075e7f24cc6247923093aac9c",
+      "sketch/high_rate_profile.h": "7515ccfe11658f4db4ba3f2eefe188f0368be589d035a89de2425b1cda6e2226",
+      "sketch/native_profiles.h": "4bd4769a348c63afd7329d130933e29ce2158963d1495b0d863e9c4c73342a97",
+      "sketch/node_validation.h": "f0c38dae55f9fbfb2d4aece35643df6264fbc0c7b054c14ef301a2dd750cfa38",
+      "sketch/node_validation_fast.h": "5e582042ee500b79946b0e4ca5e238abfee3bdc08752b5d16b639a0e193c046a",
+      "sketch/pack8.h": "b679b6248676187d38e48c0cb90826f7f50f81355208b0306e1d2b0f05a7ba46",
+      "sketch/pcm_copy.h": "e8b83fc4dba47ad72e44553f9f4709a12ff67f9c604c350413b6901b7f4bf4c5",
+      "sketch/ping_words.h": "ffb3a2b889e15803002f8ad8d242222317299b5131bd93a517c6389171fcfb2b",
+      "sketch/radio_test.h": "fb56e0ccac1a0bd0c1e4dab23a9f236bb6fe5aae40e6a66890319d4e7e1c725e",
+      "sketch/sample_packing.h": "852908ae390ee61f27d6c6ee3d2d6440b3c3d1481dfe77b84cf75117ac97aa99",
+      "sketch/scope_config.h": "736ba175f81c1da18858a20cee497cfb94e733cc3b96b9cd2303c1759d416d13",
+      "sketch/scope_protocol.h": "c2bf92aed1aac5efc4f6283cd302297d3c8be3ce40e7b838fa8d5bcacef9d612",
+      "sketch/sketch.ino": "0de6b91380883e84a1d4f3ebe16c921fd7e08bb49a1f2e8797ddfdf5fa13db18",
+      "sketch/sketch.yaml": "6cf6e038e5082ad98b26d3cef370966c1d89a98afe5cee3dd0c36cf58031daaf",
+      "sketch/spi16_geometry.h": "278b0d594820539a5a3a3863c5623eb433607401512d770242c0bf49bac35093",
+      "sketch/wav.h": "097675de1ae8ddff9d2e5b76d13a8caa3746f66b4bd6e3bdea8209d683b77ed5",
+      "sketch/wav_dma.h": "a02d54e69eb092d47f4db96d2f4cee28a26421694c114785e62614e746486c3d",
+      "sketch/wav_protocol.h": "78e788ab24dac52eff1d79cc15d08ac730451316e28050f461d5f4febf2cd223",
+      "sketch/wav_queue.h": "002553b2c58ff1343a218959f58632a394656aeb0f28fc74bb17a97f2793dd83",
+      "sketch/wav_storage.h": "a06e48b8192d2674dfa3ce1f57e601f523244c1016b5ecc899607d48fb1cce69"
+    },
+    "governor_path": "/sys/devices/system/cpu/cpufreq/policy0/scaling_governor",
+    "governor": "performance",
+    "paired_relay_path": "/tmp/serialmonitor-v20-recovery-ee7e6b8f851348c7882bc5183141333e/relay.bin",
+    "paired_relay_sha256": "0eb585a18ae6ebc879f2a89f5957d403e5e50db5fb3692b5c89c79122781d829",
+    "relay_report_sha256": "cb8498d94a9716b5442b88791454a195405ec7e67dbe31a0e25f6a0fa520db9c",
+    "ready_seconds": 180,
+    "archive_sha256": "f877a34c7fa11135c7531a7b7430194ccc8d92119b5613ba8cf37497269dd343"
+  },
+  "launch_elapsed_seconds": 0.5154846690129489,
+  "ready": {
+    "pid": 963251,
+    "state": "running",
+    "phase": "ready",
+    "app_created": true,
+    "trial_window": {
+      "entered_monotonic": 2092623.818313794,
+      "entered_wall": 1794521738.9244287,
+      "deadline_seconds": 180
+    },
+    "candidate_id": "0bd059af598b0163f6503037931a051f0c03eb5ebc2b3d78259b32d1387f18a2",
+    "deadline_seconds": 180
+  },
+  "private_identity": {
+    "board_serial": "1060031107",
+    "app": "scope-v20-dma-trial-ee7e6b8f851348c7882bc5183141333e-main-1",
+    "firmware_sha256": "6d7907457b6b5032a23b2ebd0b0a81fdfab497077e62426a7a2cc3e2d9cdc5b0",
+    "relay_sha256": "0eb585a18ae6ebc879f2a89f5957d403e5e50db5fb3692b5c89c79122781d829"
+  },
+  "normal_identity_rejection": {
+    "rejected": true,
+    "pending_guard": "Restablecimiento Q pendiente; usar Restablecer Q para reconciliarlo antes de Conectar.",
+    "relay_missing": "V20 requiere Scope V20 y su relay ya activos; usar Restablecer Q con la adquisici\u00f3n desconectada."
+  },
+  "remote_terminal": {
+    "pid": 963251,
+    "state": "done",
+    "phase": "done",
+    "app_created": true,
+    "trial_window": {
+      "entered_monotonic": 2092623.818313794,
+      "entered_wall": 1794521738.9244287,
+      "deadline_seconds": 180,
+      "held_seconds": 44.5169916159939,
+      "held_wall_seconds": 44.51698541641235,
+      "stop_requested": true
+    },
+    "candidate_id": "0bd059af598b0163f6503037931a051f0c03eb5ebc2b3d78259b32d1387f18a2",
+    "exit_status": 0,
+    "errors": []
+  },
+  "restoration": {
+    "hardware_restored": true,
+    "errors": [],
+    "recovery": {
+      "seconds": 10.028660834999755,
+      "samples": 401408,
+      "dropped": 0,
+      "fatal": 0,
+      "continuous": true
+    }
+  },
+  "governor_after": "performance",
+  "governor_equal": true,
+  "restored": true,
+  "cleanup": {
+    "app_removed": true,
+    "stage_removed": true,
+    "network_removed": true
+  },
+  "error": "RuntimeError('Native GUI RADIO/A0 profiling failed')",
+  "pending": false
+}

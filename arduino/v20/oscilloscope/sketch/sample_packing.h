@@ -1,4 +1,5 @@
 #pragma once
+#include "pack8.h"
 #include <stdint.h>
 
 namespace maxfreq_packing {
@@ -8,8 +9,7 @@ __attribute__((always_inline))
 #endif
 inline unsigned pack(uint8_t *dest, const Sample *samples, unsigned count, unsigned bits) {
     if (bits == 8) {
-        for (unsigned i = 0; i < count; ++i) dest[i] = uint8_t(samples[i].ch1);
-        return count;
+        return scope_pack8::pack(dest,samples,count);
     }
     if (bits == 16) {
         for (unsigned i=0;i<count;++i) {

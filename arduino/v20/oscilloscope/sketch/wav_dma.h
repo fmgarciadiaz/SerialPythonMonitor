@@ -1,6 +1,7 @@
 #pragma once
 #include "wav_queue.h"
 #include "wav_storage.h"
+#include "pcm_copy.h"
 namespace wav_hw {
 static LL_DMA_LinkNodeTypeDef nodes[scope_wav::SLOTS+1] __attribute__((aligned(1024)));
 static_assert(sizeof(nodes)<=1024,"DAC linked-list nodes share a 64-KiB base");
@@ -37,7 +38,7 @@ static bool prepare() {
     return true;
 }
 SCOPE_WAV_FAST static void publish(unsigned slot,const uint8_t *p,unsigned count,bool final) {
-    for(unsigned i=0;i<count;++i) data[slot*scope_wav::POINTS+i]=scope_wav::get16(p+2*i);
+    scope_wav_copy::copy_codes(data+slot*scope_wav::POINTS,p,count);
     cache_flush_invalidate(data+slot*scope_wav::POINTS,scope_wav::POINTS*sizeof(uint16_t));
     descriptor(slot,false,count,final);
     __DSB();

@@ -1,4 +1,4 @@
-from monitor.v20.number_format import number, formats
+from monitor.v20.number_format import number, formats, measured_frequency
 from monitor.v20.locale_axis import LocaleAxis
 from monitor.v20.radio_fft_crop import columns as radio_columns, crop_arrays, frequency_at
 from monitor.v20.fft_cadence import live_interval
@@ -14,12 +14,22 @@ from monitor.v20.qt_environment import prepare_platform_plugins
 prepare_platform_plugins()
 from PySide6 import QtCore, QtWidgets, QtGui
 from monitor.v20.status_widgets import StatusLabel
+from monitor.v20.segmented_selector import SegmentedSelector
 import pyqtgraph as pg
 if pg.Qt.QT_LIB != "PySide6":
     raise RuntimeError("V19 requiere pyqtgraph con PySide6; iniciar en un proceso Qt separado.")
 from monitor.v20.bode import BodeSweep
 from monitor.v20.bode_pulse import BodePanels
 from monitor.v20 import spectral_analysis as analysis
+
+
+class SampleCountDelegate(QtWidgets.QStyledItemDelegate):
+    """Format the menu without changing numeric combo values used by DSP."""
+    def initStyleOption(self, option, index):
+        super().initStyleOption(option,index)
+        if option.text.isdecimal():
+            option.text = format(int(option.text), ',').replace(',', '.')
+        option.displayAlignment = QtCore.Qt.AlignmentFlag.AlignCenter
 
 
 class RadioTuneDrag(QtCore.QObject):
@@ -178,6 +188,7 @@ class SpectralDisplay:
         self._fft_resume_pending=False
         self._last_fft_started=0.
         self._fft_render_costs = deque(maxlen=8)
+        self._fft_log_axes = {}
         self.deferred_live_timer_calls = 0
         self.context = None
         self.frames = deque(maxlen=512)
@@ -188,6 +199,12 @@ class SpectralDisplay:
         self._distortion_cache = {}
         self._distortion_submitted = -float('inf')
         self.widget = pg.GraphicsLayoutWidget()
+        # Spectral annotations move above the trace and use translucent fills.
+        # Minimal dirty-region painting can leave their previous pixels behind
+        # on the native Qt viewport. Repaint the dirty bounding rectangle and
+        # avoid retaining a background pixmap for this dynamic scene.
+        self.widget.setViewportUpdateMode(QtWidgets.QGraphicsView.ViewportUpdateMode.BoundingRectViewportUpdate)
+        self.widget.setCacheMode(QtWidgets.QGraphicsView.CacheModeFlag.CacheNone)
         stack.addWidget(self.widget)
         self.plots, self.curves, self.images, self.bars = [], [], [], []
         self.attached = {0, 1}
@@ -323,7 +340,7 @@ class SpectralDisplay:
         grid = QtWidgets.QFormLayout(self.settings)
         self.settings_form = grid
         grid.setContentsMargins(0, 0, 0, 0)
-        grid.setVerticalSpacing(2)
+        grid.setVerticalSpacing(6)
         self.size = GeneratorComboBox(); self.size.addItems(['256','512','1024','2048','4096','8192','16384','32768','65536']); self.size.setCurrentText('2048')
         self.fft_mode = GeneratorComboBox()
         for name, icon in (('Spectre','spectrum'), ('Power','power'), ('Distort','distortion'), ('Transfer','transfer'), ('Radio','spectrum')):
@@ -331,56 +348,64 @@ class SpectralDisplay:
         self.fft_mode.setIconSize(QtCore.QSize(18,18))
         self.fft_mode.setToolTip('Spectre: magnitud y fase. Power: densidad y bandas. Distort: armónicos. Transfer: respuesta Y / referencia X.')
         self.heatmap_size = GeneratorComboBox(); self.heatmap_size.addItems(['256','512','1024','2048','4096','8192','16384','32768','65536']); self.heatmap_size.setCurrentText('2048')
+        for control in (self.size,self.heatmap_size):
+            control.setProperty('centerInWholeBox',True)
+            control.setProperty('groupThousands',True)
+            control.setItemDelegate(SampleCountDelegate(control))
         def sync_size(source, target):
             target.blockSignals(True); target.setCurrentText(source.currentText()); target.blockSignals(False)
             self.reset()
         self.heatmap_size.currentIndexChanged.connect(lambda: sync_size(self.heatmap_size, self.size))
         self.size.currentIndexChanged.connect(lambda: sync_size(self.size, self.heatmap_size))
-        self.averages = QtWidgets.QComboBox(); self.averages.addItems(['1', '2', '4', '8', '16']); self.averages.setCurrentText('4')
-        self.spectrum_view = QtWidgets.QComboBox(); self.spectrum_view.addItems(['Magnitud', 'Fase'])
-        self.power_scale = QtWidgets.QComboBox(); self.power_scale.addItems(['dB re 1 V²/Hz', 'V²/Hz'])
-        self.transfer_view = QtWidgets.QComboBox(); self.transfer_view.addItems(['Fase', 'Coherencia', 'Retardo de grupo'])
+        self.averages = SegmentedSelector(); self.averages.addItems(['1', '2', '4', '8', '16']); self.averages.setCurrentText('4')
+        self.spectrum_view = SegmentedSelector(); self.spectrum_view.addItems(['Magnitud', 'Fase'])
+        self.power_scale = SegmentedSelector(); self.power_scale.addItems(['dB re 1 V²/Hz', 'V²/Hz'])
+        self.transfer_view = SegmentedSelector(labels=['Fase', 'Coher.', 'Retardo']); self.transfer_view.addItems(['Fase', 'Coherencia', 'Retardo de grupo'])
+        self.transfer_view.setToolTip('Vista de transferencia: Fase, Coherencia o Retardo de grupo.')
         self.band_low = QtWidgets.QDoubleSpinBox(); self.band_high = QtWidgets.QDoubleSpinBox()
         self.signal_low = QtWidgets.QDoubleSpinBox(); self.signal_high = QtWidgets.QDoubleSpinBox()
         for control in (self.band_low, self.band_high, self.signal_low, self.signal_high):
             control.setRange(0, 1000000); control.setDecimals(2); control.setSuffix(' Hz')
         self.band_high.setSpecialValueText('Nyquist'); self.band_high.setValue(0)
-        self._band_by_mode = {'Power': (100.0,500.0), 'Distort': (0.0,0.0)}
+        self._power_band_auto = True
+        self._band_by_mode = {'Power': (0.0,owner.current_fs_hz*.05), 'Distort': (0.0,0.0)}
         self._band_mode = self._fft_kind()
         self._syncing_power_band = False
         self.signal_high.setSpecialValueText('Auto'); self.signal_high.setValue(0)
         self.fundamental = QtWidgets.QDoubleSpinBox(); self.fundamental.setRange(0,1000000); self.fundamental.setDecimals(2); self.fundamental.setSuffix(' Hz'); self.fundamental.setSpecialValueText('Auto')
         self.harmonics = QtWidgets.QSpinBox(); self.harmonics.setRange(2,10); self.harmonics.setValue(10)
-        self.window = QtWidgets.QComboBox(); self.window.addItems(list(WINDOWS))
-        self.overlap = QtWidgets.QComboBox(); self.overlap.addItems(['0 %','50 %','75 %']); self.overlap.setCurrentIndex(1)
-        self.scale = QtWidgets.QComboBox(); self.scale.addItems(['dBV', 'V pico'])
+        self.window = SegmentedSelector(labels=['Hann', 'Hamm', 'Black', 'Rect']); self.window.addItems(list(WINDOWS))
+        self.window.setToolTip('Ventana FFT: Hann, Hamming, Blackman o Rectangular.')
+        self.overlap = SegmentedSelector(); self.overlap.addItems(['0 %','50 %','75 %']); self.overlap.setCurrentIndex(1)
+        self.scale = SegmentedSelector(); self.scale.addItems(['dBV', 'V pico'])
         self.channels = []
         for index in range(2):
             combo = GeneratorComboBox(); combo.addItems(['Ninguno', 'CH1', 'CH2', 'FILTER', 'RADIO']); combo.setCurrentIndex(index + 1)
             self.channels.append(combo)
         self.seconds = QtWidgets.QSpinBox(); self.seconds.setRange(2, 60); self.seconds.setValue(10); self.seconds.setSuffix(' s')
-        self.remove_dc = QtWidgets.QCheckBox('Quitar componente DC'); self.remove_dc.setChecked(True)
+        self.remove_dc = QtWidgets.QCheckBox('Quitar DC'); self.remove_dc.setChecked(True)
         self.fft_option_controls = [self.size, self.averages, self.spectrum_view, self.power_scale,
             self.band_low, self.band_high, self.signal_low, self.signal_high, self.fundamental, self.harmonics, self.transfer_view]
-        for label, control in [('Muestras',self.size), ('Promedios', self.averages), ('Vista Spectre',self.spectrum_view),
-            ('Escala PSD',self.power_scale), ('Banda desde',self.band_low), ('Banda hasta',self.band_high),
+        # Shared controls always precede mode-specific parameters.
+        for label, control in [('Muestras',self.size), ('Promedios', self.averages),
+            ('Ventana',self.window), ('Solapamiento',self.overlap), ('Escala',self.scale),
+            ('Escala',self.power_scale),
+            ('Vista',self.spectrum_view),
+            ('Vista',self.transfer_view),
+            ('Banda desde',self.band_low), ('Banda hasta',self.band_high),
             ('Señal desde',self.signal_low), ('Señal hasta',self.signal_high), ('Fundamental',self.fundamental),
-            ('Armónicos hasta',self.harmonics), ('Vista Transfer',self.transfer_view)]:
+            ('Armónicos hasta',self.harmonics),
+            ('Historia',self.seconds)]:
             grid.addRow(label, control)
             signal = control.valueChanged if isinstance(control, (QtWidgets.QSpinBox, QtWidgets.QDoubleSpinBox)) else control.currentIndexChanged
             signal.connect(self.reset)
+        for control in (self.band_low,self.band_high):
+            control.valueChanged.connect(self._band_edited)
         self.radio_crop = QtWidgets.QCheckBox('Recortar radios')
         self.radio_crop.setEnabled(False)
-        self.radio_crop.setToolTip('Sólo bandas de las emisoras detectadas por Scan, ordenadas por frecuencia. Ancho sugerido por Scan o banda RADIO seleccionada.')
-        grid.addRow(self.radio_crop)
+        self.radio_crop.setToolTip('Bandas de las emisoras detectadas por Scan, ordenadas por frecuencia. Cada recorte usa el ancho seleccionado en RADIO.')
         self.radio_crop.toggled.connect(self._radio_crop_changed)
         self.fft_mode.currentIndexChanged.connect(self._fft_mode_changed)
-        for label, control in [('Ventana',self.window), ('Solapamiento',self.overlap),
-                               ('Escala',self.scale),
-                               ('Historia',self.seconds)]:
-            grid.addRow(label, control)
-            signal = control.valueChanged if isinstance(control, QtWidgets.QSpinBox) else control.currentIndexChanged
-            signal.connect(self.reset)
         self.transfer_reference = GeneratorComboBox()
         self.transfer_response = GeneratorComboBox()
         for combo,default in ((self.transfer_reference,'CH1'),(self.transfer_response,'CH2')):
@@ -420,14 +445,22 @@ class SpectralDisplay:
         self.widget.scene().sigMouseClicked.connect(self._radio_fft_clicked)
         self.radio_tune_drag=RadioTuneDrag(self)
         self.size.currentIndexChanged.connect(self.reset)
-        grid.addRow(self.remove_dc); self.remove_dc.toggled.connect(self.reset)
-        self.log_frequency = QtWidgets.QCheckBox('Frecuencia logarítmica')
+        self.remove_dc.toggled.connect(self.reset)
+        self.log_frequency = QtWidgets.QCheckBox('Freq en log')
         self.log_frequency.toggled.connect(self.reset)
         self.log_frequency.toggled.connect(self.configure_plots)
-        grid.insertRow(0, self.log_frequency)
+        tick_row = QtWidgets.QWidget()
+        tick_layout = QtWidgets.QHBoxLayout(tick_row)
+        tick_layout.setContentsMargins(0,0,0,0)
+        tick_layout.setSpacing(10)
+        tick_layout.addWidget(self.remove_dc)
+        tick_layout.addWidget(self.log_frequency)
+        tick_layout.addStretch()
+        grid.addRow(tick_row)
         self.lock_axes = QtWidgets.QCheckBox('Compartir escala')
         self.lock_axes.toggled.connect(self.reset)
-        grid.insertRow(0, self.lock_axes)
+        grid.addRow(self.lock_axes)
+        grid.addRow(self.radio_crop)
         self.info = StatusLabel(''); self.info.setWordWrap(True)
         self.info.setStyleSheet('color:#aeb8c8; background:transparent; border:none; margin-top:10px;')
         grid.addRow(self.info)
@@ -475,6 +508,7 @@ class SpectralDisplay:
     def reset(self, *args):
         self._fft_render_costs.clear()
         self._fft_trace_cache = {}
+        self._fft_log_axes.clear()
         self._distortion_generation += 1
         self._distortion_cache = {}
         self._distortion_submitted = -float('inf')
@@ -558,6 +592,8 @@ class SpectralDisplay:
             name = self.transfer_label() if kind == 'Transfer' else combo.currentText()
             result = self.statistics_by_channel.get(name)
             def f(value, unit='', precision=3):
+                if unit == 'Hz' and np.isfinite(value) and abs(value) >= 100000:
+                    return measured_frequency(value)
                 if kind == 'Power' and np.isfinite(value):
                     return number(value, '.3f') + (' '+unit if unit else '')
                 if unit == 'Hz' and np.isfinite(value) and abs(value) >= 1000:
@@ -638,6 +674,7 @@ class SpectralDisplay:
         if self._band_mode in self._band_by_mode:
             self._band_by_mode[self._band_mode] = (self.band_low.value(),self.band_high.value())
         self._band_mode = self._fft_kind()
+        self._sync_power_band_default()
         if self._band_mode in self._band_by_mode:
             low,high = self._band_by_mode[self._band_mode]
             for control,value in ((self.band_low,low),(self.band_high,high)):
@@ -652,6 +689,7 @@ class SpectralDisplay:
     def _power_band_dragged(self, region):
         if self._syncing_power_band or self.mode != 1 or self._fft_kind() != 'Power': return
         low,high = region.getRegion()
+        self._power_band_auto = False
         if self.log_frequency.isChecked(): low,high = 10**low,10**high
         nyquist = self.owner.current_fs_hz/2
         low,high = max(0,min(low,nyquist)),max(0,min(high,nyquist))
@@ -660,6 +698,23 @@ class SpectralDisplay:
             control.setValue(value)
             del blocker
         self._band_by_mode['Power'] = (self.band_low.value(),self.band_high.value())
+
+    def _band_edited(self, *args):
+        if self._fft_kind() == 'Power':
+            self._power_band_auto = False
+
+    def _sync_power_band_default(self):
+        if not self._power_band_auto:
+            return
+        band = (0.0, self.owner.current_fs_hz*.05)
+        self._band_by_mode['Power'] = band
+        if self._fft_kind() == 'Power':
+            for control,value in zip((self.band_low,self.band_high),band):
+                if control.value() == round(value,control.decimals()):
+                    continue
+                blocker = QtCore.QSignalBlocker(control)
+                control.setValue(value)
+                del blocker
 
     def _power_band_finished(self, region):
         if self._syncing_power_band: return
@@ -817,6 +872,7 @@ class SpectralDisplay:
             grid.setRowPreferredHeight(row,height if equal else -1)
 
     def configure_plots(self):
+        self._sync_power_band_default()
         heat = self.mode == 2
         kind = self._fft_kind()
         for points, labels in zip(self.harmonic_points,self.harmonic_labels):
@@ -1317,6 +1373,9 @@ class SpectralDisplay:
             self._color_annotations(i,control.currentText())
             result = self.statistics_by_channel.get(control.currentText())
             label = self.harmonic_labels[i][0]
+            if label.isVisible():
+                previous = self.widget.mapFromScene(label.sceneBoundingRect()).boundingRect()
+                self.widget.viewport().update(previous.adjusted(-3,-3,3,3))
             label.hide();self.harmonic_points[i].setData([],[])
             band,floor,caption = self.power_annotations[i]
             for item in (band,floor,caption): item.hide()
@@ -1407,14 +1466,23 @@ class SpectralDisplay:
 
     def _redraw_fft_trace(self,index):
         cached=getattr(self,'_fft_trace_cache',{}).get(index)
-        if cached is None or self.mode!=1 or getattr(self,'_redrawing_fft',False):return
+        if cached is None:
+            self._fft_log_axes.pop(index,None)
+            return
+        if self.mode!=1 or getattr(self,'_redrawing_fft',False):return
         self._redrawing_fft=True
         try:
             owner,frequency,values,options=cached
             log=self.log_frequency.isChecked() and not self.radio_crop_active(index)
             x=frequency[1:] if log else frequency
             y=values[1:] if log else values
-            axis_x=np.log10(x) if log else x
+            if log:
+                axis_cache=self._fft_log_axes.get(index)
+                if axis_cache is None or axis_cache[0] is not frequency:
+                    axis_cache=(frequency,np.log10(x))
+                    self._fft_log_axes[index]=axis_cache
+                axis_x=axis_cache[1]
+            else:axis_x=x
             view=self.plots[index].getViewBox()
             low,high=view.viewRange()[0]
             # Keep one neighbour at either edge for continuous lines/fills.
@@ -1439,6 +1507,7 @@ class SpectralDisplay:
             panel_fs=fs[i] if isinstance(fs,list) else fs
             if values is None:
                 getattr(self,'_fft_trace_cache',{}).pop(i,None)
+                self._fft_log_axes.pop(i,None)
                 self.curves[i].setData([],[]); continue
             channel = self.transfer_pair()[i] if kind=='Transfer' else self.channels[i].currentText()
             color = owner.channel_colors.get(channel,'#00e5ff')
@@ -1474,6 +1543,7 @@ class SpectralDisplay:
 
     def render(self, single_owner=None):
         self._sync_available_channels()
+        self._sync_power_band_default()
         if self.mode == 3:
             self.bode.tick()
             return
@@ -1576,6 +1646,7 @@ class SpectralDisplay:
                     reports.append(f'{channel} · discontinuidad temporal');continue
                 fs=1e6/step
             if fs<=0:continue
+            reports.append(f'{channel} · Fs {number(fs,formats.n__0f)} Hz · Δf {number(fs/n,formats.n_2f)} Hz')
             context=(channel,id(history),n,round(fs,1),self.window.currentText(),self.remove_dc.isChecked(),self.scale.currentIndex(),self.seconds.value(),self.overlap.currentIndex(),self.log_frequency.isChecked())
             state=self._heatmap_states.get(i)
             end=source.sample_counter
@@ -1602,6 +1673,10 @@ class SpectralDisplay:
                 if valid:
                     amplitude=_amplitudes(values,state['weights'],self.remove_dc.isChecked())
                     spectrum=20*np.log10(np.maximum(amplitude,1e-12)) if self.scale.currentIndex()==0 else amplitude
+                    # ImageItem's raster is float32 already. Retain that same
+                    # precision in history instead of keeping a second, wider
+                    # representation of every bin for up to 512 frames.
+                    spectrum=spectrum.astype(np.float32)
                 state['frames'].append((block_end,spectrum));state['last']=block_end
             count=min(512,int(np.ceil(self.seconds.value()*fs/hop)))
             raster=np.full((n//2+1,count),np.nan,dtype=np.float32)
@@ -1623,6 +1698,5 @@ class SpectralDisplay:
             self.bars[i].setLevels(levels);self.bars[i].getAxis('left').setLabel(self.scale.currentText())
             self._set_view_range(i,'x',-count*hop/fs,0)
             self._set_view_range(i,'y',np.log10(fs/n) if log else 0,np.log10(fs/2) if log else fs/2)
-            reports.append(f'{channel} · Fs {number(fs,formats.n__0f)} Hz · Δf {number(fs/n,formats.n_2f)} Hz')
         self.info.setText('\n'.join(reports))
         self.last_end=max((s['last'] for s in self._heatmap_states.values()),default=None)

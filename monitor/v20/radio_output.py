@@ -3,7 +3,7 @@ from collections import deque
 from threading import Lock
 import time
 import numpy as np
-from monitor.v20.receiver.unoq_acquisition import experimental_2m
+from monitor.v20.receiver.unoq_acquisition import experimental_adc8
 from monitor.v20.radio_loop_guard import RadioLoopGuard
 
 
@@ -14,7 +14,7 @@ def acquisition_error(config):
     adc14 = qualified and (config.bits,config.channels,config.period,config.node_pairs) in ((14,1,176,5952),(14,1,170,5952),(14,1,160,5952))
     if config.bits==14 and config.rate>851063 and not adc14:
         return 'Radio A0: este perfil de 14 bits está pendiente de validación conjunta'
-    adc8_high = experimental_2m(config) or (qualified and (config.bits,config.channels,config.period,config.node_pairs) in ((8,1,88,3488),(8,1,86,3488)))
+    adc8_high = experimental_adc8(config) or (qualified and (config.bits,config.channels,config.period,config.node_pairs) in ((8,1,88,3488),(8,1,86,3488)))
     if config.rate>1600000 and not adc8_high:return 'Radio A0: tasa de adquisición pendiente de validación conjunta'
     return None
 

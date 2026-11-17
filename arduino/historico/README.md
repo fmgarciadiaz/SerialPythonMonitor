@@ -1,3 +1,7 @@
+# Versiones V17–V19 archivadas
+
+Las parejas [V17](v17/), [V18](v18/) y [V19](v19/) se conservan aquí. Las rutas anteriores se retiraron. V20 permanece como estable y V21 está en desarrollo.
+
 # Versiones anteriores
 
 La versión activa es [V18](../v18/README.md). V17 permanece congelada fuera de este directorio.

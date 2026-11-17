@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock,patch
 
 from monitor.v20.q_support import recovery as mod
 
@@ -58,6 +58,14 @@ class RecoveryTests(unittest.TestCase):
         self.assertFalse(self.run_recovery()['ok'])
         self.assertEqual(self.backend.events,['preflight'])
         self.assertFalse(self.marker.exists())
+    def test_preflight_rejects_another_running_relay_before_mutation(self):
+        backend=mod.RecoveryBackend('fake',verifier=lambda *_:IDENTITY)
+        backend.inspect=Mock(return_value={})
+        backend.remote=Mock(return_value=mod.RELAY+'\n'+mod.RELAY+'-trial-fake\n')
+        with patch.object(mod,'RECEIPT',Mock(read_text=Mock(return_value='{}'))):
+            with self.assertRaisesRegex(RuntimeError,'Otro relay activo'):
+                backend.preflight()
+        backend.remote.assert_called_once_with('docker','ps','--format','{{.Names}}')
     def test_launch_timeout_blocks_connect_and_retry_reconciles_no_second_upload(self):
         self.backend.fail='launch'
         self.assertFalse(self.run_recovery()['ok'])
@@ -78,6 +86,15 @@ class RecoveryTests(unittest.TestCase):
         self.assertFalse(self.run_recovery()['ok'])
         self.assertFalse(self.marker.exists())
         self.assertNotIn('finish',self.backend.events)
+    def test_private_trial_terminal_failure_preserves_unverified_snapshot(self):
+        self.marker.write_text(json.dumps(dict(token='a'*32, serial='fake',
+            action='private_tcp_trial', identity=IDENTITY, relay_id='relay-id')))
+        self.backend.fail='wait'
+        result=self.run_recovery()
+        self.assertFalse(result['ok'])
+        self.assertTrue(result['pending'])
+        self.assertTrue(self.marker.exists())
+        self.assertEqual(self.backend.events,['wait'])
     def test_preflight_rejects_wrong_receipt_before_remote_queries(self):
         queries=[]
         def verify(*_): raise RuntimeError('receipt invalid')
@@ -146,6 +163,28 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(backend.wait('/tmp/job')['exit_status'],0)
         self.assertEqual(len(events),2)
         self.assertTrue(all('cat ' in args[-1] for args in events))
+
+    def test_wait_completion_between_status_and_liveness(self):
+        events=[]
+        def runner(*args):
+            events.append(args[-1])
+            if len(events)==1:return json.dumps(dict(state='running',pid=123))
+            if len(events)==2:raise RuntimeError('ProcessLookupError')
+            return json.dumps(dict(state='done',exit_status=0,committed=True))
+        backend=mod.RecoveryBackend('fake',runner=runner,sleep=lambda _:None,progress=lambda *a,**kw:None)
+        self.assertTrue(backend.wait('/tmp/job')['committed'])
+        self.assertEqual(len(events),3)
+        self.assertTrue(events[-1].startswith('cat '))
+
+    def test_wait_dead_pid_without_terminal_receipt_stays_uncertain(self):
+        count=0
+        def runner(*args):
+            nonlocal count
+            count+=1
+            if count==2:raise RuntimeError('ProcessLookupError')
+            return json.dumps(dict(state='running',pid=123))
+        backend=mod.RecoveryBackend('fake',runner=runner,sleep=lambda _:None,progress=lambda *a,**kw:None)
+        with self.assertRaisesRegex(RuntimeError,'conservar pendiente'):backend.wait('/tmp/job')
 
 
 if __name__=='__main__':unittest.main()

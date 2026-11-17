@@ -18,6 +18,7 @@
 #include "generator_protocol.h"
 #include "wav_protocol.h"
 #include "batch_command.h"
+#include "frame_copy.h"
 #include "spi16_geometry.h"
 #include "batch2_ownership.h"
 
@@ -609,7 +610,8 @@ static scope_batch2::Half prepare_batch_half(uint8_t *packet, uint32_t seq) {
     else {
         if (have_samples && word) {
             const unsigned slot=spi40_read;
-            memcpy(packet,sample_ready[slot]->bytes,BLOCK_BYTES);
+            static_assert(BLOCK_BYTES==scope_frame_copy::bytes);
+            scope_frame_copy::copy(packet,sample_ready[slot]->bytes);
             half.final_node=spi40_last[slot];
             spi40_read=(slot+1U)%FRAME_SLOTS;
             // The DMA reads packet, never sample_ready. Only this scratch slot

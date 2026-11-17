@@ -1,5 +1,5 @@
 """Bounded normal installed GUI connect/disconnect/reconnect; no Q deployment."""
-import json,sys,time,os
+import argparse,json,sys,time,os
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
@@ -11,7 +11,11 @@ from monitor.v20.board_owner import board_owner
 
 
 def main():
-    folder=ROOT/'diagnosticos/resultados_v20/normal_reconnect_20261104'
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output',type=Path,default=ROOT/'diagnosticos/resultados_v20/normal_reconnect_20261104')
+    folder=parser.parse_args().output.resolve()
+    if not folder.is_relative_to(ROOT/'diagnosticos/resultados_v20'):
+        parser.error('Output must be under diagnosticos/resultados_v20')
     folder.mkdir(exist_ok=False)
     serial='1060031107'
     with board_owner(serial,'normal reconnect identity before'):

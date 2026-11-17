@@ -8,7 +8,10 @@
 #include <assert.h>
 #include <stdio.h>
 #include <signal.h>
-#include "frame_send_queue.h"
+#ifndef QUEUE_HEADER
+#define QUEUE_HEADER "frame_send_queue.h"
+#endif
+#include QUEUE_HEADER
 static unsigned calls;
 static ssize_t counted_send(int fd,const void *p,size_t n,int flags){assert(++calls<=2);return send(fd,p,n,flags);}
 static uint8_t value(size_t byte){size_t id=byte/992,j=byte%992;return (uint8_t)(id*17+j*31+(id>>8));}

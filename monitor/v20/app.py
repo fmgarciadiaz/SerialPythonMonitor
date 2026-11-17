@@ -28,11 +28,12 @@ if str(ROOT) not in sys.path:
 _flow_trace = None
 if os.environ.get("MONITOR_V19_FLOW_TRACE"):
     from monitor.v20.io.flow_trace import record as _flow_trace
-from monitor.v20.number_format import number, formats
+from monitor.v20.number_format import number, formats, measured_frequency
 from monitor.v20.qt_assets import asset
 from monitor.v20.locale_axis import LocaleAxis
 from monitor.v20.temporal_paint import TemporalPlotWidget,visual_interval,balanced_visual_interval
 from monitor.v20.temporal_raster import TemporalRaster,prepare_vertices
+from monitor.v20.incremental_extrema import IncrementalExtrema,worth_caching,windows_overlap
 from monitor.v20.radio_multiscan import MultirateScan
 from monitor.v20.wav_source import seek_playback
 from monitor.v20.qt_environment import prepare_platform_plugins
@@ -40,7 +41,7 @@ prepare_platform_plugins()
 from monitor.v20.wav_source import prepare_wav, inspect_wav
 from monitor.v20.audio_dc import DCBlocker
 from monitor.v20.digital_filter import DigitalFilter, FilterConfig
-from monitor.v20.radio_am import RadioConfig, radio_input_supported, radio_tuning_max
+from monitor.v20.radio_am import RADIO_BANDWIDTHS, RadioConfig, radio_input_supported, radio_tuning_max
 from monitor.v20.radio_stream import RadioStream, RadioTimeline
 from monitor.v20.radio_tuning import tuning_bounds,alias_frequency,rf_frequency
 from monitor.v20.processing import same_audio_continuity
@@ -59,11 +60,11 @@ from monitor.v20.receiver.unoq_switch import Mode
 from monitor.v20.receiver.unoq_config_receiver import OutputReceiver
 from monitor.v20.receiver.unoq_autoload import ensure_scope, connect_scope
 from monitor.v20.receiver.unoq_generator import GeneratorConfig, WAVES, MODES
-from monitor.v20.receiver.unoq_acquisition import Configuration, BITS, RATES as RECEIVER_RATES, UART_RATES, SINGLE_CHANNEL_PERIODS, experimental_2m
+from monitor.v20.receiver.unoq_acquisition import Configuration, BITS, RATES as RECEIVER_RATES, UART_RATES, SINGLE_CHANNEL_PERIODS, experimental_2m, experimental_adc8
 def _configuration_supported(bits, rate):
     try:
         config=Configuration(bits, rate)
-        return experimental_2m(config) or not (config._native and (config._native.get('integration_pending') or config._native.get('internal_only')))
+        return experimental_adc8(config) or not (config._native and (config._native.get('integration_pending') or config._native.get('internal_only')))
     except ValueError:
         return False
 
@@ -97,15 +98,22 @@ def _estimate_frequency_hz(values, times_us, rate, mean_value):
         recent=values[-span::stride]
         crossings=np.flatnonzero((recent[:-1]<mean_value)&(recent[1:]>=mean_value))+1
     if len(crossings)<2:return None
+    crossing_count=len(crossings)
+    # The estimator uses only the first/last crossing and their total count.
+    # Interpolate those two endpoints, not every crossing of a noisy RF trace.
+    crossings=crossings[[0,-1]]
     left=crossings-1
     denom=recent[crossings]-recent[left]
-    positions=left+(mean_value-recent[left])/denom
+    fraction=(mean_value-recent[left])/denom
+    positions=left+fraction
     if times_us is not None and len(times_us)==len(values):
         sample_times=np.asarray(times_us,dtype=float)[-span::stride]
-        crossing_times=np.interp(positions,np.arange(len(sample_times)),sample_times)
-        delta=(crossing_times[-1]-crossing_times[0])/(len(crossings)-1)
+        # Interpolate only the crossing neighbours, rather than constructing a
+        # full sample-index grid for an otherwise sparse measurement.
+        crossing_times=sample_times[left]+fraction*(sample_times[crossings]-sample_times[left])
+        delta=(crossing_times[-1]-crossing_times[0])/(crossing_count-1)
         return 1_000_000.0/delta if delta>0 else None
-    delta=(positions[-1]-positions[0])*stride/(len(crossings)-1)
+    delta=(positions[-1]-positions[0])*stride/(crossing_count-1)
     return rate/delta if delta>0 else None
 
 
@@ -271,15 +279,15 @@ class InstrumentDial(QtWidgets.QDial):
                 text_left=max(2.,min(point.x()-text_width/2,self.width()-text_width-2))
                 painter.drawText(QtCore.QRectF(text_left,point.y()-5,text_width,10),QtCore.Qt.AlignmentFlag.AlignCenter,label)
         painter.setPen(QtCore.Qt.PenStyle.NoPen)
-        last_marker=None
-        peaks=list(zip(getattr(self,'peak_frequencies',()),getattr(self,'peak_colors',())))
+        peaks=list(zip(getattr(self,'peak_frequencies',()),getattr(self,'peak_colors',()),getattr(self,'peak_levels',())))
         selected=None
         selected_color=QtGui.QColor('#b58658')
         if radio and peaks:
             nearest=min(peaks,key=lambda peak:abs(peak[0]-self.value()))[0]
             if abs(nearest-self.value())<=max(.5,self.singleStep()/2):selected=nearest
-        # Paint the selected station last so nearby marks cannot cover it.
-        for frequency,color in sorted(peaks,key=lambda peak:(radio and peak[0]==selected,peak[0])):
+        # Weak stations form the background; stronger stations paint over them.
+        # The tuned station retains its final orange highlight.
+        for frequency,color,level in sorted(peaks,key=lambda peak:(radio and peak[0]==selected,peak[2] if radio else peak[0],peak[0])):
             painter.setBrush(QtGui.QColor(color))
             if self.minimum() <= frequency <= self.maximum():
                 position=(frequency-self.minimum())/max(1,self.maximum()-self.minimum())
@@ -288,8 +296,6 @@ class InstrumentDial(QtWidgets.QDial):
                 point=center+direction*(radius if radio else radius+4.5)
                 if radio:
                     is_selected=frequency==selected
-                    if not is_selected and last_marker is not None and math.hypot(point.x()-last_marker.x(),point.y()-last_marker.y())<2.5:continue
-                    last_marker=point
                     marker_color=QtGui.QColor(color)
                     if is_selected:
                         _,saturation,brightness,alpha=marker_color.getHsv()
@@ -308,6 +314,7 @@ class InstrumentDial(QtWidgets.QDial):
         self.peak_frequencies=tuple(frequencies)
         levels=tuple(levels) if levels is not None else (-30.,)*len(self.peak_frequencies)
         if len(levels)!=len(self.peak_frequencies):raise ValueError('Cada pico requiere su nivel dBFS')
+        self.peak_levels=levels
         shades=('#3d7169','#56ac9c','#87dac9') if self.property('radioStyle') else ('#776346','#bd925a','#ffbf69')
         self.peak_colors=tuple(shades[0] if level < -40 else shades[1] if level < -20 else shades[2] for level in levels)
         self.update()
@@ -478,6 +485,8 @@ class GeneratorComboBox(QtWidgets.QComboBox):
         option = QtWidgets.QStyleOptionComboBox()
         self.initStyleOption(option)
         text, icon = option.currentText, QtGui.QIcon(option.currentIcon)
+        if self.property('groupThousands') and text.isdecimal():
+            text = format(int(text), ',').replace(',', '.')
         option.currentText = ''
         option.currentIcon = QtGui.QIcon()
         painter.drawComplexControl(QtWidgets.QStyle.ComplexControl.CC_ComboBox, option)
@@ -1061,6 +1070,7 @@ class OutputWorker(QtCore.QObject):
         session = event['session']
         source = self._pcm_sources.get(session)
         start, end = event['start'], event['end']
+        pending_released=False
         flow_key=f'pcm:{session}:{start}'
         if _flow_trace is not None:_flow_trace('pcm_parent_produce_begin',flow_key)
         try:
@@ -1105,7 +1115,24 @@ class OutputWorker(QtCore.QObject):
             # Radio starvation is retried by the child at this same offset.
             timing=dict(parent_received_at=event.get('parent_received_at',render_started_at),
                         render_started_at=render_started_at,render_finished_at=time.monotonic())
-            if self.running:backend.submit('pcm', session=session, offset=start, codes=codes,timing=timing)
+            if self.running:
+                # A None response lets the child immediately retry this offset.
+                # Release before publishing, or the request pump can discard
+                # that retry as a duplicate and leave the child waiting forever.
+                # Rendering stays serial in the single-worker PCM executor.
+                self._pcm_pending.discard((session,start))
+                pending_released=True
+                backend.submit('pcm', session=session, offset=start, codes=codes,timing=timing)
+                # Visual-only snapshot after audio delivery: bounded copy, no
+                # extra synthesis or FFT on the PCM producer thread.
+                if isinstance(source,FMSource) and getattr(source,'meter_enabled',False):
+                    now=time.monotonic()
+                    if codes is not None and now-getattr(source,'_meter_at',0.)>=.075:
+                        preview=np.asarray(codes)[-2048:].copy()
+                        preview.setflags(write=False)
+                        offset=1.65 if levels is None else float(np.asarray(levels[1]).reshape(-1)[-1])
+                        source.meter_snapshot=(now,source.rate,preview,offset)
+                        source._meter_at=now
             if start==0:
                 from monitor.v20.synth_start_journal import record
                 record(source,'first_pcm_submitted',count=0 if codes is None else len(codes))
@@ -1114,7 +1141,7 @@ class OutputWorker(QtCore.QObject):
             if self.running:self.error_occurred.emit(f'Producción PCM: {exc}')
             self.running = False
         finally:
-            self._pcm_pending.discard((session, start))
+            if not pending_released:self._pcm_pending.discard((session, start))
 
     def _ipc_event(self, backend, event):
         kind = event['type']
@@ -1354,6 +1381,10 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         self.batch_pending_peak=0
         self.batch_processing_peak_ms=0;self.batch_processing_total_ms=0;self.batch_processing_count=0
         self.sample_numbers: SampleHistory = SampleHistory(MAX_BUFFER_SAMPLES)
+        # Incremental roll is limited to its validated CH1/GPU/no-audio path.
+        # A diagnostic switch permits comparison against the previous renderer.
+        self._incremental_ch1 = (IncrementalExtrema() if os.environ.get('ARDUSCOPIO_INCREMENTAL_VT','1')!='0' else None)
+        self._incremental_previous_window=None
         self.series: Dict[str, SampleHistory] = {
             "CH1": SampleHistory(MAX_BUFFER_SAMPLES),
             "CH2": SampleHistory(MAX_BUFFER_SAMPLES),
@@ -1559,7 +1590,9 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         if self.single_shot_armed:brief='SINGLE armado'
         elif self.trigger_enabled and self.is_running and ('Esperando disparo' in trigger or 'buscando disparo' in trigger):
             brief='Esperando trigger'
-        self.acquisition_status_box.update_status(brief,acquisition+'\n'+trigger)
+        fps_text = number(self.current_fps,formats.n_1f)
+        self.acquisition_status_box.update_status(brief+' · '+fps_text+' FPS',
+            acquisition+'\n'+trigger+'\nFPS: cuadros con datos nuevos pintados en la vista activa.')
         generator_text=self.generator_status.text()
         if self.generator_mode.currentIndex()==7:
             panel=self.radio_output_panel
@@ -1588,7 +1621,12 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                 name += ' · ' + self.spectral.fft_mode.currentText()
             info=self.spectral.info.text() if mode else ''
             state='Activo' if self.is_running else 'Congelado'
-            if info and not info.startswith('Fs '):state=info
+            # Per-channel sampling details are metadata, not a changing state.
+            # Heatmap reports "CH1 · Fs …" whereas FFT may start with "Fs …".
+            sampling_info = bool(info) and all(
+                line.startswith('Fs ') or ' · Fs ' in line
+                for line in info.splitlines())
+            if info and not sampling_info:state=info
             if self.single_shot_armed:state='Esperando SINGLE'
             self.analysis_status_box.update_status(name+' · '+state,name+'\n'+(info or state))
 
@@ -1937,13 +1975,13 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         self.configuration_note = QtWidgets.QLabel('Bits o tasa: nueva captura y cierre de la grabación. Sólo salida: captura continua.')
         self.configuration_note.setText(self.configuration_note.text() + '\n16 bits: la ventana ADC se acorta al subir la tasa; precisión dependiente de la impedancia.')
         self.configuration_note.setWordWrap(True)
-        destination_layout.addWidget(QtWidgets.QLabel('DETALLE / FPS'), 5, 0)
+        destination_layout.addWidget(QtWidgets.QLabel('DETALLE'), 5, 0)
         detail_row = QtWidgets.QHBoxLayout()
         detail_row.addWidget(QtWidgets.QLabel('Más FPS'))
         self.detail_slider = QtWidgets.QSlider(QtCore.Qt.Orientation.Horizontal)
         self.detail_slider.setRange(0, 100)
         self.detail_slider.setValue(50)
-        self.detail_slider.setToolTip('Ajuste visual en vivo. A la derecha conserva más puntos; al máximo dibuja todas las muestras. No cambia adquisición, mediciones ni CSV.')
+        self.detail_slider.setToolTip('Ajusta el detalle visual: más detalle puede reducir la fluidez. En vistas densas se conservan extremos al simplificar el dibujo. No cambia adquisición, mediciones, cursores ni CSV.')
         detail_row.addWidget(self.detail_slider, 1)
         detail_row.addWidget(QtWidgets.QLabel('Más detalle'))
         self.detail_value_label = QtWidgets.QLabel('50 %')
@@ -2246,7 +2284,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         temporal_form.addRow('Trazo', self.trace_mode_combo)
         temporal_form.addRow('Estilo', self.trace_style_combo)
         temporal_form.addRow(self.chk_auto_gap)
-        temporal_form.addRow('Detalle / FPS', self.detail_value_label)
+        temporal_form.addRow('Detalle', self.detail_value_label)
         temporal_form.addRow(self.detail_slider)
         for widget in (self.btn_xaxis_toggle,self.trace_mode_combo,self.trace_style_combo,
                        self.chk_auto_gap,self.detail_value_label,self.detail_slider): widget.show()
@@ -2317,10 +2355,6 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         self._display_fps.watch(self.spectral.widget,self.spectral.plots)
         logo_row=QtWidgets.QHBoxLayout();logo_row.setContentsMargins(0,0,0,0)
         logo_row.addWidget(InstrumentLogo(instrument_column));logo_row.addStretch()
-        self.fps_label=QtWidgets.QLabel('FPS —')
-        self.fps_label.setStyleSheet('color:#8f98a8;font-size:10px;')
-        self.fps_label.setToolTip('Cuadros con datos nuevos pintados por Qt en la vista activa por segundo. No cuenta callbacks ni repintados de etiquetas.')
-        logo_row.addWidget(self.fps_label)
         instrument_layout.addLayout(logo_row)
 
         # 3. Barra de Mediciones en Vivo con Selector de Canal
@@ -3088,7 +3122,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         self.radio_us.toggled.connect(self._radio_us_changed)
         self.radio_bandwidth=GeneratorComboBox()
         self.radio_bandwidth.setProperty('centerInWholeBox',True)
-        for width in (6000,8000,10000,12000,15000,17000,20000):self.radio_bandwidth.addItem(f'{width//1000} kHz',width)
+        for width in RADIO_BANDWIDTHS:self.radio_bandwidth.addItem(f'{width//1000} kHz',width)
         self.radio_bandwidth.setCurrentIndex(self.radio_bandwidth.findData(8000))
         self.radio_bandwidth.setToolTip('Ancho total del canal RF: cada banda lateral ocupa la mitad. No cambia FS SALIDA.')
         for column,(title,dial,control) in enumerate((
@@ -3241,7 +3275,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         width=combo.currentData()
         with QtCore.QSignalBlocker(combo):
             combo.setCurrentIndex(combo.findData(width))
-            while combo.count()>5:combo.removeItem(5)
+            while combo.count()>len(RADIO_BANDWIDTHS):combo.removeItem(len(RADIO_BANDWIDTHS))
             tolerance=max(100,self.applied_configuration.actual_rate/65536*2)
             current=self.radio_frequency.value()*1000
             candidate=next((p for p in self.radio_candidates if abs(p['frequency']-current)<=tolerance),None)
@@ -3258,11 +3292,12 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         self._radio_changed()
 
     def _radio_bandwidth_changed(self,*args):
-        self.radio_candidates=[];self._radio_scan_generation+=1
-        self.radio_frequency_dial.setPeakFrequencies(())
-        self.radio_peak_previous.setEnabled(False);self.radio_peak_next.setEnabled(False)
+        # Existing carriers remain useful when the user changes their display
+        # and demodulation bandwidth. Reject only a scan still in progress.
+        self._radio_scan_generation+=1
         self._sync_radio_input_controls()
         self._radio_changed()
+        if hasattr(self,'spectral'):self.spectral.refresh_radio_overlay()
 
     def _set_radio_scan_playback(self,playing):
         """Pause/resume DSP without treating Scan as a user configuration edit."""
@@ -3752,6 +3787,8 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         grid.setContentsMargins(0, 0, 0, 0)
         grid.setVerticalSpacing(2)
         grid.setAlignment(QtCore.Qt.AlignmentFlag.AlignTop)
+        # Shared breathing room below the 28 px mode/input selectors.
+        grid.setRowMinimumHeight(1,38)
         self.generator_wave = GeneratorComboBox()
         for i, name in enumerate(WAVES[:4]):
             self.generator_wave.addItem(generator_wave_icon(i), name)
@@ -4390,6 +4427,8 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         pulse=self.generator_mode.currentIndex()==3
         mode=self.generator_mode.currentIndex()
         pulse_us = pulse and self._pulse_us_capable
+        if pulse:
+            self.generator_duration.setToolTip('Los múltiplos de 1000 µs usan el supervisor de milisegundos (resolución más gruesa). Otros anchos usan el temporizador µs: disparo intermitente conocido, pendiente de corrección de firmware.' if pulse_us else 'Ancho en milisegundos; temporización por supervisor.')
         if pulse != self._generator_duration_ms or pulse_us != self._generator_duration_us:
             seconds = self.generator_duration.value() / (1000000 if self._generator_duration_us else 1000 if self._generator_duration_ms else 1)
             with QtCore.QSignalBlocker(self.generator_duration):
@@ -4455,7 +4494,16 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         if hasattr(self,'radio_generator_input_label'):
             self.radio_generator_input_label.setVisible(mode==7)
             self.radio_output_panel.input_source.setVisible(mode==7)
-        self.generator_panel.layout().activate()
+        generator_grid=self.generator_panel.layout()
+        # Several modes share grid cells; itemAtPosition can return a hidden
+        # control rather than the currently visible Radio/Synth selector.
+        for index in range(generator_grid.count()):
+            row,_,_,_=generator_grid.getItemPosition(index)
+            item=generator_grid.itemAt(index)
+            if row==1 and item.widget() is not None:
+                item.widget().setFixedHeight(28)
+                generator_grid.setAlignment(item.widget(),QtCore.Qt.AlignmentFlag.AlignTop)
+        generator_grid.activate()
         if getattr(self,'_central_status_ready',False):self._refresh_status_boxes()
         if hasattr(self, '_generator_reserved_height'):
             height=self._generator_reserved_height
@@ -4657,10 +4705,18 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                 raise ValueError('Amplitud y offset deben dejar ambos niveles entre 0 y 3,3 V')
             low=self._generator_active.low*3.3/4095
             high=self._generator_active.high*3.3/4095
+        duration=round(self.generator_duration.value()*(1 if self._generator_duration_ms else 1000))
+        duration_us=int(self._generator_duration_us)
+        # The installed microsecond one-shot intermittently misses DAC starts.
+        # Whole milliseconds use the existing supervised path; never round a
+        # finer requested width to milliseconds or silently change its value.
+        if self.generator_mode.currentIndex()==3 and duration_us and duration%1000==0:
+            duration//=1000
+            duration_us=0
         return GeneratorConfig(4 if self.generator_mode.currentIndex() == 3 else self.generator_wave.currentIndex(),int(self.generator_mode.currentIndex() in (1,2,3) or (self.generator_enabled.isChecked() and self.generator_mode.currentIndex()==0)),
             0 if self.generator_mode.currentIndex() in (3,4,5,7) else self.generator_mode.currentIndex(),round(self.generator_frequency.value()*1000),
             round(self.generator_final_frequency.value()*1000),round(max(0,low)*4095/3.3),
-            round(min(3.3,high)*4095/3.3),round(self.generator_duration.value()*(1 if self._generator_duration_ms else 1000)), int(self._generator_duration_us),self.generator_duty.value() if self._duty_capable and self.generator_mode.currentIndex()==0 and self.generator_wave.currentIndex()==0 else 50)
+            round(min(3.3,high)*4095/3.3),duration,duration_us,self.generator_duty.value() if self._duty_capable and self.generator_mode.currentIndex()==0 and self.generator_wave.currentIndex()==0 else 50)
 
     def _apply_generator(self):
         self._generator_timer.stop()
@@ -4769,6 +4825,10 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             self._generator_availability()
             self._generator_display_config = c
         state='Activo' if reply.running else ('Finalizado' if c.enabled else 'Apagado')
+        if c.wave==4:
+            width=f'{c.duration} µs' if c.duration_us else f'{c.duration} ms · resolución del supervisor'
+            self.generator_status.setText(f'{state} · Pulso · {width}')
+            return
         self.generator_status.setText(f'{state} · {WAVES[c.wave]} · {number(c.frequency/1000, formats.ng)} Hz')
         if self._generator_dirty and self.generator_mode.currentIndex() == 0 and not self._generator_timer.isActive(): self._generator_timer.start()
 
@@ -5029,11 +5089,11 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         start=max(0,start);end=min(len(history),end)
         if end-start<2:return None
         recent_start = max(start, end-2048)
-        values = self._window_values(history, recent_start, end)
+        values = self._window_values_for_live_draw(history, recent_start, end)
         index = last_trigger_crossing(values, level, rising, hysteresis)
         if recent_start > start and (index is None or index < 10):
             recent_start = start
-            values = self._window_values(history, start, end)
+            values = self._window_values_for_live_draw(history, start, end)
             index = last_trigger_crossing(values, level, rising, hysteresis)
         if index is None:
             return None
@@ -5371,12 +5431,32 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             if self.detail_slider.value()<100 and paint_ms>0 and prepare_ms>0:
                 cadence=RENDER_INTERVAL_MS
             cadence=visual_interval(cadence,paint_ms,prepare_ms)
-            if self._balanced_temporal_eligible():
+            if self._balanced_temporal_eligible() or getattr(self,'_balanced_large_temporal_eligible',lambda:False)():
                 # Recover short-view fluency without slowing views that were
                 # already cheap enough for the existing cadence.
                 cadence=min(cadence,balanced_visual_interval(paint_ms,prepare_ms))
+            budget=getattr(getattr(self,'temporal_raster',None),'frame_interval',None)
+            if budget is not None:
+                suggested=budget(paint_ms,prepare_ms)
+                if suggested is not None:cadence=min(cadence,suggested)
         if self.render_timer.interval() != cadence:
             self.render_timer.setInterval(cadence)
+
+    def _balanced_large_temporal_eligible(self):
+        """Measured-cost budget for reduced RF-only views; keep audio isolated."""
+        config=getattr(self,'applied_configuration',None)
+        raster=getattr(self,'temporal_raster',None)
+        return (getattr(getattr(self,'spectral',None),'mode',0)==0
+                and config is not None and config.actual_rate>40000
+                and getattr(self,'_temporal_paint_ms',0.)>0
+                and getattr(self,'_temporal_prepare_ms',0.)>0
+                and self.detail_slider.value()<100 and not self.single_shot_armed
+                and not self.radio_enabled.isChecked()
+                and self.generator_mode.currentIndex() not in (4,5,7)
+                and getattr(self.filter_config,'source','OFF')=='OFF'
+                and self.filter_source.currentText()=='OFF'
+                and not any(self.selected_columns.get(name,False) for name in ('RADIO','FILTER'))
+                and not (raster is not None and raster.active))
 
     def _balanced_temporal_eligible(self):
         """Restrict the faster cadence to short, unfiltered RF temporal views."""
@@ -5876,9 +5956,8 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                 config = self.applied_configuration
                 link = 'SPI' if mode == int(Mode.SPI) else 'UART · R4'
                 bits = f'{config.bits} bits' + (' (OS)' if config.bits == 16 else '')
-                rate = _rate_label(config.rate) if experimental_2m(config) else f'{number(config.rate/1000)}' + ' kHz'
+                rate = _rate_label(config.rate) if experimental_adc8(config) else f'{number(config.rate/1000)}' + ' kHz'
                 message += f' · {link} · {bits} · {rate}'
-                if experimental_2m(config):message += ' · EXPERIMENTAL'
         self.status_label.setText(message)
         self.status_label.setToolTip(message)
 
@@ -5887,7 +5966,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         mode = getattr(self, 'confirmed_mode', None)
         port = getattr(self, 'confirmed_r4', '')
         name = 'SPI · UNO Q' if mode == int(Mode.SPI) else f'UART · R4 {port}'
-        self.confirmed_output_label.setText(f'{name} · '+f'{config.bits} bits' + (' OS ×16' if config.bits == 16 else '') + ' · ' + _rate_label(config.rate) + (' (CH1)' if config.channels==1 else '') + (' · EXPERIMENTAL' if experimental_2m(config) else ''))
+        self.confirmed_output_label.setText(f'{name} · '+f'{config.bits} bits' + (' OS ×16' if config.bits == 16 else '') + ' · ' + _rate_label(config.rate) + (' (CH1)' if config.channels==1 else ''))
         self._set_connection_status('Adquisición en vivo' if self.is_running else 'Pantalla congelada (STOP)')
 
     def _rate_catalog_menu(self, position):
@@ -5928,11 +6007,15 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                                + ('16 subconversiones por canal.\n' if bits == 16 else '')
                                + 'Menor tiempo de adquisición exige menor impedancia de fuente.')
                     tooltip += '\n' + evidence_text(profile, rate_evidence)
-                    if experimental_2m(profile):
-                        tooltip += ('\nEXPERIMENTAL · ADC8/CH1 a 2 MS/s con cola 16. '
-                                    'RADIO/A0 y Scan US probados en corridas acotadas; '
-                                    'caída nativa GUI de 120 s sin resolver y holgura de envío '
-                                    'durante A0 inferior al 1 %. No calificado como estable.')
+                    if experimental_adc8(profile):
+                        tooltip += ('\nADC8/CH1 con cola 16. '
+                                    + ('RF y RADIO/A0 a 40 kHz: 127 s sin pérdidas; '
+                                       'margen medio 5,30 %, cola pico 8/16. '
+                                       'Otras cargas y Scan US a esta tasa pendientes. '
+                                       if profile.period==72 else
+                                       'Ensayos de integridad RF y RADIO/A0 disponibles. '
+                                       'Antecedente de caída nativa GUI sin cierre confirmado. ')
+                                    + 'Sin calificación de holgura del 10 %.')
                     if profile.channels==1:
                         label=_rate_label(rate) + ' (CH1)'
                     if profile._native and profile._native.get('integrity_only'):
@@ -6146,8 +6229,11 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             if ring is not None:ring.append((name,time.monotonic(),elapsed*1000))
 
     def _render_with_diagnostics(self):
+        if getattr(self,'_close_pending',False):return
+        if not self.isVisible() and not self.single_shot_armed:return
         handle=self.windowHandle()
-        if handle is not None and not handle.isExposed() and not self.single_shot_armed:
+        if (handle is not None and not self.single_shot_armed
+                and (not isinstance(handle,QtGui.QWindow) or not handle.isExposed())):
             # Acquisition/history delivery has its own callbacks. Avoid copying
             # and drawing unseen traces; SINGLE still runs its capture path.
             return
@@ -6399,6 +6485,8 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             self.close()
 
     def clear_data(self):
+        if self._incremental_ch1 is not None:self._incremental_ch1.clear()
+        self._incremental_previous_window=None
         if hasattr(self,'temporal_raster'):self.temporal_raster.invalidate()
         self._visible_display_frame=None
         self._reset_processing_settings()
@@ -6574,6 +6662,22 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                      if 'FILTER' in columns else batch)
         self._write_record_batch(derived)
         batch_start=self.sample_counter
+        if self._incremental_ch1 is not None:
+            raster=getattr(self,'temporal_raster',None)
+            gpu_item=getattr(raster,'gpu_item',None)
+            viewport=self.plot_widget.viewport()
+            active=tuple(name for name,checked in self.selected_columns.items() if checked)
+            cache_useful=worth_caching(self.h_scale,rate,running=self.is_running,
+                temporal=self.spectral.mode==0,channels=active,detail=self.detail_slider.value(),
+                style=self.trace_style_combo.currentText(),gpu=(gpu_item is not None and
+                    getattr(viewport,'isValid',lambda:False)()),trigger=self.trigger_enabled,
+                audio=(self.radio_enabled.isChecked() or self._wav_active or self._wav_preparing
+                    or getattr(getattr(self,'radio_output_panel',None),'source',None) is not None
+                    or getattr(getattr(self,'fm_panel',None),'source',None) is not None))
+            if cache_useful and 'CH1' in columns:
+                self._incremental_ch1.append(batch_start,columns['CH1'])
+            elif self._incremental_ch1.next_index is not None:
+                self._incremental_ch1.clear();self._incremental_previous_window=None
         time_values=columns.get('Tiempo (us)')
         if time_values is not None and len(time_values):
             time_history=self.series.get('Tiempo (us)')
@@ -6629,12 +6733,16 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             # Keep acquired RF visible while audio is preparing/unavailable.
             if rf_times is not None and len(rf_times)>1:
                 total=len(rf_times);end=max(2,min(total,total+self.h_pos));start=max(0,end-self.h_scale)
-                times=rf_times.window(start,end)
-                x=(times-times[0]) if self.x_axis_time_mode else np.arange(len(times),dtype=float)
+                if self.x_axis_time_mode:
+                    x=rf_times.window(start,end);x-=x[0]
+                else:x=np.arange(end-start,dtype=float)
                 values={name:self.series[name].window(start,end) for name in channels if name not in audio_names and name in self.series and len(self.series[name])==total}
                 if self.selection_dirty:self._update_curve_items(channels)
                 self.plot_widget.setXRange(float(x[0]),max(float(x[-1]),1.),padding=0)
-                self._last_display_frame=(x,values,tuple(channels));self._draw_display_frame(*self._last_display_frame)
+                self._last_display_frame=(x,values,tuple(channels))
+                if getattr(getattr(self,'temporal_raster',None),'accepts_owned_frames',False):
+                    self._gpu_owned_display_frame=self._last_display_frame
+                self._draw_display_frame(*self._last_display_frame)
                 self.lbl_top_fs.setText('RF activa · preparando RADIO')
             return
         config=self.applied_configuration
@@ -6709,7 +6817,9 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             else:
                 if selected is None:
                     selected=clock.window(a,b)
-                    x=(selected-origin)*factor
+                    # window() owns this copy; normalize it before publishing.
+                    x=selected;x-=origin
+                    if factor!=1.:x*=factor
                     clock_windows[key]=(a,b,selected,x)
                 values=history.window(a,b)
             x_values[name]=x;y_values[name]=values
@@ -6719,6 +6829,8 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         self._set_temporal_x_label('Tiempo común RF/audio (µs)' if self.x_axis_time_mode else 'Muestras equivalentes CH1 · RF/audio')
         self.trigger_t_marker.setValue(0);self.trigger_t_marker.setVisible(trigger_time is not None)
         self._last_display_frame=(x_values,y_values,tuple(channels))
+        if getattr(getattr(self,'temporal_raster',None),'accepts_owned_frames',False):
+            self._gpu_owned_display_frame=self._last_display_frame
         self._draw_display_frame(*self._last_display_frame)
         self.lbl_top_fs.setText(f'RF {config.actual_rate/1e6:.4f} MHz · RADIO {stream.rate/1000:g} kS/s')
         if measurement is not None and time.perf_counter()-getattr(self,'_last_measurement_update',0)>=.1:
@@ -6794,12 +6906,15 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         self._last_display_frame=(x,values,tuple(channels))
         self._draw_display_frame(*self._last_display_frame)
         self.lbl_top_fs.setText(f'RADIO {stream.rate/1000:g} kS/s')
-        measurements=dict(values)
-        meas=self.active_meas_channel
-        if meas in audio_names:
-            measurements[meas]=stream.series[meas].window(start,end)
-        measurements['Tiempo (us)']=stream.series['Tiempo (us)'].window(start,end)
-        self._update_live_measurements(measurements,list(measurements),sample_rate=stream.rate)
+        if time.perf_counter()-getattr(self,'_last_measurement_update',0)>=.1:
+            # The displayed audio values are already an owned snapshot. Reuse
+            # them; the clock view is consumed synchronously by measurements.
+            measurements=dict(values)
+            meas=self.active_meas_channel
+            if meas in audio_names and meas not in measurements:
+                measurements[meas]=stream.series[meas].window_view(start,end)
+            measurements['Tiempo (us)']=stream.series['Tiempo (us)'].window_view(start,end)
+            self._update_live_measurements(measurements,list(measurements),sample_rate=stream.rate)
         if found is not None:
             self.frozen_frame=(x,values)
             if self.single_shot_armed:
@@ -6855,7 +6970,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                 end = total_samples
                 start = max(0, end-self.h_scale)
                 meas_col = self.active_meas_channel if self.active_meas_channel in active_columns or not active_columns else active_columns[0]
-                slices = {name:self._window_values(self.series[name], start, end)
+                slices = {name:self._window_values_for_live_draw(self.series[name], start, end)
                           for name in (meas_col, 'Tiempo (us)') if name in self.series and len(self.series[name])>=end}
                 self._update_live_measurements(slices, active_columns)
             return
@@ -6867,6 +6982,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
 
         # MODO CONTINUO (Roll) vs MODO TRIGGER (Estabilizado con fase fija)
         live_envelope_frame = False
+        owned_roll_channels = set()
         if not self.trigger_enabled:
             # 1. Modo Continuo: El osciloscopio hace barrido de izquierda a derecha (Roll)
             end_pos = max(w, total_samples + self.h_pos)
@@ -6910,11 +7026,14 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                             y_slices[col]=self._history_values_at(history,start_pos,indices)
                         live_envelope_frame=can_envelope
                     if not live_envelope_frame:
-                        t_slice = self._window_values_for_live_draw(t_deque, start_pos, end_pos)
-                        x_plot = np.asarray(t_slice, dtype=float) - t0
-                        x_end = x_plot[-1] if len(x_plot) else w
-                        # Trasladar también fracciones de muestra, sin interpolar Y.
-                        x_plot -= fraction * dt_visual
+                        shift=fraction*dt_visual
+                        if isinstance(t_deque,SampleHistory):
+                            x_plot=t_deque.relative_window(start_pos,end_pos,t0,shift)
+                        else:
+                            t_slice = self._window_values_for_live_draw(t_deque, start_pos, end_pos)
+                            x_plot = np.asarray(t_slice, dtype=float) - t0
+                            x_plot -= shift
+                        # x_end was measured before the fractional roll shift.
                     # Match the common RF/audio view: no artificial 2% blank
                     # margins at either edge of a full temporal window.
                     self.plot_widget.setXRange(0, x_end, padding=0)
@@ -6935,6 +7054,12 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                     series_deque = self.series.get(col)
                     if series_deque and len(series_deque) >= end_pos:
                         y_slices[col] = self._window_values_for_live_draw(series_deque, start_pos, end_pos)
+                        # Wrapped ring windows are newly concatenated arrays;
+                        # contiguous windows remain borrowed views of the ring.
+                        values=y_slices[col]
+                        if (isinstance(series_deque,SampleHistory) and isinstance(values,np.ndarray)
+                                and values.flags.owndata and values.base is None):
+                            owned_roll_channels.add(col)
                     else:
                         y_slices[col] = []
 
@@ -7059,6 +7184,18 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                           if isinstance(x_plot, dict) else np.array(x_plot, copy=True))
                 y_slices = {name: np.array(values, copy=True) for name, values in y_slices.items()}
             self._last_display_frame = (x_plot, y_slices, tuple(active_columns))
+            # Roll mode builds a fresh X array here; transfer it explicitly to
+            # GPU snapshots while Y remains protected from ring-buffer writes.
+            if (self.is_running and not self.trigger_enabled and not live_envelope_frame
+                    and isinstance(x_plot,np.ndarray)):
+                self._gpu_owned_x_frame=(*self._last_display_frame,owned_roll_channels)
+                if (self._incremental_ch1 is not None and self._incremental_ch1.next_index is not None
+                        and tuple(active_columns)==('CH1',)):
+                    absolute_start=self.sample_counter-total_samples+start_pos
+                    current_window=(absolute_start,absolute_start+len(x_plot))
+                    if windows_overlap(self._incremental_previous_window,current_window):
+                        self._incremental_vt_frame=(*self._last_display_frame,absolute_start)
+                    self._incremental_previous_window=current_window
             self._continuous_reduced_frame = self._last_display_frame if live_envelope_frame else None
             self._draw_display_frame(*self._last_display_frame)
 
@@ -7093,14 +7230,13 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
     def _update_display_fps(self):
         widget=self.plot_widget if self.spectral.mode==0 else self.spectral.widget
         self.current_fps=self._display_fps.sample(widget)
-        fps_text=number(self.current_fps,formats.n_1f)
-        self.fps_label.setText(f'FPS {fps_text}')
+        self._refresh_status_boxes()
         if self.spectral.mode==0:
             mode_str='RUN' if self.is_running else 'STOP'
             fs_text=self.lbl_top_fs.text()
             self.plot_widget.setTitle(
                 f'Arduscopio Q [{mode_str}] | Muestras: {number(self.sample_counter, formats.n_)} | '
-                f'Ventana: {number(self.h_scale, formats.n_)} | Fs: {fs_text} | FPS: {fps_text}')
+                f'Ventana: {number(self.h_scale, formats.n_)} | Fs: {fs_text}')
 
     def _update_live_measurements(self, y_slices, active_columns, sample_rate=None):
         if self.spectral.mode == 1:
@@ -7111,6 +7247,8 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             stream=self.radio_stream
             if stream is None or stream.counter<10:
                 for label in (self.val_vmax,self.val_vmin,self.val_vpp,self.val_vrms,self.val_vavg,self.val_freq):label.setText('--')
+                return
+            if time.perf_counter()-getattr(self,'_last_measurement_update',0)<.1:
                 return
             end=len(stream.sample_numbers)
             start=max(0,end-self.h_scale)
@@ -7153,8 +7291,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                 freq_times = y_slices.get("Tiempo (us)", [])
                 freq_est=_estimate_frequency_hz(values,freq_times,rate,v_avg)
                 if freq_est is not None:
-                    freq_text=(f"{number(freq_est, formats.n_1f)} Hz" if freq_est<1000
-                               else f"{number(freq_est/1000.0, formats.n_2f)} kHz")
+                    freq_text=measured_frequency(freq_est)
 
             self.val_freq.setText(freq_text)
 
@@ -7229,6 +7366,15 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
 
 def main():
     prepare_platform_plugins()
+    restore_gpu=None
+    cpu_requested='--cpu' in sys.argv
+    sys.argv[:]=[arg for arg in sys.argv if arg not in ('--cpu','--gpu-experimental')]
+    if not cpu_requested:
+        try:
+            from monitor.v20.gpu_scene import install
+            restore_gpu=install(sys.modules[__name__])
+        except (ImportError, RuntimeError):
+            restore_gpu=None
     app = QtWidgets.QApplication([])
     app.setApplicationName('Arduscopio Q')
     app.setApplicationDisplayName('Arduscopio Q')
@@ -7236,8 +7382,20 @@ def main():
     app.setStyle("Fusion")
     app.setFont(QtGui.QFontDatabase.systemFont(QtGui.QFontDatabase.SystemFont.GeneralFont))
     window = SerialMonitorWindow()
+    if restore_gpu is not None:
+        window.trace_style_combo.setCurrentText('Rápido')
+        window.detail_slider.setValue(100)
     window.show()
-    sys.exit(app.exec())
+    if restore_gpu is not None:
+        def check_gpu():
+            from monitor.v20.gpu_scene import restore_cpu_viewport
+            viewport=window.plot_widget.viewport()
+            if not getattr(viewport,'isValid',lambda:False)():restore_cpu_viewport(window)
+        QtCore.QTimer.singleShot(0,check_gpu)
+    try:code=app.exec()
+    finally:
+        if restore_gpu is not None:restore_gpu()
+    sys.exit(code)
 
 
 if __name__ == "__main__":

@@ -31,6 +31,9 @@ class FMPanel(QtWidgets.QWidget):
         self._midi_discovery = None
         self.midi_error = ''
         self.notes = []
+        self._midi_notes = []
+        self._local_note = None
+        self._auto_start_pending = False
         self.pressed_notes = set()
         self.sustain_pedal = False
         self.velocity = 1.0
@@ -40,7 +43,7 @@ class FMPanel(QtWidgets.QWidget):
         layout.setAlignment(QtCore.Qt.AlignmentFlag.AlignTop)
         layout.setColumnStretch(0,1);layout.setColumnStretch(1,1)
         # Reuse the monitor's graduated dial, including its centered paint geometry.
-        from monitor.v20.app import InstrumentDial, AmplitudeDial, GeneratorComboBox, generator_wave_icon
+        from monitor.v20.app import InstrumentDial, AmplitudeDial, OffsetDial, GeneratorComboBox, generator_wave_icon
         self.tabs = SynthEditorStack()
         self.tabs.setSizePolicy(QtWidgets.QSizePolicy.Policy.Preferred,QtWidgets.QSizePolicy.Policy.Maximum)
         self.tabs.currentChanged.connect(lambda: self.tabs.updateGeometry())
@@ -68,8 +71,12 @@ class FMPanel(QtWidgets.QWidget):
         config_grid.setContentsMargins(0,2,0,2)
         config_grid.setVerticalSpacing(5)
         config_grid.setAlignment(QtCore.Qt.AlignmentFlag.AlignTop)
+        menus=QtWidgets.QWidget()
+        menu_grid=QtWidgets.QGridLayout(menus)
+        menu_grid.setContentsMargins(0,0,0,0);menu_grid.setVerticalSpacing(5)
+        layout.addWidget(menus,0,0,1,2)
         for page in (config,operators,osc2,osc3,envelope,timbre,filters,virtual):self.tabs.addWidget(page)
-        layout.addWidget(self.tabs,0,0,1,2)
+        layout.addWidget(self.tabs,3,0,1,2)
         self.dials = []
 
         def knob(grid,position,title,value,low,high,suffix,scale=100,volume=False):
@@ -95,7 +102,7 @@ class FMPanel(QtWidgets.QWidget):
         carrier=knob(operator_grid,0,'Portadora',440,.1,10000,' Hz',10)
         self.ratio=knob(operator_grid,1,'Relación M/C',.5,.1,8,' ×')
         index=knob(operator_grid,2,'Nivel modulador',2,0,20,'')
-        amplitude=knob(operator_grid,3,'Vol',2.0,0,3.3,' Vpp',volume=True)
+        amplitude=knob(operator_grid,3,'Volumen',2.0,0,3.3,' Vpp',volume=True)
         self.dials[3].setFixedSize(60,60)
         volume_column=amplitude.parentWidget().layout()
         volume_column.removeWidget(amplitude)
@@ -240,7 +247,7 @@ class FMPanel(QtWidgets.QWidget):
         self.config_preset.setToolTip('Preset del sintetizador')
         self.preset.currentIndexChanged.connect(self.config_preset.setCurrentIndex)
         self.config_preset.currentIndexChanged.connect(self.preset.setCurrentIndex)
-        config_grid.addWidget(self.config_preset,0,0,1,2)
+        menu_grid.addWidget(self.config_preset,0,0,1,2)
         self.velocity_label=QtWidgets.QLabel('Velocidad · —')
         self.velocity_label.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
         self.midi_activity=QtWidgets.QLabel()
@@ -254,14 +261,21 @@ class FMPanel(QtWidgets.QWidget):
         activity_row=QtWidgets.QHBoxLayout()
         activity_row.setContentsMargins(0,0,0,0);activity_row.setSpacing(6)
         activity_row.addWidget(self.midi_activity)
-        activity_row.addWidget(self.velocity_label,1)
-        config_grid.addLayout(activity_row,2,0,1,2)
         self.note_label=QtWidgets.QLabel('Nota · —')
         self.pedal_label=QtWidgets.QLabel('Pedal · libre')
         for label in (self.note_label,self.pedal_label):
             label.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
-        config_grid.addWidget(self.note_label,3,0)
-        config_grid.addWidget(self.pedal_label,3,1)
+        from monitor.v20.synth_midi_display import MidiMiniPiano, SustainPedalIndicator
+        self.piano = MidiMiniPiano()
+        self.piano.note_pressed.connect(self._local_note_on)
+        self.piano.note_released.connect(self._local_note_off)
+        self.pedal_indicator = SustainPedalIndicator()
+        activity_row.addWidget(self.note_label,1)
+        activity_row.addWidget(self.velocity_label,1)
+        config_grid.addLayout(activity_row,0,0,1,2)
+        self.pedal_label.setParent(config);self.pedal_label.hide()
+        config_grid.addWidget(self.piano,1,0)
+        config_grid.addWidget(self.pedal_indicator,1,1)
         self.refresh = QtWidgets.QPushButton('↻');self.refresh.clicked.connect(self.refresh_midi)
         self.refresh.setToolTip('Actualizar entradas MIDI')
         self.refresh.setStyleSheet('QPushButton {background:#2c3240; border:1px solid #3e4658; color:#d3d8e0; padding:0; border-radius:6px;} QPushButton:hover {background:#394152;} QPushButton:pressed {background:#202630;} QPushButton:disabled {color:#627083;}')
@@ -272,19 +286,52 @@ class FMPanel(QtWidgets.QWidget):
         self.midi_input.currentIndexChanged.connect(self.choose_midi)
         midi_row=QtWidgets.QHBoxLayout();midi_row.setContentsMargins(0,0,0,0);midi_row.setSpacing(4)
         midi_row.addWidget(self.refresh);midi_row.addWidget(self.midi_input,1)
-        config_grid.addLayout(midi_row,1,0,1,2)
-        self.play = QtWidgets.QPushButton('Play');self.play.setFixedHeight(32)
-        self.play.clicked.connect(self.toggle);config_grid.addWidget(self.play,5,0,1,2)
+        menu_grid.addLayout(midi_row,1,0,1,2)
+        self.play = QtWidgets.QPushButton('Play', self);self.play.hide()
+        self.play.clicked.connect(self.toggle)
         self.output_rate=GeneratorComboBox()
         self.output_rate.addItem(f'20 kHz · {MAX_VOICES} voces',20000)
         self.output_rate.addItem(f'40 kHz · experimental',40000)
         self.output_rate.setFixedHeight(28)
+        self.output_rate.currentIndexChanged.connect(self._output_rate_changed)
         self.output_rate.setToolTip(f'Hasta {MAX_VOICES} voces. 20 kHz: mayor margen de transporte; 40 kHz: experimental.')
         self.info = self.output_rate
-        config_grid.addWidget(self.info,4,0,1,2)
+        menu_grid.addWidget(self.info,2,0,1,2)
         volume_box=amplitude.parentWidget()
         operator_grid.removeWidget(volume_box)
-        config_grid.addWidget(volume_box,6,0,1,2)
+        self.output_header = QtWidgets.QHBoxLayout()
+        self.output_header.setContentsMargins(0,0,0,0)
+        self.output_header.addWidget(volume_box,1)
+        offset_box=QtWidgets.QVBoxLayout();offset_box.setSpacing(0)
+        offset_label=QtWidgets.QLabel('Offset')
+        offset_label.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
+        offset_box.addWidget(offset_label)
+        self.offset=QtWidgets.QDoubleSpinBox(self);self.offset.setRange(.35,2.95)
+        self.offset.setDecimals(2);self.offset.setValue(1.65);self.offset.hide()
+        self.offset.valueChanged.connect(self.update_source)
+        self.offset_dial=OffsetDial();self.offset_dial.setFixedSize(60,60)
+        self.offset_dial.setProperty('virtualColor',True)
+        self.offset_dial.setSingleStep(1);self.offset_dial.setPageStep(10)
+        self.offset_dial.centered.connect(lambda:self.offset.setValue(1.65))
+        self.offset_dial.setToolTip('Offset A0: 0,01 V por paso. Shift + arrastrar: ajuste fino; doble clic: 1,65 V.')
+        self.offset_dial.setNotchesVisible(True)
+        self.offset_dial.valueChanged.connect(lambda value:self.offset.setValue(value/100))
+        offset_box.addWidget(self.offset_dial,0,QtCore.Qt.AlignmentFlag.AlignHCenter)
+        self.offset_value=QtWidgets.QLabel()
+        self.offset_value.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
+        offset_box.addWidget(self.offset_value)
+        self.output_header.addLayout(offset_box,1)
+        layout.addLayout(self.output_header,1,0,1,2)
+        self.offset.valueChanged.connect(self._sync_offset)
+        self._sync_offset()
+        from monitor.v20.radio_led_spectrum import RadioLedSpectrum
+        self.audio_spectrum=RadioLedSpectrum(self)
+        layout.addWidget(self.audio_spectrum,2,0,1,2)
+        self._spectrum_sequence=None
+        self._spectrum_source=None
+        self.display_timer=QtCore.QTimer(self)
+        self.display_timer.setInterval(34)
+        self.display_timer.timeout.connect(self._refresh_output_display)
         self.osc1_mix=knob(operator_grid,3,'Mezcla',100,0,100,' %',1)
         self.osc1_mix.setToolTip('Nivel de Osc 1 antes del volumen máximo; 0 % silencia este oscilador.')
         self.osc1_mix.valueChanged.connect(self.update_source)
@@ -304,12 +351,71 @@ class FMPanel(QtWidgets.QWidget):
         self.preset.setCurrentText("DX Piano")
         owner.generator_mode.currentIndexChanged.connect(self._generator_mode_entered)
 
+    def _sync_offset(self, *_):
+        control=self.offset
+        with QtCore.QSignalBlocker(self.offset_dial):
+            self.offset_dial.setRange(round(control.minimum()*100),round(control.maximum()*100))
+            self.offset_dial.setValue(round(control.value()*100))
+        self.offset_value.setText(number(control.value(),'.2f')+' V')
+
+    def _refresh_output_display(self):
+        import time
+        self._ensure_auto_start()
+        source=self.source
+        now=time.monotonic()
+        if source is not None:source.meter_enabled=True
+        snapshot=getattr(source,'meter_snapshot',None)
+        if source is not self._spectrum_source:
+            self._spectrum_source=source;self._spectrum_sequence=None
+            self.audio_spectrum.samples=self.audio_spectrum.samples[:0]
+            self.audio_spectrum._target[:]=0
+            self.audio_spectrum._dirty=False
+        if snapshot is not None:
+            sequence,rate,codes,offset=snapshot
+            if sequence!=self._spectrum_sequence:
+                self._spectrum_sequence=sequence
+                self.audio_spectrum.feed(codes*(3.3/4095),id(source),rate,offset)
+        fresh=snapshot is not None and now-snapshot[0]<.5
+        self.audio_spectrum.refresh(now,source is not None and fresh,1.)
+
+    def showEvent(self,event):
+        super().showEvent(event)
+        self.display_timer.start()
+
+    def hideEvent(self,event):
+        self.display_timer.stop()
+        self.piano.release_mouse_note()
+        if self.source is not None:self.source.meter_enabled=False
+        super().hideEvent(event)
+
     def _generator_mode_entered(self, index):
         if index == 5:
+            self._auto_start_pending = True
             self.refresh_midi()
+            self._ensure_auto_start()
+        else:
+            self._auto_start_pending = False
+            self._cancel_start()
+            self.piano.release_mouse_note()
+            self._local_note = None
+            self._midi_notes = [];self.notes = [];self.pressed_notes.clear()
+            self.sustain_pedal = False
+            self._update_midi_indicators()
+            self.update_source()
+
+    def _ensure_auto_start(self):
+        if not self._auto_start_pending or self.owner.generator_mode.currentIndex() != 5:
+            return
+        if self.owner.serial_worker is None:
+            return
+        # Consume the entry request once; polling must never toggle active audio
+        # off or retry a failed transport request indefinitely.
+        self._auto_start_pending = False
+        if self._start_phase == 'idle' and self.source is None:
+            self.toggle()
 
     def parameters(self, level=1):
-        gate = bool(self.notes) or self.midi_input.currentIndex()<=0
+        gate = bool(self.notes)
         carrier,modulator,index = [control.value() for control in self.controls[:3]]
         limit=self.output_rate.currentData()*.4
         carrier=min(carrier,limit-.1)
@@ -333,9 +439,9 @@ class FMPanel(QtWidgets.QWidget):
                             feedback=self.feedback_controls[0].value(),osc2_feedback=self.feedback_controls[1].value(),osc3_feedback=self.feedback_controls[2].value(),
                             osc3_mix=self.osc3_mix.value()/100,osc3_ratio=self.osc3_ratio.value(),osc3_amount=self.osc3_amount.value(),osc3_detune=self.osc3_detune.value(),
                             osc3_envelope=tuple(c.value()/(100 if i==2 else 1000) for i,c in enumerate(self.osc3_envelope_controls)),
-                            note_ratio=self.ratio.value() if self.midi_input.currentIndex()>0 else None,
-                            note_index=self.controls[2].value() if self.midi_input.currentIndex()>0 else None,
-                            notes=tuple(self.notes[-MAX_VOICES:]) if self.midi_input.currentIndex()>0 else None,
+                            note_ratio=self.ratio.value(),
+                            note_index=self.controls[2].value(),
+                            notes=tuple(self.notes[-MAX_VOICES:]),
                             bell_ratio=self.timbre_controls[0].value(),
                             bell_mix=self.timbre_controls[1].value()/100,
                             brightness_decay=self.timbre_controls[2].value()/1000,
@@ -443,11 +549,12 @@ class FMPanel(QtWidgets.QWidget):
                 self.controls[1].setValue(self.controls[0].value()*self.ratio.value())
         if not self.source: return
         try:
-            self.source.update(self.parameters(self.velocity if self.notes else (0 if self.midi_input.currentIndex()>0 else 1)))
-            self.owner.serial_worker.request_wav_levels(self.controls[3].value(),1.65)
+            self.source.update(self.parameters(self.velocity if self.notes else 0))
+            self.owner.serial_worker.request_wav_levels(self.controls[3].value(),self.offset.value())
         except (ValueError,AttributeError) as error: self.owner.generator_status.setText(str(error))
 
     def toggle(self):
+        self._auto_start_pending = False
         owner = self.owner
         from monitor.v20.synth_start_journal import SynthStartJournal
         if self._start_phase=='idle' and not (owner._wav_active and self.source is not None):
@@ -477,6 +584,14 @@ class FMPanel(QtWidgets.QWidget):
         self._start_timer.start()
         if owner._wav_active:owner._stop_wav()
         self._continue_start()
+
+    def _output_rate_changed(self):
+        if self.owner.generator_mode.currentIndex() != 5 or self._start_phase != 'idle':
+            return
+        if self.source is not None:
+            # Existing start lifecycle queues STOP once and waits for its ACK.
+            self.source = None
+            self.toggle()
 
     def _cancel_start(self):
         self._start_timer.stop()
@@ -514,7 +629,7 @@ class FMPanel(QtWidgets.QWidget):
             owner.generator_status.setText('El Q no confirmó la tasa de salida elegida');return
         self._start_timer.stop()
         try:
-            source = FMSource(rate=rate,parameters=self.parameters(self.velocity if self.notes else (0 if self.midi_input.currentIndex()>0 else 1)))
+            source = FMSource(rate=rate,parameters=self.parameters(self.velocity if self.notes else 0))
             source._start_journal=self._start_journal
             self._start_journal.event('source_created',rate=rate)
             from datetime import datetime
@@ -522,7 +637,7 @@ class FMPanel(QtWidgets.QWidget):
             folder=Path(__file__).resolve().parents[2]/'diagnosticos'/'resultados_fm'
             folder.mkdir(parents=True,exist_ok=True)
             source.diagnostic_path=folder/('fm_'+datetime.now().strftime('%Y%m%d_%H%M%S_%f')+'.jsonl')
-            owner.serial_worker.request_wav_levels(self.controls[3].value(),1.65)
+            owner.serial_worker.request_wav_levels(self.controls[3].value(),self.offset.value())
             owner.serial_worker.request_wav(1,source,rate)
             self._start_journal.event('prepare_requested',rate=rate)
             self._start_phase='preparing'
@@ -550,7 +665,7 @@ class FMPanel(QtWidgets.QWidget):
         active = int(status.state) in (1,2)
         self.play.setText('Stop' if int(status.state) in (1,2,4,5) else 'Play')
         names = ('Listo','Cargando','Activo','Finalizado','Interrumpido: faltaron muestras','Error')
-        self.output_rate.setEnabled(not active)
+        self.output_rate.setEnabled(self._start_phase == 'idle')
         queued=max(0,status.accepted-status.played)/status.rate*1000
         self.output_rate.setToolTip('Audio pendiente en el DAC: '+number(queued,'.0f')+
                                    ' ms. La cola se adapta al transporte; no es la latencia MIDI total.')
@@ -608,7 +723,34 @@ class FMPanel(QtWidgets.QWidget):
         color='#55dfc4' if active else '#46505e'
         self.midi_activity.setStyleSheet('background:'+color+'; border:none; border-radius:4px;')
 
+    def _merge_notes(self):
+        self.notes = list(self._midi_notes)
+        if self._local_note is not None:
+            self.notes = [n for n in self.notes if n[0] != self._local_note] + [(self._local_note, 100)]
+        self.notes = self.notes[-MAX_VOICES:]
+
+    def _local_note_on(self, note):
+        self._local_note = note
+        self.note_id += 1
+        self._merge_notes()
+        self.velocity = 100 / 127
+        with QtCore.QSignalBlocker(self.controls[0]):
+            self.controls[0].setValue(440 * 2 ** ((note - 69) / 12))
+        with QtCore.QSignalBlocker(self.controls[1]):
+            self.controls[1].setValue(self.controls[0].value() * self.ratio.value())
+        self.update_source()
+        self._update_midi_indicators()
+
+    def _local_note_off(self, note):
+        if self._local_note == note:
+            self._local_note = None
+            self._merge_notes()
+            self.update_source()
+            self._update_midi_indicators()
+
     def _update_midi_indicators(self):
+        self.piano.set_notes([note for note,velocity in self.notes])
+        self.pedal_indicator.set_active(self.sustain_pedal)
         if self.notes:
             note,velocity=self.notes[-1]
             name=('Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si')[note%12]
@@ -633,13 +775,13 @@ class FMPanel(QtWidgets.QWidget):
                 changed=True
                 if message.type=='note_on' and message.velocity:
                     self.pressed_notes.add(message.note)
-                    self.notes=[n for n in self.notes if n[0]!=message.note]+[(message.note,message.velocity)]
+                    self._midi_notes=[n for n in self._midi_notes if n[0]!=message.note]+[(message.note,message.velocity)]
                     self.note_id += 1
                     last_velocity=message.velocity
                 elif message.type in ('note_off','note_on'):
                     self.pressed_notes.discard(message.note)
                     if not self.sustain_pedal:
-                        self.notes=[n for n in self.notes if n[0]!=message.note]
+                        self._midi_notes=[n for n in self._midi_notes if n[0]!=message.note]
                 elif message.type=='control_change':
                     if message.control==1:
                         controller_values[2]=message.value/127*10
@@ -648,9 +790,9 @@ class FMPanel(QtWidgets.QWidget):
                     elif message.control==64:
                         self.sustain_pedal=message.value>=64
                         if not self.sustain_pedal:
-                            self.notes=[n for n in self.notes if n[0] in self.pressed_notes]
+                            self._midi_notes=[n for n in self._midi_notes if n[0] in self.pressed_notes]
                     elif message.control in (120,123):
-                        self.notes=[];self.pressed_notes.clear();self.sustain_pedal=False
+                        self._midi_notes=[];self.pressed_notes.clear();self.sustain_pedal=False
             if changed:
                 # Keep dial/value-label signals active, but publish only the
                 # final controller values together with the complete chord.
@@ -660,9 +802,10 @@ class FMPanel(QtWidgets.QWidget):
                 finally:self._midi_updating_controls=False
                 # Process the complete pending chord before making room, so
                 # pedal-only notes are recycled for all incoming notes at once.
-                while len(self.notes)>MAX_VOICES:
-                    victim=next((n for n in self.notes if n[0] not in self.pressed_notes),self.notes[0])
-                    self.notes.remove(victim)
+                while len(self._midi_notes)>MAX_VOICES:
+                    victim=next((n for n in self._midi_notes if n[0] not in self.pressed_notes),self._midi_notes[0])
+                    self._midi_notes.remove(victim)
+                self._merge_notes()
                 if self.notes:
                     note,velocity=self.notes[-1];self.velocity=velocity/127
                     with QtCore.QSignalBlocker(self.controls[0]):self.controls[0].setValue(440*2**((note-69)/12))
@@ -681,13 +824,16 @@ class FMPanel(QtWidgets.QWidget):
             self.close_midi();self.update_source();self.owner.generator_status.setText('MIDI desconectado: '+str(error))
 
     def close_midi(self):
-        self.notes=[];self.pressed_notes.clear();self.sustain_pedal=False
+        self._midi_notes=[];self.pressed_notes.clear();self.sustain_pedal=False
+        self._merge_notes()
         self.midi_activity_timer.stop();self._set_midi_activity(False)
         self.velocity_label.setText('Velocidad · —')
         self._update_midi_indicators()
         if self.midi is not None:self.midi.close();self.midi=None
 
     def close_backend(self):
+        self._auto_start_pending = False
+        self.piano.release_mouse_note()
         self._cancel_start()
         self.close_midi()
         if self._midi_discovery is not None:

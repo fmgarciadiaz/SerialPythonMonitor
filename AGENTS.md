@@ -6,6 +6,10 @@ Preferencia acordada con el usuario: resolver cada tarea con el modelo de menor
 coste disponible que pueda hacerla bien. No asumir precios ni consumo semanal
 exactos; dependen del servicio. Esta distribución no exige invocar a todos.
 
+Actualización del 5/11/2026: **no usar Astra**. Sol asume también el diseño
+técnico y las decisiones difíciles; Luna resuelve lo simple y Terra se reserva
+para trabajo de código o revisión delimitados que descarguen al coordinador.
+
 - **Luna:** tareas simples y acotadas: textos, etiquetas, documentación factual,
   inventarios, búsquedas y cambios mecánicos con instrucciones precisas. No
   diseña concurrencia, protocolos, firmware ni recuperaciones del Q.
@@ -15,10 +19,7 @@ exactos; dependen del servicio. Esta distribución no exige invocar a todos.
 - **Terra:** trabajo de código delimitado que requiera lectura de varios archivos,
   refactorización o revisión técnica independiente. Usarla cuando descargue una
   tarea concreta de Sol; no duplicar por defecto implementación y revisión.
-- **Astra:** consulta breve para arquitectura difícil, hipótesis de fallos
-  persistentes o decisiones con riesgo importante. Entrega un plan acotado y
-  criterios de aceptación; Sol ejecuta. No usar Astra para correr campañas,
-  editar rutinariamente, esperar resultados ni supervisar cada paso.
+- **Astra:** deshabilitada por preferencia del usuario; no convocarla.
 
 Reglas de ejecución:
 
@@ -27,8 +28,8 @@ Reglas de ejecución:
 2. Delegar con contexto mínimo: objetivo, archivos relevantes, restricciones,
    evidencia actual y criterio de cierre. Evitar heredar todo el historial.
 3. Usar esfuerzo bajo en tareas mecánicas y medio en implementación habitual;
-   aumentar sólo ante una dificultad concreta. No repetir consultas a Astra
-   mientras el plan vigente siga siendo aplicable.
+   aumentar sólo ante una dificultad concreta. No repetir revisiones de diseño
+   mientras el plan vigente siga siendo aplicable. No convocar Astra.
 4. Antes de escalar, reunir un caso reproducible y resumir qué se probó y qué
    falta. Una consulta especializada debe responder una pregunta específica.
 5. Ejecutar pruebas focalizadas; ampliar sólo por riesgo, cambios nuevos o
@@ -50,9 +51,4 @@ El estado de trabajo, pendientes, campañas y diagnósticos se documenta en `doc
 
 ## Parejas de versiones
 
-V17 está congelada con su monitor, firmware y relay del Q. No modificar
-`monitor/v17/` ni `arduino/v17/`, ni sobrescribir la app `Scope V17` del Q.
-El desarrollo y las nuevas incorporaciones van en `monitor/v18/` y
-`arduino/v18/`, con app independiente `Scope V18`. Conservar los respaldos
-pareados y sus manifiestos en `respaldos/parejas/`. Las campañas privadas no
-habilitan tasas públicas sin aceptación física y restauración verificadas.
+V17, V18 y V19 están archivadas en `monitor/historico/` y `arduino/historico/`; conservar sus contenidos; no crear enlaces ni copias en las rutas anteriores. V20 es la pareja estable y no debe modificarse durante las pruebas V21. El desarrollo nuevo va en `monitor/v21/` y `arduino/v21/`, con app y relay independientes. No reutilizar recibos V20 como prueba V21: validar la pareja física y su recuperación antes de habilitarla. Conservar los respaldos pareados en `respaldos/parejas/`.
