@@ -15,7 +15,10 @@ SINGLE_CHANNEL_PERIODS = {599250: 267, 661157: 242, 1203007: 133}
 LEGACY_RATES = SPI_RATES
 def _visible_experimental_adc8(p):
     return (p.get('bits'), p.get('channels'), p.get('ticks'), p.get('node_pairs'),
-            p.get('queue_slots')) in ((8, 1, 80, 3488, 16),(8, 1, 72, 3488, 16)) and (
+            p.get('queue_slots')) in (
+                (8, 1, 64, 3488, 40), (8, 1, 66, 3488, 40), (8, 1, 67, 3488, 40),
+                (8, 1, 72, 3488, 40), (8, 1, 80, 3488, 40)
+            ) and (
             p.get('experimental_visible') is True and p.get('experimental') is True
             and p.get('internal_only') is True and not p.get('integration_pending'))
 
@@ -87,7 +90,10 @@ def experimental_2m(config):
 
 def experimental_adc8(config):
     return (config.bits,config.channels,config.period,config.node_pairs) in (
-        (8,1,80,3488),(8,1,72,3488)) and config.rate==160000000//config.period and _visible_experimental_adc8(config._native or {})
+        (8,1,64,3488),(8,1,66,3488),(8,1,67,3488),(8,1,80,3488),(8,1,72,3488)) and config.rate==160000000//config.period and _visible_experimental_adc8(config._native or {})
+
+def extreme_adc8(config):
+    return experimental_adc8(config) and config.period==64 and config.node_pairs==3488
 
 
 def acquisition_request(rid, config):

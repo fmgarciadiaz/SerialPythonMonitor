@@ -1,6 +1,67 @@
-# Continuidad vigente · V21
+# Continuidad vigente · V21 integrada · 23/11/2026
 
-V20 continúa como pareja estable del Q. Se clonaron `monitor/v21/` y `arduino/v21/` para desarrollo; V17–V19 están en `monitor/historico/` y `arduino/historico/`, sin copias fuera del histórico. La GUI V21 abrió en prueba offscreen y `python -m monitor.v21 --self-test` pasó 53 pruebas locales (modo offscreen); firmware y relay V21 coinciden byte a byte con V20 en sketch y fuentes del relay. V21 aún no está compilada, instalada ni validada físicamente; sus operaciones sobre el Q están bloqueadas y no hay recibo V21. Pendiente: implementar y ensayar bootstrap independiente con preservación verificable de V20, preparar su propio recibo y ejecutar pruebas físicas antes de habilitar conexión. El último candidato 2,424 MHz completó RF pero falló preparando RADIO; ver `docs/V20_ADC8_2500_20261114.md`.
+V21 es la pareja experimental de trabajo, instalada con recibo propio y fuentes verificadas. V20 sigue intacta como respaldo; V17–V19 permanecen en histórico.
+
+- 26/11 · ADC12/136 incorporado en la pareja V21 y visible como 1,18 MHz · CH1. Scan US 136/145/150 con retorno y reanudación A0 pasó (cola 6/16); verificación normal RADIO40 9,21 s, margen 11,33 %, cola 2/16 y apagado confirmado. Pareja y respaldo verificados. Detalle en docs/V21_MARGEN_ACTUAL.md.
+
+- 26/11 · V21 instalada con [extreme] 8 bits/2,5 MS/s. Con antena activa, RADIO/A0 20 kHz sostuvo 60,10 s y 1.201.920 muestras (margen medio 3,18 %, cola pico 26/40). Scan US con RADIO/A0 completó tres perfiles, volvió a la tasa original y reanudó A0 (45 candidatos). También pasaron Scan US y reanudación con ADC10/112 y ADC14/156 a 40 kHz. El selector de RADIO deshabilita 40 kHz en [extreme]. Falta calificar holgura, FPS visibles y precisión con señal conocida. Detalle en docs/V21_MARGEN_ACTUAL.md.
+
+- EXTREME8/64 prioridad: RADIO20 aislada pasó12,085s margen2,636%,picoacumulado30/40,sin errores; ensayos all-audio mezclaban en métrica playing también WAV/Synth. Q restaurado/perfil seguro, no califica holgura ni FPS; detalle docs/V21_MARGEN_ACTUAL.md.
+
+- EXTREME8/64 prioridad productor, repetición limpia RADIO20/WAV/Synth pasó12,912s/258560muestras,margen3,014%,cola14/40; pase previo2,695%/cola28. Ventana oculta, no califica holgura ni estabilidad sostenida/analógica. Q restaurado y perfilseguro; código/binario privados, no incorporado. Ver docs/V21_MARGEN_ACTUAL.md.
+
+- EXTREME8 2,5MS/s: diagnóstico encontró fatal reason1 sondeo excedió un período de nodo, cola12/40, dropped0. Prioridad productor mayor sólo64ticks: ensayo limpio RADIO20/WAV/Synth pasó12,873s margen2,69%,cola28/40; previo instrumentado12s pasó. Sin calificar estabilidad/FPS/analógico, privado; Q restaurado y seguro. Detalle docs/V21_MARGEN_ACTUAL.md.
+
+- 26/11 corrección headroom: observador usa capacidad real (antes peak<4 incluso cola16). 10bit instalado 11,65%, pico5/16 cumple umbrales de esa corrida, con264/1542 nodos sobre presupuesto individual; no demuestra estabilidad sostenida. EXTREME8 RADIO20 privado:65ticks 2,462MS/s pasó6,012s margen4,28% cola8/40;64ticks 2,5MS/s cerró antes de audio,último pico10/40. Q restaurado/perfilseguro; binario `/private/tmp/v21_extreme8_20261126`, no incorporado.
+
+- INCORPORADO26/11 high16 firmware2e088536 relay0a569058: tasas10/112 1,429MS/s y14/156 1,026MS/s, cola16, recepción normal RADIO40 pasó6s (margen11,65% cola5/16 y13,96% cola3/16), US10+A0 pasó; 82tests/25módulos, recibo/identidad verificados. Analogía pendiente: CH1 antena sin batería; 10 headroom_pass=false. Respaldo `respaldos/parejas/v21_pre_high16_20261126`; ver docs/V21_MARGEN_ACTUAL.md.
+
+- 26/11 cola16+batch: RADIO/WAV/Synth confirmados ~13s ambos:10/112 margen13,27% cola9/16 (headroom_pass=false),14/156 margen13,78% cola4/16. SRAM/rebind prueba ASan PASS. Q restaurado/perfilseguro; CH1 antena sin batería, precisión analógica pendiente de señal conocida. Candidatos privados, ver docs/V21_MARGEN_ACTUAL.md.
+
+- 26/11 candidatos cola16: Scan US+A0 pasó en14/156 con auxiliares160/170 y en10/112 con118/122 a700kHz; tres capturas, restauración y reanudación. Cada uno una hipótesis sin verificación de emisora. Intento10 a710 cruzaba Nyquist y fue inválido. Q restaurado/perfilseguro confirmado; candidatos siguen privados; falta precisión analógica y aceptación adicional.
+
+- 26/11 cola16+TCP protegido candidato privado: RADIO40 10/112 pasó12,096s margen12,88% cola7/16; 14/156 pasó12,089s margen15,57% cola3/16. US14 con A0 aún cierra flujo en transición; no incorporar. Pareja V21 restaurada/perfilseguro confirmado. Ver docs/V21_MARGEN_ACTUAL.md y candidato `/private/tmp/v21_high_queue16_batch_20261126`.
+
+- Confirmaciones privadas: ADC10/112 cerró tras471040muestras,cola4/4,margen9,05%: no promover. ADC14/156 pasó RADIO13,188s,margen11,59%,cola3/4 y WAV/Synth; falta precisión analógica/transiciones. Q restaurado y perfil seguro verificado; detalles docs/V21_MARGEN_ACTUAL.md.
+
+- Perfiles privados nuevos 10/112 1,429MS/s y14/156 1,026MS/s: RADIO40 ~6s pasó; margen8,87% cola2/4 y11,96% cola3/4 respectivamente. Pareja restaurada/perfil seguro verificado; no incorporados, FPS y precisión analógica pendientes. Binarios privados en `/private/tmp/v21_new_high_20261123`.
+
+- ADC12/140 con scratch/EOT privado cerró flujo a88960muestras y cola4/4, pese a margenmedio22,73%; Q restaurado. Candidatos confirmados siguen10/116 y12/142. Para tasas más altas crear perfiles pareados; investigar picos/cola antes de asumir que promedio es holgura.
+
+- Candidato privado a31c5b8: scratch separado de EOT para ADC10/116 y12/142. Confirmación RADIO40/WAV/Synth pasó:10 13,179s margen24,93% cola2/4;12 13,185s margen24,69% cola3/4. Pareja instalada restaurada y perfil seguro verificado. Falta probar transiciones/recuperación y equivalencia antes de incorporar; binario en /private/tmp/v21_high_split_20261123.
+
+- Adaptación alta resolución: modelo privado de scratch/EOT en `experiments/v21/node_prefetch/pipelined_contract.h`, prueba ASan/UBSan PASS. Aún no conectado ni probado físicamente; requiere separar créditos y drenar nodos antes de reconfigurar para ensayar10/116 y12/142.
+
+- Pruebas altas RADIO40: ADC10/116 cerró flujo antes de audio; ADC12/144 pasó6,007s/margen12,37%/cola3/4; ADC12/142 cerró tras76160muestras,cola4/4. Q recuperado. Perfiles privados en `tools/v21_high_bits_probe.py`; no incorporados. ADC14 mayor a1MHz requiere nueva pareja.
+
+- Relay batch privado 10/12/14: pruebas RADIO40 pasaron ~6s; márgenes10,60/13,31/12,25% vs10,68/13,35/12,10 base, cola2/4/4 vs2/2/2. Sin ventaja clara; no incorporado. Pareja restaurada y control seguro10s en cada ensayo. Siguiente estudiar optimización pipelined preservando EOT o tasas superiores con perfil privado.
+
+- US2424: auxiliares80/86 WORD sustituyen100/114; Scan real pasó tres capturas, restauración y prueba con A0. 37 hipótesis, sin confirmar emisoras individualmente. Referencias RADIO40 de10/118:10,68%,12/145:13,35%,14/160:12,10%, colas2/4, ~6s sin errores. Pendiente candidato relay batch aislado para10/12/14, respetando EOT de frame_sent.
+
+- US23/11: perfiles auxiliares para ADC8/66 y67 añadidos (iguales a2MHz), test localPASS; Scan físico2424 cerró flujo, Q recuperado. No validado. ADC10/118 RADIO40 referencia6,079s,margen10,68%,cola2/4, sin errores. ADC12/14 y mejoras específicas pendientes; pipeline tiene propiedad distinta de ADC8.
+
+- Incorporado23/11 ADC8/66 2,424MS/s: firmware82738092 relay841adfb3, recibo verificado; confirmación RADIO13,15s,margen5,54%,cola3/40, WAV/Synth pasaron; prueba normal6,095s,margen4,62%,cola15/40. No califica holgura sostenida. Respaldo `respaldos/parejas/v21_pre_2424_20261123`, detalles en docs/V21_MARGEN_ACTUAL.md.
+
+- ADC8/66 candidato privado con optimizaciones conjuntas: RADIO40k pasó6,064s/242560muestras, margen5,609%, pico20/40, sin errores; no califica holgura. Pareja instalada restaurada y perfil seguro10s sin pérdidas. Falta confirmar e incorporar si corresponde; ver `rate2424_optimized_radio40_20261123`.
+
+- 23/11: ADC8/66ticks 2,424MS/s con RADIO40 cerró flujo,9600muestras,cola40/40,margen−4,15%. Optimización scratch y batching relay vigentes sólo para67ticks; no extrapolar. Q restablecido en perfil seguro, informe `adc8_2424_recovery_20261123.json`. Siguiente: candidato privado66 con ambas optimizaciones, comparar y validar antes de incorporar.
+
+- INCORPORADO23/11: scratch tras SPI READY, sólo ADC8 CH1/67ticks. Firmware b3f90ec3244207f9dc942835fa008b2b2a8d082f345d608fd51181cf1518d9ac; relay9a05 sin cambios. Conserva un nodo, protocolo y contador originales. Confirmación RADIO13,26s/531200muestras,margen6,49%,cola22/40; WAV/Synth/Stop pasaron. 77tests/23módulos resueltos (expectativa antigua de clon corregida y repetida). Control normal instalado6,081s/243200muestras,margen6,724%,cola3/40,sin errores,apagado confirmado. Instalación+perfilseguro10s+recibo completos; respaldo `respaldos/parejas/v21_pre_scratch_ready_20261123`. No afirmar estabilidad prolongada ni FPS. Ver `scratch_ready_install_20261123.json` y docs/V21_MARGEN_ACTUAL.md.
+
+- Avance23/11: `--scratch-only` privado pasó RADIO40k6,094s:244480muestras,margen6,344%,cola15/40. Control f209 posterior6,003s:margen0,647%,cola8/40. Mejora media+5,70puntos con contador original, sin prueba de holgura/extremos. Resultado previo a incorporación: b3f90ec3 confirmado después con WAV/Synth y promovido; ver estado superior. Fuentes/runner en experiments/v21/node_prefetch; binario+metadata pequeños en /private/tmp/v21_scratch_only_20261123.
+
+- Limpieza23/11: eliminados27,1MB locales (logs/JSONL/pstats/binarios/tar de diagnósticos y cachés regenerables) y192,3MB del Q (292cachés/trabajos sin montaje activo). Se conservan reportesJSON, fuentes/tests, referencias musicales, imágenes, respaldos pareados y appsAppLab. Cache de relaysQ quedó792KiB; identidad/fuentesV21 verificadas antes/después. Continúa pendiente aislar scratchpostREADY o notificar productor+EOT; no se instaló el prototipo de dos nodos.
+
+- Prefetch22/11: candidato privado de dos nodos en `experiments/v21/node_prefetch/`, pruebas PASS con ASan/UBSan. Primer ensayo40k eliminó RF+Idle durante Play pero falló: cola39/40, cierre tras~2s de audio; preparación RF+RF76→163µs. Restauración de pareja f209 confirmada, perfil seguro10s/401.408muestras sin pérdidas/fatal. No incorporado. Variante `--deferred-scratch` pasó6,09s/243840muestras40k,cola8/40,apagado confirmado; preparaciónRF+RF48µs. Persiste~59RF+Idle/s. Ambos ensayos restaurados y perfilseguro10s sin pérdidas. Siguiente: aislar devoluciónscratchpostREADY sinprefetch o despertar conjunto productor/EOT. Estado/evidencia en `docs/V21_MARGEN_ACTUAL.md`. Contador108 privado es cadencia EOT, no margen comparable.
+
+- Incorporados: cola40 en perfiles SPI40 (4 en los demás), TCP por lote y accept acotado para ADC8/67ticks, O(1) para identificar bloque DAC, ahorros host y pacing burst2. RADIO usa PCM12 sin pérdida640×22; firmware híbrido conserva480/marcador0 para WAV/Synth. Monitor selecciona formato por sesión según capacidad anunciada. No necesita fábricas/flags privados.
+- Pareja actual: firmware `2e088536da5349e1b72bce5462496857dd684b97b634e6f516ed08b8078e000f`, relay `0a569058899317162c3bc4167b70c15c7ce0ea63b7e565ad5712c48871bdc14d`. Respaldo anterior en `respaldos/parejas/v21_pre_conjunto_pcm12_20261121` (712KiB). Instalación transaccional `tools/install_integrated_v21.py`, reporte `integrated_install.json`.
+- Recarga/Restablecer de la pareja integrada pasó (`integrated_recovery.json`). El relay se había detenido tras ADC10 de alta tasa registrado antes de los controles nuevos; no confundirlo con RADIO12k. No hay ensayo activo.
+- RADIO real710kHz con ADC8/2,388MS/s: banda12kHz y audio20kHz pasó6,107s,122.240muestras,pico4/40,margen de audio1,57%. Audio40kHz pasó17,193s,688.000muestras,pico13/40,margen0,19% en el primer control de compatibilidad. Control completo corregido posterior: RADIO40k/WAV/Synth1voz pasó todas las aserciones y apagado. Sigue faltando holgura/estabilidad prolongada y FPS visibles (ventanas no expuestas).
+- Comprobadores corregidos: no dar segundo clic que cancele autoarranque Synth y no terminar faseRADIO antes del Play. El self-test aísla módulos Qt en procesos independientes para evitar interferencia entre fixtures. Consulta detalles/cifras en `docs/V21_MARGEN_ACTUAL.md`.
+- BANDA12kHz es ancho RF total (±6kHz), no sample rate. Su audio filtrado llega~5,28kHz: salida20kHz alcanza sin bajar la adquisición RF. El selector automático40kHz desde banda10kHz sigue conservador; selección manual20kHz disponible. Próximo trabajo: mejorar margen durante audio40k, validar bandas amplias y luego otras resoluciones/tasas. No usar Astra.
+- Mejora host22/11: RADIO agrupa sólo remuestreo de audio en~4ms; conserva filtro/rejilla/muestras procesadas y validaciónRF por paquete. Microbench remuestreo−83–85%, procesadorDSP completo−14,14% local. RADIO real40k pasó6,076s,243.840muestras,pico9/40,margen+0,192%;74tests/21módulos pasaron. Sigue faltando margen sostenido y FPS visibles. Ver `docs/V21_MARGEN_ACTUAL.md`.
+- Respuestas WAV por palabras incorporadas22/11: bytes/CRC idénticos contra referencia congelada (20.000casos,4alineaciones,ASan/UBSan). LotesWAV+RF~145→99µs en ensayos independientes. Confirmación normal40k pasó12,072s/483.840muestras,pico4/40,margen de audio+1,262%; no estabilidad prolongada. Respaldo inmediato `respaldos/parejas/v21_pre_reply_encoder_20261122`, reporte `reply_words_install.json`. Próximo: estudiar tramas vacías al intercalarACK y terminar nodo sin anticipar liberación de propiedad.
 
 ---
 

@@ -12,7 +12,7 @@ class TriggerCh2Tests(unittest.TestCase):
     def setUpClass(cls):cls.qt=QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
 
     def setUp(self):
-        with patch('monitor.v21.app.usb_devices',return_value=[]):self.w=SerialMonitorWindow()
+        with patch('monitor.v21.io.port_discovery.PortDiscovery.start'):self.w=SerialMonitorWindow()
         self.w.render_timer.stop();self.w._fps_timer.stop()
 
     def tearDown(self):self.w.close();self.qt.processEvents()
@@ -51,6 +51,46 @@ class TriggerCh2Tests(unittest.TestCase):
         self.w.render_frame()
         self.assertIsNotNone(self.w.frozen_frame)
         self.assertIn('Disparo (CH2',self.w.trigger_status_label.text())
+
+    def test_single_waits_for_a_new_edge_after_arming(self):
+        self.signal(20000)
+        w = self.w
+        w.arm_single_shot()
+        w.render_frame()
+        self.assertTrue(w.single_shot_armed)
+        self.assertFalse(w.trigger_t_marker.isVisible())
+        indices = np.arange(20000, 30000)
+        w.sample_counter = 30000
+        w.sample_numbers.extend(indices)
+        w.series['Tiempo (us)'].extend(indices * 25.)
+        w.series['CH1'].extend(np.full(len(indices), .5))
+        w.series['CH2'].extend(np.where(indices < 20100, 1., 2.3))
+        w.render_frame()
+        self.assertFalse(w.single_shot_armed)
+        self.assertFalse(w.is_running)
+        self.assertIn('Disparo (CH2', w.trigger_status_label.text())
+
+    def test_normal_waits_and_auto_rolls_without_trigger_marker(self):
+        self.signal(20000)
+        w = self.w
+        w.trigger_level = 3.1
+        w.on_trigger_mode_changed('Normal')
+        w.render_frame()
+        self.assertIn('Esperando', w.trigger_status_label.text())
+        self.assertFalse(w.trigger_t_marker.isVisible())
+        w.on_trigger_mode_changed('Auto')
+        w.render_frame()
+        self.assertIn('Auto', w.trigger_status_label.text())
+        self.assertFalse(w.trigger_t_marker.isVisible())
+        self.assertEqual(w._last_display_frame[0][0], 0)
+
+    def test_hidden_trigger_channel_still_selects_the_mixed_timebase(self):
+        self.signal(20000)
+        w = self.w
+        w.selected_columns = {'RADIO': True}
+        with patch.object(w, '_render_mixed_temporal') as render:
+            w.render_frame(force=True)
+        render.assert_called_once_with(['RADIO'], {'RADIO'})
 
 
 if __name__=='__main__':unittest.main()

@@ -56,6 +56,8 @@ static uint32_t sequence = 0, last_ping = 0xffffffffU;
 static uint32_t spi_errors = 0, bad_ping = 0, short_transfers = 0;
 static int32_t last_result = 0, last_error = 0;
 static uint32_t prepare_us = 0, check_us = 0;
+static unsigned deferred_scratch_credits=0;
+static void publish_deferred_scratch();
 static volatile uint32_t fault_sr = 0;
 static bool ready = false;
 static struct k_sem transfer_done;
@@ -241,6 +243,7 @@ static int exchange() {
     SPI3->CR1 = SPI_CR1_SPE;
     __DSB();
     publish_ready(true);
+    publish_deferred_scratch(); // TX is independent; pack while DMA runs.
     int result = -EIO;
     // Idle ilimitado sin consumir CPU. La espera temporizada detecta bloques
     // truncados sin necesitar EXTI en NSS; el margen de detección es 50–100 ms.
@@ -281,12 +284,25 @@ static bool word_transport() {
     return scope_spi40(acquisition::bits,acquisition::single()?1U:2U,acquisition::period,acquisition::node_pairs());
 }
 #include "wav.h"
+static bool high_bits_trial() {
+    return acquisition::native() && acquisition::single() &&
+        ((acquisition::bits==10 && (acquisition::period==116U || acquisition::period==112U || acquisition::period==110U || acquisition::period==108U) && acquisition::node_pairs()==5568U) ||
+         (acquisition::bits==12 && (acquisition::period==140U || acquisition::period==142U || acquisition::period==132U || acquisition::period==136U) && acquisition::node_pairs()==7488U) ||
+         (acquisition::bits==14 && acquisition::period==156U && acquisition::node_pairs()==5952U));
+}
 
 // SPI owns tx/rx exclusively. Output worker owns acquisition::take/release.
 // Legacy rates retain one-frame acknowledgement; only high-rate ADC8 pipelines.
 static k_mutex output_lock;
 static constexpr unsigned FRAME_SLOTS=3;
 static k_sem frame_available, frame_sent, spi40_free, spi40_node_sent;
+static void publish_deferred_scratch() {
+    // SPI owner only. Never return the ADC node here, only copied scratch.
+    while(deferred_scratch_credits) {
+        --deferred_scratch_credits;
+        k_sem_give(&spi40_free);
+    }
+}
 static SampleFrame ordinary_frame;
 // Native dual scratch lives after DMA and samples, inside the existing union arena.
 static_assert(FRAME_SLOTS-1U == 2U, "Dual arena scratch frame count");
@@ -482,9 +498,9 @@ static void output_worker(void *, void *, void *) {
             // uart_poll_out may return with the last byte in the peripheral.
             // APPLIED must follow the last stop bit, not just the final register write.
             while (!uart_irq_tx_complete(scope_uart)) k_yield();
-        } else if(word_transport()) {
+        } else if(word_transport() || high_bits_trial()) {
             for(unsigned offset=0;offset<acquisition::node_pairs();) {
-                const unsigned capacity=acquisition::node_pairs()==3488?872U:864U;
+                const unsigned capacity=high_bits_trial()?(acquisition::bits==10?696U:acquisition::bits==12?576U:496U):acquisition::node_pairs()==3488?872U:864U;
                 const unsigned count=min(capacity,unsigned(acquisition::node_pairs()-offset));
                 k_sem_take(&spi40_free,K_FOREVER);
                 auto *frame=frame_slot(spi40_write);
@@ -597,7 +613,7 @@ static scope_batch2::Half prepare_batch_half(uint8_t *packet, uint32_t seq) {
     const bool have_config = !have_wav && !have_generator && k_msgq_get(&settings_replies,&config_reply,K_NO_WAIT)==0;
     const bool have_reply = !have_wav && !have_generator && !have_config &&
         k_msgq_get(&control_replies,&reply,K_NO_WAIT)==0;
-    const bool word=batch_dma_word;
+    const bool word=batch_dma_word || high_bits_trial();
     const bool pipelined=batch_pipeline;
     const bool have_samples = !have_wav && !have_generator && !have_config && !have_reply &&
         k_sem_take(&frame_available,K_NO_WAIT)==0;
@@ -616,7 +632,12 @@ static scope_batch2::Half prepare_batch_half(uint8_t *packet, uint32_t seq) {
             spi40_read=(slot+1U)%FRAME_SLOTS;
             // The DMA reads packet, never sample_ready. Only this scratch slot
             // may be returned now; the whole ADC node stays owned until EOT.
-            if(scope_batch2::early_slot_release(half)) k_sem_give(&spi40_free);
+            if(scope_batch2::early_slot_release(half)) {
+                if((acquisition::bits==8 && acquisition::single() &&
+                   (acquisition::period==67U || acquisition::period==66U || acquisition::period==65U || acquisition::period==64U) && acquisition::node_pairs()==3488U) || high_bits_trial())
+                    ++deferred_scratch_credits;
+                else k_sem_give(&spi40_free);
+            }
         } else if (have_samples && pipelined) {
             memcpy(packet,sample_ready[read_frame]->bytes,BLOCK_BYTES);
             read_frame=(read_frame+1U)%FRAME_SLOTS;

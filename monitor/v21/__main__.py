@@ -2,7 +2,9 @@
 import argparse
 import json
 import os
-import unittest
+import subprocess
+import sys
+from pathlib import Path
 
 
 def main():
@@ -15,10 +17,19 @@ def main():
         return gui_main()
     if args.self_test:
         os.environ['PYQTGRAPH_QT_LIB']='PySide6'
-        suite=unittest.defaultTestLoader.discover('tests/v21',top_level_dir='.')
-        return 0 if unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful() else 1
-    print(json.dumps(dict(version=21,binding='PySide6',stage='development',gui_integrated=True,
-                          physical_q_enabled=True,firmware_changes=False),indent=2))
+        # Qt objects from independent GUI fixtures must not share one process.
+        root=Path(__file__).resolve().parents[2]
+        env=dict(os.environ)
+        env.setdefault('QT_QPA_PLATFORM','offscreen')
+        failed=[]
+        for path in sorted((root/'tests/v21').glob('test_*.py')):
+            module='.'.join(path.relative_to(root).with_suffix('').parts)
+            result=subprocess.run([sys.executable,'-X','faulthandler','-m','unittest',module],cwd=root,env=env)
+            if result.returncode:failed.append(module)
+        if failed:print('Módulos con fallos: '+', '.join(failed),file=sys.stderr)
+        return int(bool(failed))
+    print(json.dumps(dict(version=21,binding='PySide6',stage='experimental-integrated',gui_integrated=True,
+                          physical_q_enabled=True,firmware_changes=True),indent=2))
     return 0
 
 

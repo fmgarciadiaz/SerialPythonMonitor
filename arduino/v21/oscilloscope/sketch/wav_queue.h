@@ -10,10 +10,10 @@ struct Queue {
     uint8_t state=scope_wav::IDLE;
     void begin(uint32_t sid,uint32_t n) { *this=Queue{};session=sid;total=n;state=scope_wav::BUFFERING; }
     unsigned free() const { return scope_wav::SLOTS-used; }
-    bool accepts(uint32_t offset,unsigned n) const {
+    bool accepts(uint32_t offset,unsigned n,unsigned points=scope_wav::POINTS) const {
         return (state==scope_wav::BUFFERING || state==scope_wav::PLAYING) && free() &&
-            offset==accepted && accepted<total && n && n<=scope_wav::POINTS && n<=total-accepted &&
-            (n==scope_wav::POINTS || n==total-accepted) &&
+            offset==accepted && accepted<total && points && points<=scope_wav::POINTS && n && n<=points && n<=total-accepted &&
+            (n==points || n==total-accepted) &&
             (state!=scope_wav::PLAYING || used>=2);
     }
     void publish(unsigned n) { lengths[tail]=n;tail=(tail+1)%scope_wav::SLOTS;++used;accepted+=n; }

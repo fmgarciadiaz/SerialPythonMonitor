@@ -479,7 +479,7 @@ static bool start() {
     memset(producer_stack, 0xA5, sizeof(producer_stack));
 #endif
     k_thread_create(&producer_thread_data, producer_stack, K_THREAD_STACK_SIZEOF(producer_stack),
-                    producer, nullptr, nullptr, nullptr, PRIORITY_SERIAL, 0, K_NO_WAIT);
+                    producer, nullptr, nullptr, nullptr, (native() && bits==8 && period==64U) ? PRIORITY_SERIAL-1 : PRIORITY_SERIAL, 0, K_NO_WAIT);
     threads_started = true;
     return true;
 }

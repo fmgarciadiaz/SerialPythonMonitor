@@ -6,13 +6,16 @@ import json
 import struct
 import time
 import zlib
-from monitor.v19.q_support.prepare import atomic_report
+from monitor.historico.v19.q_support.prepare import atomic_report
 from tools.spi_batch_timing_v19 import BatchTiming
 from tools.ack_batch_timing_v19 import AckBatchTiming
 
 ENV='ARDUSCOPIO_PRIVATE_WIRE_METRICS'
 PROFILE_ENV='ARDUSCOPIO_PRIVATE_WIRE_PROFILE'
 ACK_LATENCY_ENV='ARDUSCOPIO_PRIVATE_RAW_ACK_LATENCY'
+
+def queue_has_headroom(peak, capacity):
+    return capacity>0 and 0<=peak<capacity
 
 
 def set_metrics_profile(bits,rate,*,configuration=None,allow_non_native=False):
@@ -40,6 +43,7 @@ class WireMetrics:
         from tools.wav_timing_metrics_v19 import WavTimingMetrics
         self.wav_timing=WavTimingMetrics() if wav_timing else None
         self.profile=(bits,rate,period,node_pairs,channels)
+        self.queue_capacity=4  # Legacy fallback until the exact profile is supplied.
         self.buffer=bytearray();self.playing=False;self.epochs={}
         self.frame_kinds={};self.playing_frame_kinds={}
         self.sent_commands={};self.playing_sent_commands={}
@@ -167,7 +171,7 @@ class WireMetrics:
                         self.stop_roundtrips.append(dict(request_id=request,
                             roundtrip_ms=(time.monotonic()-sent_at)*1000,state=packet[24],reason=packet[25]))
                     else:self.stop_omitted+=1
-                self.playing=packet[24]==2 and struct.unpack_from('<I',packet,40)[0]==40000
+                self.playing=packet[24]==2 and struct.unpack_from('<I',packet,40)[0] in (20000,40000)
                 if self.playing:self.set_phase('playing')
                 elif packet[24] in (0,3,4,5):self.set_phase('stopped')
             # Count existing replies without adding clocks to the MCU/relay.
@@ -265,7 +269,8 @@ class WireMetrics:
                 sampled_queue_max=max((g['sampled_queue_max'] for g in groups),default=0),
                 send_ticks_max=max((g['send_ticks_max'] for g in groups),default=0),
                 send_over_budget_nodes=sum(g['send_over_budget_nodes'] for g in groups),
-                headroom_pass=self.wav_timing is None and nodes>0 and margin>=.10 and peak<4 and slack is not None and slack>0)
+                queue_capacity=self.queue_capacity,
+                headroom_pass=self.wav_timing is None and nodes>0 and margin>=.10 and queue_has_headroom(peak,self.queue_capacity) and slack is not None and slack>0)
         return dict(profile=self.profile,node_budget_ticks=budget,epoch_count=len(self.epochs),
                     all=summarize([e['all'] for e in self.epochs.values()]),
                     radio_playing=summarize([e['radio_playing'] for e in self.epochs.values()]),
@@ -297,11 +302,14 @@ class WireMetrics:
 
 
 @contextmanager
-def observe_connection(connection,path,*,wav_timing=False,receiver_class=None,configuration=None,allow_non_native=False):
+def observe_connection(connection,path,*,wav_timing=False,receiver_class=None,configuration=None,allow_non_native=False,observer_factory=WireMetrics):
     observe_ack=os.environ.get(ACK_LATENCY_ENV)=='1'
     profile=selected_metrics_profile(configuration,allow_non_native=allow_non_native)
     native_expected=not (configuration is not None and configuration(profile[0],profile[1])._native is None)
-    observer=WireMetrics(*profile,raw_ack_latency=observe_ack,wav_timing=wav_timing);original=connection.read
+    observer=observer_factory(*profile,raw_ack_latency=observe_ack,wav_timing=wav_timing);original=connection.read
+    if configuration is not None:
+        native=configuration(profile[0],profile[1])._native or {}
+        observer.queue_capacity=int(native.get('queue_slots',4))
     original_socket=getattr(connection,'socket',None)
     class ObservedSocket:
         def __getattr__(self,name):return getattr(original_socket,name)

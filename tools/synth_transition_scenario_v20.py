@@ -81,7 +81,10 @@ def source_snapshot(source):
         rate=getattr(source,'rate',None),position=getattr(source,'position',None),
         configured_notes=len(getattr(getattr(source,'parameters',None),'notes',())),
         remote_active_voice_count=getattr(source,'remote_active_voice_count',None),
-        max_render_ms=getattr(source,'max_render_ms',None),slow_render_blocks=getattr(source,'slow_render_blocks',None))
+        max_render_ms=getattr(source,'max_render_ms',None),
+        total_render_ms=getattr(source,'total_render_ms',None),
+        recent_render=getattr(source,'recent_render',None),
+        slow_render_blocks=getattr(source,'slow_render_blocks',None))
 
 
 def configure_synth_rate(window,rate):
@@ -97,16 +100,15 @@ def configure_synth_rate(window,rate):
     return combo.currentData()
 
 
-def synth_probe_parameters(parameters,voices,profile='panel'):
+def synth_probe_parameters(parameters,voices,profile='panel',*,max_voices=20):
     """Private load profile: defaults preserve the panel's percussive envelope."""
     from dataclasses import replace
-    if type(voices) is not int or not 1<=voices<=20:
-        raise ValueError('Synth probe voices must be 1..20')
+    if type(voices) is not int or not 1<=voices<=max_voices:
+        raise ValueError(f'Synth probe voices must be 1..{max_voices}')
     notes=tuple((note,100) for note in range(48,48+voices))
     if profile=='panel':return replace(parameters,notes=notes)
     if profile!='sustained-fm':raise ValueError('Unknown Synth probe profile')
-    from monitor.v20.fm_source import FMParameters
     envelope=(.01,.05,.7,.1)
-    return FMParameters(preset='Manual',waveform='fm',gate=True,notes=notes,
+    return type(parameters)(preset='Manual',waveform='fm',gate=True,notes=notes,
         envelope=envelope,fm_body_envelope=envelope,fm_brightness_envelope=envelope,
         oscillator_levels=(1.,0.,0.))

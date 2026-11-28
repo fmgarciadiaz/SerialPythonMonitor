@@ -1,0 +1,2230 @@
+{
+  "profile": [
+    8,
+    2388059,
+    67,
+    3488,
+    1
+  ],
+  "node_budget_ticks": 233696,
+  "epoch_count": 1,
+  "all": {
+    "frames": 60492,
+    "samples": 52749024,
+    "empty_status_frames": 770,
+    "send_nodes": 15122,
+    "mean_send_margin": 0.0427743889952481,
+    "mcu_queue_peak": 4,
+    "min_slack_ticks": 2249,
+    "sampled_queue_max": 4,
+    "send_ticks_max": 398751,
+    "send_over_budget_nodes": 2003,
+    "headroom_pass": false
+  },
+  "radio_playing": {
+    "frames": 33128,
+    "samples": 28887616,
+    "empty_status_frames": 731,
+    "send_nodes": 8282,
+    "mean_send_margin": 0.012575129854539013,
+    "mcu_queue_peak": 4,
+    "min_slack_ticks": 2249,
+    "sampled_queue_max": 4,
+    "send_ticks_max": 398751,
+    "send_over_budget_nodes": 1842,
+    "headroom_pass": false
+  },
+  "phases": {
+    "playing": {
+      "frames": 33118,
+      "samples": 28878896,
+      "empty_status_frames": 731,
+      "send_nodes": 8279,
+      "mean_send_margin": 0.012618305171434918,
+      "mcu_queue_peak": 4,
+      "min_slack_ticks": 2249,
+      "sampled_queue_max": 4,
+      "send_ticks_max": 398751,
+      "send_over_budget_nodes": 1840,
+      "headroom_pass": false
+    },
+    "preparing": {
+      "frames": 2194,
+      "samples": 1913168,
+      "empty_status_frames": 21,
+      "send_nodes": 548,
+      "mean_send_margin": 0.054520632144474224,
+      "mcu_queue_peak": 3,
+      "min_slack_ticks": 14577,
+      "sampled_queue_max": 3,
+      "send_ticks_max": 395325,
+      "send_over_budget_nodes": 53,
+      "headroom_pass": false
+    },
+    "starting": {
+      "frames": 7,
+      "samples": 6104,
+      "empty_status_frames": 1,
+      "send_nodes": 2,
+      "mean_send_margin": -0.1388748630699712,
+      "mcu_queue_peak": 3,
+      "min_slack_ticks": 14577,
+      "sampled_queue_max": 2,
+      "send_ticks_max": 321238,
+      "send_over_budget_nodes": 1,
+      "headroom_pass": false
+    },
+    "stopped": {
+      "frames": 25163,
+      "samples": 21942136,
+      "empty_status_frames": 17,
+      "send_nodes": 6290,
+      "mean_send_margin": 0.08157194407660073,
+      "mcu_queue_peak": 4,
+      "min_slack_ticks": 2249,
+      "sampled_queue_max": 3,
+      "send_ticks_max": 386418,
+      "send_over_budget_nodes": 107,
+      "headroom_pass": false
+    },
+    "stopping": {
+      "frames": 10,
+      "samples": 8720,
+      "empty_status_frames": 0,
+      "send_nodes": 3,
+      "mean_send_margin": -0.10657435300561424,
+      "mcu_queue_peak": 4,
+      "min_slack_ticks": 2249,
+      "sampled_queue_max": 2,
+      "send_ticks_max": 310151,
+      "send_over_budget_nodes": 2,
+      "headroom_pass": false
+    }
+  },
+  "phase_events": [
+    {
+      "kind": "phase",
+      "phase": "stopped",
+      "previous": "acquisition",
+      "last_observed_rf": null
+    },
+    {
+      "kind": "first_rf_in_phase",
+      "phase": "stopped",
+      "snapshot": {
+        "epoch": "2",
+        "node": 0,
+        "index": 0,
+        "queue": 0,
+        "queue_peak": 0,
+        "slack_min_ticks": 4294967295
+      }
+    },
+    {
+      "kind": "cumulative_peak",
+      "phase": "stopped",
+      "previous_peak": null,
+      "snapshot": {
+        "epoch": "2",
+        "node": 0,
+        "index": 0,
+        "queue": 0,
+        "queue_peak": 0,
+        "slack_min_ticks": 4294967295,
+        "copy_max_ticks": 0,
+        "poll_max_ticks": 58,
+        "previous_node_send_ticks": 0,
+        "previous_batch_prepare_us": 105,
+        "previous_batch_check_us": 49,
+        "previous_batch_origin": "unknown"
+      },
+      "host_observed_at": 231801.436608931,
+      "recent_chunks": []
+    },
+    {
+      "kind": "cumulative_peak",
+      "phase": "stopped",
+      "previous_peak": 0,
+      "snapshot": {
+        "epoch": "2",
+        "node": 0,
+        "index": 0,
+        "queue": 1,
+        "queue_peak": 1,
+        "slack_min_ticks": 74488,
+        "copy_max_ticks": 37432,
+        "poll_max_ticks": 177654,
+        "previous_node_send_ticks": 0,
+        "previous_batch_prepare_us": 111,
+        "previous_batch_check_us": 49,
+        "previous_batch_origin": "same_epoch_profile"
+      },
+      "host_observed_at": 231801.43919162,
+      "recent_chunks": []
+    },
+    {
+      "kind": "cumulative_peak",
+      "phase": "stopped",
+      "previous_peak": 1,
+      "snapshot": {
+        "epoch": "2",
+        "node": 1,
+        "index": 3488,
+        "queue": 1,
+        "queue_peak": 2,
+        "slack_min_ticks": 74488,
+        "copy_max_ticks": 38992,
+        "poll_max_ticks": 208047,
+        "previous_node_send_ticks": 219429,
+        "previous_batch_prepare_us": 48,
+        "previous_batch_check_us": 48,
+        "previous_batch_origin": "same_epoch_profile"
+      },
+      "host_observed_at": 231801.440639989,
+      "recent_chunks": []
+    },
+    {
+      "kind": "cumulative_peak",
+      "phase": "stopped",
+      "previous_peak": 2,
+      "snapshot": {
+        "epoch": "2",
+        "node": 36,
+        "index": 125568,
+        "queue": 2,
+        "queue_peak": 3,
+        "slack_min_ticks": 26177,
+        "copy_max_ticks": 39687,
+        "poll_max_ticks": 209011,
+        "previous_node_send_ticks": 386418,
+        "previous_batch_prepare_us": 75,
+        "previous_batch_check_us": 54,
+        "previous_batch_origin": "same_epoch_profile"
+      },
+      "host_observed_at": 231801.495319195,
+      "recent_chunks": []
+    },
+    {
+      "kind": "phase",
+      "phase": "preparing",
+      "previous": "stopped",
+      "last_observed_rf": {
+        "epoch": "2",
+        "node": 2853,
+        "index": 9951264,
+        "queue": 2,
+        "queue_peak": 3,
+        "slack_min_ticks": 19064
+      }
+    },
+    {
+      "kind": "first_rf_in_phase",
+      "phase": "preparing",
+      "snapshot": {
+        "epoch": "2",
+        "node": 2853,
+        "index": 9952136,
+        "queue": 2,
+        "queue_peak": 3,
+        "slack_min_ticks": 19064
+      }
+    },
+    {
+      "kind": "phase",
+      "phase": "starting",
+      "previous": "preparing",
+      "last_observed_rf": {
+        "epoch": "2",
+        "node": 3401,
+        "index": 11864432,
+        "queue": 1,
+        "queue_peak": 3,
+        "slack_min_ticks": 14577
+      }
+    },
+    {
+      "kind": "first_rf_in_phase",
+      "phase": "starting",
+      "snapshot": {
+        "epoch": "2",
+        "node": 3401,
+        "index": 11865304,
+        "queue": 1,
+        "queue_peak": 3,
+        "slack_min_ticks": 14577
+      }
+    },
+    {
+      "kind": "phase",
+      "phase": "playing",
+      "previous": "starting",
+      "last_observed_rf": {
+        "epoch": "2",
+        "node": 3403,
+        "index": 11870536,
+        "queue": 1,
+        "queue_peak": 3,
+        "slack_min_ticks": 14577
+      }
+    },
+    {
+      "kind": "first_rf_in_phase",
+      "phase": "playing",
+      "snapshot": {
+        "epoch": "2",
+        "node": 3403,
+        "index": 11871408,
+        "queue": 1,
+        "queue_peak": 3,
+        "slack_min_ticks": 14577
+      }
+    },
+    {
+      "kind": "cumulative_peak",
+      "phase": "playing",
+      "previous_peak": 3,
+      "snapshot": {
+        "epoch": "2",
+        "node": 4130,
+        "index": 14405440,
+        "queue": 3,
+        "queue_peak": 4,
+        "slack_min_ticks": 8197,
+        "copy_max_ticks": 39876,
+        "poll_max_ticks": 214200,
+        "previous_node_send_ticks": 288005,
+        "previous_batch_prepare_us": 48,
+        "previous_batch_check_us": 48,
+        "previous_batch_origin": "same_epoch_profile"
+      },
+      "host_observed_at": 231807.477041224,
+      "recent_chunks": [
+        {
+          "sent_at": 231807.372453821,
+          "phase": "playing",
+          "request_id": 4152479091
+        },
+        {
+          "sent_at": 231807.387377337,
+          "phase": "playing",
+          "request_id": 4152479092
+        },
+        {
+          "sent_at": 231807.401141224,
+          "phase": "playing",
+          "request_id": 4152479093
+        },
+        {
+          "sent_at": 231807.414221184,
+          "phase": "playing",
+          "request_id": 4152479094
+        },
+        {
+          "sent_at": 231807.430137437,
+          "phase": "playing",
+          "request_id": 4152479095
+        },
+        {
+          "sent_at": 231807.44249561,
+          "phase": "playing",
+          "request_id": 4152479096
+        },
+        {
+          "sent_at": 231807.45711428,
+          "phase": "playing",
+          "request_id": 4152479097
+        },
+        {
+          "sent_at": 231807.471704985,
+          "phase": "playing",
+          "request_id": 4152479098
+        }
+      ]
+    },
+    {
+      "kind": "phase",
+      "phase": "stopping",
+      "previous": "playing",
+      "last_observed_rf": {
+        "epoch": "2",
+        "node": 0,
+        "index": 0,
+        "queue": 2,
+        "queue_peak": 4,
+        "slack_min_ticks": 2249
+      }
+    },
+    {
+      "kind": "first_rf_in_phase",
+      "phase": "stopping",
+      "snapshot": {
+        "epoch": "2",
+        "node": 11683,
+        "index": 40750304,
+        "queue": 2,
+        "queue_peak": 4,
+        "slack_min_ticks": 2249
+      }
+    },
+    {
+      "kind": "phase",
+      "phase": "stopped",
+      "previous": "stopping",
+      "last_observed_rf": {
+        "epoch": "2",
+        "node": 11685,
+        "index": 40758152,
+        "queue": 1,
+        "queue_peak": 4,
+        "slack_min_ticks": 2249
+      }
+    }
+  ],
+  "phase_events_omitted": 0,
+  "slowest_node_observations": [
+    {
+      "epoch": "2",
+      "node": 9213,
+      "index": 32134944,
+      "queue": 3,
+      "queue_peak": 4,
+      "slack_min_ticks": 2249,
+      "copy_max_ticks": 39961,
+      "poll_max_ticks": 215195,
+      "previous_node_send_ticks": 398751,
+      "previous_batch_prepare_us": 82,
+      "previous_batch_check_us": 48,
+      "previous_batch_origin": "same_epoch_profile",
+      "phase": "playing"
+    },
+    {
+      "epoch": "2",
+      "node": 4221,
+      "index": 14722848,
+      "queue": 2,
+      "queue_peak": 4,
+      "slack_min_ticks": 8197,
+      "copy_max_ticks": 39876,
+      "poll_max_ticks": 214200,
+      "previous_node_send_ticks": 398055,
+      "previous_batch_prepare_us": 46,
+      "previous_batch_check_us": 49,
+      "previous_batch_origin": "same_epoch_profile",
+      "phase": "playing"
+    },
+    {
+      "epoch": "2",
+      "node": 4717,
+      "index": 16452896,
+      "queue": 2,
+      "queue_peak": 4,
+      "slack_min_ticks": 8197,
+      "copy_max_ticks": 39882,
+      "poll_max_ticks": 215195,
+      "previous_node_send_ticks": 397561,
+      "previous_batch_prepare_us": 82,
+      "previous_batch_check_us": 48,
+      "previous_batch_origin": "same_epoch_profile",
+      "phase": "playing"
+    },
+    {
+      "epoch": "2",
+      "node": 4930,
+      "index": 17195840,
+      "queue": 2,
+      "queue_peak": 4,
+      "slack_min_ticks": 8197,
+      "copy_max_ticks": 39961,
+      "poll_max_ticks": 215195,
+      "previous_node_send_ticks": 396805,
+      "previous_batch_prepare_us": 55,
+      "previous_batch_check_us": 48,
+      "previous_batch_origin": "same_epoch_profile",
+      "phase": "playing"
+    },
+    {
+      "epoch": "2",
+      "node": 9297,
+      "index": 32427936,
+      "queue": 3,
+      "queue_peak": 4,
+      "slack_min_ticks": 2249,
+      "copy_max_ticks": 39961,
+      "poll_max_ticks": 215195,
+      "previous_node_send_ticks": 396667,
+      "previous_batch_prepare_us": 75,
+      "previous_batch_check_us": 48,
+      "previous_batch_origin": "same_epoch_profile",
+      "phase": "playing"
+    },
+    {
+      "epoch": "2",
+      "node": 5371,
+      "index": 18734048,
+      "queue": 3,
+      "queue_peak": 4,
+      "slack_min_ticks": 8197,
+      "copy_max_ticks": 39961,
+      "poll_max_ticks": 215195,
+      "previous_node_send_ticks": 395955,
+      "previous_batch_prepare_us": 75,
+      "previous_batch_check_us": 57,
+      "previous_batch_origin": "same_epoch_profile",
+      "phase": "playing"
+    },
+    {
+      "epoch": "2",
+      "node": 10392,
+      "index": 36247296,
+      "queue": 2,
+      "queue_peak": 4,
+      "slack_min_ticks": 2249,
+      "copy_max_ticks": 39961,
+      "poll_max_ticks": 215195,
+      "previous_node_send_ticks": 395863,
+      "previous_batch_prepare_us": 49,
+      "previous_batch_check_us": 55,
+      "previous_batch_origin": "same_epoch_profile",
+      "phase": "playing"
+    },
+    {
+      "epoch": "2",
+      "node": 6354,
+      "index": 22162752,
+      "queue": 2,
+      "queue_peak": 4,
+      "slack_min_ticks": 2249,
+      "copy_max_ticks": 39961,
+      "poll_max_ticks": 215195,
+      "previous_node_send_ticks": 395859,
+      "previous_batch_prepare_us": 75,
+      "previous_batch_check_us": 48,
+      "previous_batch_origin": "same_epoch_profile",
+      "phase": "playing"
+    }
+  ],
+  "node_timing_note": "Eight largest previous-node sends, one observation per epoch/node start. Copy/poll are cumulative MCU maxima; prepare/check refer to previous physical batch. Same observation does not establish simultaneity or causality.",
+  "chunk_timing": {
+    "preparing": {
+      "count": 22,
+      "max_gap_ms": 19.080205995123833,
+      "gaps": {
+        "lt1ms": 1,
+        "1to3ms": 0,
+        "3to6ms": 0,
+        "6to12ms": 4,
+        "ge12ms": 16
+      }
+    },
+    "playing": {
+      "count": 753,
+      "max_gap_ms": 102.29673999128863,
+      "gaps": {
+        "lt1ms": 20,
+        "1to3ms": 0,
+        "3to6ms": 11,
+        "6to12ms": 108,
+        "ge12ms": 613
+      }
+    }
+  },
+  "physical_batch_mix": {
+    "acquisition:other+other": 28,
+    "acquisition:wav+other": 1,
+    "stopped:other+other": 6083,
+    "stopped:other+idle": 1,
+    "stopped:rf+rf": 12565,
+    "stopped:wav+rf": 2,
+    "stopped:rf+idle": 16,
+    "stopped:other+rf": 14,
+    "preparing:rf+rf": 1075,
+    "preparing:rf+idle": 21,
+    "preparing:wav+rf": 23,
+    "starting:rf+idle": 1,
+    "starting:rf+rf": 3,
+    "starting:wav+rf": 1,
+    "playing:rf+idle": 725,
+    "playing:rf+rf": 15814,
+    "playing:wav+rf": 764,
+    "playing:wav+idle": 6,
+    "stopping:rf+rf": 5,
+    "stopping:wav+rf": 1,
+    "stopped:wav+other": 2
+  },
+  "physical_batch_mix_omitted": 0,
+  "final_rf_followed_by_idle": {
+    "stopped": 16,
+    "preparing": 21,
+    "starting": 1,
+    "playing": 725
+  },
+  "wav_rf_max_consecutive_batches": {
+    "stopped": 1,
+    "preparing": 2,
+    "starting": 1,
+    "playing": 2,
+    "stopping": 1
+  },
+  "stop_roundtrips": [
+    {
+      "request_id": 4152479801,
+      "roundtrip_ms": 3.8539179950021207,
+      "state": 0,
+      "reason": 0
+    }
+  ],
+  "stop_pending_count": 0,
+  "stop_observations_omitted": 0,
+  "wav_chunk_timing": null,
+  "ordinary_timing_valid": true,
+  "performance_acceptance_eligible": true,
+  "spi_batch_timing": {
+    "histogram_upper_bounds_exclusive_us": [
+      5,
+      10,
+      20,
+      50,
+      100,
+      200,
+      500,
+      1000,
+      5000
+    ],
+    "groups": [
+      {
+        "observed_phase": "playing",
+        "previous_batch": "playing:rf+idle",
+        "previous_origin": "same_epoch_profile",
+        "prepare": {
+          "count": 724,
+          "total_us": 55300,
+          "min_us": 75,
+          "max_us": 326,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            723,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 76.38121546961327
+        },
+        "check": {
+          "count": 724,
+          "total_us": 35837,
+          "min_us": 48,
+          "max_us": 308,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            649,
+            73,
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 49.498618784530386
+        }
+      },
+      {
+        "observed_phase": "playing",
+        "previous_batch": "playing:rf+rf",
+        "previous_origin": "same_epoch_profile",
+        "prepare": {
+          "count": 15814,
+          "total_us": 1195409,
+          "min_us": 48,
+          "max_us": 349,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            6950,
+            8056,
+            491,
+            317,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 75.59181737700771
+        },
+        "check": {
+          "count": 15814,
+          "total_us": 865215,
+          "min_us": 48,
+          "max_us": 363,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            13762,
+            1116,
+            720,
+            216,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 54.71196408245858
+        }
+      },
+      {
+        "observed_phase": "playing",
+        "previous_batch": "playing:wav+idle",
+        "previous_origin": "same_epoch_profile",
+        "prepare": {
+          "count": 6,
+          "total_us": 445,
+          "min_us": 73,
+          "max_us": 80,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            6,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 74.16666666666667
+        },
+        "check": {
+          "count": 6,
+          "total_us": 668,
+          "min_us": 49,
+          "max_us": 417,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            4,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 111.33333333333333
+        }
+      },
+      {
+        "observed_phase": "playing",
+        "previous_batch": "playing:wav+rf",
+        "previous_origin": "same_epoch_profile",
+        "prepare": {
+          "count": 764,
+          "total_us": 75511,
+          "min_us": 46,
+          "max_us": 347,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            277,
+            379,
+            27,
+            81,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 98.83638743455498
+        },
+        "check": {
+          "count": 764,
+          "total_us": 41072,
+          "min_us": 49,
+          "max_us": 361,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            663,
+            77,
+            16,
+            8,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 53.75916230366492
+        }
+      },
+      {
+        "observed_phase": "playing",
+        "previous_batch": "starting:rf+rf",
+        "previous_origin": "same_epoch_profile",
+        "prepare": {
+          "count": 1,
+          "total_us": 91,
+          "min_us": 91,
+          "max_us": 91,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 91.0
+        },
+        "check": {
+          "count": 1,
+          "total_us": 85,
+          "min_us": 85,
+          "max_us": 85,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 85.0
+        }
+      },
+      {
+        "observed_phase": "playing",
+        "previous_batch": "starting:wav+rf",
+        "previous_origin": "same_epoch_profile",
+        "prepare": {
+          "count": 1,
+          "total_us": 46,
+          "min_us": 46,
+          "max_us": 46,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 46.0
+        },
+        "check": {
+          "count": 1,
+          "total_us": 49,
+          "min_us": 49,
+          "max_us": 49,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 49.0
+        }
+      },
+      {
+        "observed_phase": "preparing",
+        "previous_batch": "preparing:rf+idle",
+        "previous_origin": "same_epoch_profile",
+        "prepare": {
+          "count": 21,
+          "total_us": 1593,
+          "min_us": 75,
+          "max_us": 81,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            21,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 75.85714285714286
+        },
+        "check": {
+          "count": 21,
+          "total_us": 1053,
+          "min_us": 48,
+          "max_us": 57,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            15,
+            6,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 50.142857142857146
+        }
+      },
+      {
+        "observed_phase": "preparing",
+        "previous_batch": "preparing:rf+rf",
+        "previous_origin": "same_epoch_profile",
+        "prepare": {
+          "count": 1075,
+          "total_us": 78302,
+          "min_us": 48,
+          "max_us": 348,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            475,
+            588,
+            3,
+            9,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 72.83906976744186
+        },
+        "check": {
+          "count": 1075,
+          "total_us": 56242,
+          "min_us": 48,
+          "max_us": 360,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            957,
+            88,
+            19,
+            11,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 52.31813953488372
+        }
+      },
+      {
+        "observed_phase": "preparing",
+        "previous_batch": "preparing:wav+rf",
+        "previous_origin": "same_epoch_profile",
+        "prepare": {
+          "count": 22,
+          "total_us": 1350,
+          "min_us": 46,
+          "max_us": 95,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            11,
+            11,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 61.36363636363637
+        },
+        "check": {
+          "count": 22,
+          "total_us": 1656,
+          "min_us": 49,
+          "max_us": 305,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            18,
+            1,
+            1,
+            2,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 75.27272727272727
+        }
+      },
+      {
+        "observed_phase": "preparing",
+        "previous_batch": "stopped:other+rf",
+        "previous_origin": "same_epoch_profile",
+        "prepare": {
+          "count": 1,
+          "total_us": 123,
+          "min_us": 123,
+          "max_us": 123,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 123.0
+        },
+        "check": {
+          "count": 1,
+          "total_us": 49,
+          "min_us": 49,
+          "max_us": 49,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 49.0
+        }
+      },
+      {
+        "observed_phase": "starting",
+        "previous_batch": "preparing:wav+rf",
+        "previous_origin": "same_epoch_profile",
+        "prepare": {
+          "count": 1,
+          "total_us": 46,
+          "min_us": 46,
+          "max_us": 46,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 46.0
+        },
+        "check": {
+          "count": 1,
+          "total_us": 55,
+          "min_us": 55,
+          "max_us": 55,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 55.0
+        }
+      },
+      {
+        "observed_phase": "starting",
+        "previous_batch": "starting:rf+idle",
+        "previous_origin": "same_epoch_profile",
+        "prepare": {
+          "count": 1,
+          "total_us": 75,
+          "min_us": 75,
+          "max_us": 75,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 75.0
+        },
+        "check": {
+          "count": 1,
+          "total_us": 48,
+          "min_us": 48,
+          "max_us": 48,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 48.0
+        }
+      },
+      {
+        "observed_phase": "starting",
+        "previous_batch": "starting:rf+rf",
+        "previous_origin": "same_epoch_profile",
+        "prepare": {
+          "count": 2,
+          "total_us": 139,
+          "min_us": 48,
+          "max_us": 91,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 69.5
+        },
+        "check": {
+          "count": 2,
+          "total_us": 96,
+          "min_us": 48,
+          "max_us": 48,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 48.0
+        }
+      },
+      {
+        "observed_phase": "stopped",
+        "previous_batch": "stopped:other+idle",
+        "previous_origin": "same_epoch_profile",
+        "prepare": {
+          "count": 1,
+          "total_us": 111,
+          "min_us": 111,
+          "max_us": 111,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 111.0
+        },
+        "check": {
+          "count": 1,
+          "total_us": 49,
+          "min_us": 49,
+          "max_us": 49,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 49.0
+        }
+      },
+      {
+        "observed_phase": "stopped",
+        "previous_batch": "stopped:other+other",
+        "previous_origin": "unknown",
+        "prepare": {
+          "count": 1,
+          "total_us": 105,
+          "min_us": 105,
+          "max_us": 105,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 105.0
+        },
+        "check": {
+          "count": 1,
+          "total_us": 49,
+          "min_us": 49,
+          "max_us": 49,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 49.0
+        }
+      },
+      {
+        "observed_phase": "stopped",
+        "previous_batch": "stopped:other+rf",
+        "previous_origin": "same_epoch_profile",
+        "prepare": {
+          "count": 13,
+          "total_us": 1476,
+          "min_us": 78,
+          "max_us": 131,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            3,
+            10,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 113.53846153846153
+        },
+        "check": {
+          "count": 13,
+          "total_us": 660,
+          "min_us": 49,
+          "max_us": 64,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            11,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 50.76923076923077
+        }
+      },
+      {
+        "observed_phase": "stopped",
+        "previous_batch": "stopped:rf+idle",
+        "previous_origin": "same_epoch_profile",
+        "prepare": {
+          "count": 15,
+          "total_us": 1125,
+          "min_us": 75,
+          "max_us": 75,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            15,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 75.0
+        },
+        "check": {
+          "count": 15,
+          "total_us": 742,
+          "min_us": 48,
+          "max_us": 57,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            12,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 49.46666666666667
+        }
+      },
+      {
+        "observed_phase": "stopped",
+        "previous_batch": "stopped:rf+rf",
+        "previous_origin": "same_epoch_profile",
+        "prepare": {
+          "count": 12565,
+          "total_us": 895889,
+          "min_us": 48,
+          "max_us": 342,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            5516,
+            7014,
+            1,
+            34,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 71.30035813768404
+        },
+        "check": {
+          "count": 12565,
+          "total_us": 613496,
+          "min_us": 48,
+          "max_us": 307,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            11440,
+            1116,
+            1,
+            8,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 48.825785913251096
+        }
+      },
+      {
+        "observed_phase": "stopped",
+        "previous_batch": "stopped:wav+rf",
+        "previous_origin": "same_epoch_profile",
+        "prepare": {
+          "count": 2,
+          "total_us": 141,
+          "min_us": 52,
+          "max_us": 89,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 70.5
+        },
+        "check": {
+          "count": 2,
+          "total_us": 98,
+          "min_us": 49,
+          "max_us": 49,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 49.0
+        }
+      },
+      {
+        "observed_phase": "stopped",
+        "previous_batch": "stopping:rf+rf",
+        "previous_origin": "same_epoch_profile",
+        "prepare": {
+          "count": 1,
+          "total_us": 91,
+          "min_us": 91,
+          "max_us": 91,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 91.0
+        },
+        "check": {
+          "count": 1,
+          "total_us": 80,
+          "min_us": 80,
+          "max_us": 80,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 80.0
+        }
+      },
+      {
+        "observed_phase": "stopped",
+        "previous_batch": "stopping:wav+rf",
+        "previous_origin": "same_epoch_profile",
+        "prepare": {
+          "count": 1,
+          "total_us": 52,
+          "min_us": 52,
+          "max_us": 52,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 52.0
+        },
+        "check": {
+          "count": 1,
+          "total_us": 49,
+          "min_us": 49,
+          "max_us": 49,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 49.0
+        }
+      },
+      {
+        "observed_phase": "stopping",
+        "previous_batch": "playing:rf+idle",
+        "previous_origin": "same_epoch_profile",
+        "prepare": {
+          "count": 1,
+          "total_us": 75,
+          "min_us": 75,
+          "max_us": 75,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 75.0
+        },
+        "check": {
+          "count": 1,
+          "total_us": 48,
+          "min_us": 48,
+          "max_us": 48,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 48.0
+        }
+      },
+      {
+        "observed_phase": "stopping",
+        "previous_batch": "stopping:rf+rf",
+        "previous_origin": "same_epoch_profile",
+        "prepare": {
+          "count": 4,
+          "total_us": 285,
+          "min_us": 48,
+          "max_us": 98,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 71.25
+        },
+        "check": {
+          "count": 4,
+          "total_us": 201,
+          "min_us": 48,
+          "max_us": 57,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 50.25
+        }
+      }
+    ],
+    "omitted_batches": 0,
+    "note": "Fields describe previous physical batch. Dedup by epoch/sequence//2; only batches containing target native RF/status are covered. Phase/mix are host observations, not causal attribution."
+  },
+  "ack_batch_timing": {
+    "groups": [
+      {
+        "phase": "playing",
+        "ack_command": "chunk",
+        "reason": 0,
+        "prepare": {
+          "count": 753,
+          "total_us": 53294,
+          "min_us": 46,
+          "max_us": 348,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            374,
+            343,
+            25,
+            11,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 70.77556440903055
+        },
+        "check": {
+          "count": 753,
+          "total_us": 83606,
+          "min_us": 103,
+          "max_us": 363,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            736,
+            17,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 111.03054448871183
+        }
+      },
+      {
+        "phase": "playing",
+        "ack_command": "no_wav_ack",
+        "reason": 0,
+        "prepare": {
+          "count": 16539,
+          "total_us": 1272205,
+          "min_us": 46,
+          "max_us": 349,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            6847,
+            8811,
+            493,
+            388,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 76.92151883427051
+        },
+        "check": {
+          "count": 16539,
+          "total_us": 857888,
+          "min_us": 48,
+          "max_us": 417,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            15079,
+            1250,
+            0,
+            210,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 51.87060886389745
+        }
+      },
+      {
+        "phase": "playing",
+        "ack_command": "play",
+        "reason": 0,
+        "prepare": {
+          "count": 1,
+          "total_us": 91,
+          "min_us": 91,
+          "max_us": 91,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 91.0
+        },
+        "check": {
+          "count": 1,
+          "total_us": 85,
+          "min_us": 85,
+          "max_us": 85,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 85.0
+        }
+      },
+      {
+        "phase": "playing",
+        "ack_command": "query",
+        "reason": 0,
+        "prepare": {
+          "count": 17,
+          "total_us": 1212,
+          "min_us": 48,
+          "max_us": 91,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            7,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 71.29411764705883
+        },
+        "check": {
+          "count": 17,
+          "total_us": 1347,
+          "min_us": 78,
+          "max_us": 85,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            17,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 79.23529411764706
+        }
+      },
+      {
+        "phase": "preparing",
+        "ack_command": "begin",
+        "reason": 0,
+        "prepare": {
+          "count": 1,
+          "total_us": 91,
+          "min_us": 91,
+          "max_us": 91,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 91.0
+        },
+        "check": {
+          "count": 1,
+          "total_us": 94,
+          "min_us": 94,
+          "max_us": 94,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 94.0
+        }
+      },
+      {
+        "phase": "preparing",
+        "ack_command": "chunk",
+        "reason": 0,
+        "prepare": {
+          "count": 22,
+          "total_us": 1735,
+          "min_us": 48,
+          "max_us": 112,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            6,
+            15,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 78.86363636363636
+        },
+        "check": {
+          "count": 22,
+          "total_us": 2803,
+          "min_us": 103,
+          "max_us": 360,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            20,
+            2,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 127.4090909090909
+        }
+      },
+      {
+        "phase": "preparing",
+        "ack_command": "no_wav_ack",
+        "reason": 0,
+        "prepare": {
+          "count": 1096,
+          "total_us": 79542,
+          "min_us": 46,
+          "max_us": 348,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            480,
+            604,
+            3,
+            9,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 72.57481751824818
+        },
+        "check": {
+          "count": 1096,
+          "total_us": 56103,
+          "min_us": 48,
+          "max_us": 307,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            991,
+            94,
+            0,
+            11,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 51.18886861313869
+        }
+      },
+      {
+        "phase": "starting",
+        "ack_command": "no_wav_ack",
+        "reason": 0,
+        "prepare": {
+          "count": 4,
+          "total_us": 260,
+          "min_us": 46,
+          "max_us": 91,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 65.0
+        },
+        "check": {
+          "count": 4,
+          "total_us": 199,
+          "min_us": 48,
+          "max_us": 55,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 49.75
+        }
+      },
+      {
+        "phase": "stopped",
+        "ack_command": "no_wav_ack",
+        "reason": 0,
+        "prepare": {
+          "count": 12596,
+          "total_us": 898509,
+          "min_us": 48,
+          "max_us": 342,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            5516,
+            7034,
+            13,
+            33,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 71.3328834550651
+        },
+        "check": {
+          "count": 12596,
+          "total_us": 614988,
+          "min_us": 48,
+          "max_us": 307,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            11468,
+            1119,
+            1,
+            8,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 48.82407113369324
+        }
+      },
+      {
+        "phase": "stopped",
+        "ack_command": "query",
+        "reason": 0,
+        "prepare": {
+          "count": 2,
+          "total_us": 390,
+          "min_us": 91,
+          "max_us": 299,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 195.0
+        },
+        "check": {
+          "count": 2,
+          "total_us": 155,
+          "min_us": 77,
+          "max_us": 78,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 77.5
+        }
+      },
+      {
+        "phase": "stopped",
+        "ack_command": "stop",
+        "reason": 0,
+        "prepare": {
+          "count": 1,
+          "total_us": 91,
+          "min_us": 91,
+          "max_us": 91,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 91.0
+        },
+        "check": {
+          "count": 1,
+          "total_us": 80,
+          "min_us": 80,
+          "max_us": 80,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 80.0
+        }
+      },
+      {
+        "phase": "stopping",
+        "ack_command": "no_wav_ack",
+        "reason": 0,
+        "prepare": {
+          "count": 5,
+          "total_us": 360,
+          "min_us": 48,
+          "max_us": 98,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            2,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 72.0
+        },
+        "check": {
+          "count": 5,
+          "total_us": 249,
+          "min_us": 48,
+          "max_us": 57,
+          "zero_count": 0,
+          "histogram": [
+            0,
+            0,
+            0,
+            4,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_us": 49.8
+        }
+      }
+    ],
+    "matched_replies": 800,
+    "unmatched_replies": 0,
+    "pending": 0,
+    "evicted": 0,
+    "omitted_groups": 0,
+    "note": "Native half 1 metadata, categorized by same-batch WAV reply id/session. prepare/check describe prior iteration; check includes decode_pair and command processing, not IRQ-lock duration alone. No WAV ACK does not mean no command. Lifecycle reply counters include non-target profiles; timing groups only target RF. ACK-only and RF+ACK pairs lack coverage."
+  },
+  "raw_chunk_ack_latency": {
+    "enabled": false,
+    "matched": 0,
+    "raw_max_ms": 0.0,
+    "raw_mean_ms": null,
+    "decoded": 0,
+    "decode_max_ms": 0.0,
+    "pending_sends": 0,
+    "pending_decode": 0,
+    "omitted": 0,
+    "slow": [],
+    "note": "Complete-frame socket read time versus entry to decoder event handling; correlated CHUNK ids/session, normal receiver validation unchanged"
+  },
+  "phase_caveat": "Host observation boundaries, not MCU event timestamps. Sampled queue is a lower bound; cumulative peak remains acceptance gate. Send counters refer to previous node. Retune is not visible on this wire.",
+  "pending_bytes": 0,
+  "tcp_fifo_headroom_measured": false,
+  "frame_kinds": {
+    "15": 12217,
+    "12": 800,
+    "9": 17,
+    "5": 2,
+    "7": 4,
+    "20": 61262
+  },
+  "radio_playing_frame_kinds": {
+    "12": 771,
+    "20": 33859
+  },
+  "sent_commands": {
+    "11:0": 22,
+    "10": 15,
+    "4": 1,
+    "6": 2,
+    "2": 17,
+    "8": 2,
+    "11:1": 1,
+    "13": 775,
+    "11:2": 1,
+    "11:3": 1
+  },
+  "radio_playing_sent_commands": {
+    "11:0": 17,
+    "13": 753,
+    "11:3": 1
+  },
+  "note": "MCU queue/slack/send counters; send weighted once per complete node start. Cumulative MCU peak includes startup.",
+  "native_counters_expected": true
+}

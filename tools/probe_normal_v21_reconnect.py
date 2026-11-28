@@ -7,7 +7,7 @@ os.environ['MONITOR_V19_CHILD_STAGE_TIMING']='0'
 from PySide6 import QtCore,QtWidgets
 from monitor.v21 import app as mod
 from monitor.v21.io.live_connection import installed_identity
-from monitor.v21.board_owner import board_owner
+from monitor.v21.q_support.board_owner import board_owner
 
 
 def main():

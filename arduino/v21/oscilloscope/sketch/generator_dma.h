@@ -4,12 +4,17 @@
 namespace generator_hw {
 static LL_DMA_LinkNodeTypeDef node __attribute__((aligned(CONFIG_DCACHE_LINE_SIZE)));
 static bool initialized=false;
+constexpr unsigned slew_rate=40000, slew_steps=640;
+alignas(CONFIG_DCACHE_LINE_SIZE) static uint32_t slew_samples[slew_steps];
+static bool slew_active=false;
+static uint16_t slew_to=0;
 static DAC_TypeDef *dac() { return reinterpret_cast<DAC_TypeDef *>(DAC1_BASE); }
 static bool healthy() {
     return !(dac()->SR & DAC_SR_DMAUDR1) &&
         !(GPDMA1_Channel4->CSR & (DMA_CSR_DTEF|DMA_CSR_ULEF|DMA_CSR_USEF|DMA_CSR_TOF));
 }
 static bool stop(uint16_t level) {
+    slew_active=false;
     LL_TIM_DisableCounter(TIM6);
     TIM6->CR1 &= ~TIM_CR1_OPM;
     dac()->CR &= ~DAC_CR_DMAEN1;
@@ -58,8 +63,7 @@ static bool pulse(uint16_t high,uint16_t low,uint32_t width_us) {
     return true;
 }
 static bool pulse_finished() { return !(TIM6->CR1 & TIM_CR1_CEN); }
-static bool start(uint32_t *samples,unsigned points,generator::Timing t) {
-    if(!initialized || !stop(samples[0])) return false;
+static void start_dma(uint32_t *samples,unsigned points,generator::Timing t,bool repeat) {
     const uint32_t updates=LL_DMA_UPDATE_CTR1|LL_DMA_UPDATE_CTR2|LL_DMA_UPDATE_CBR1|
         LL_DMA_UPDATE_CSAR|LL_DMA_UPDATE_CDAR|LL_DMA_UPDATE_CLLR;
     auto &r=node.LinkRegisters;
@@ -72,7 +76,7 @@ static bool start(uint32_t *samples,unsigned points,generator::Timing t) {
     r[2]=points*sizeof(uint32_t);
     r[3]=reinterpret_cast<uint32_t>(samples);
     r[4]=reinterpret_cast<uint32_t>(&dac()->DHR12R1);
-    r[5]=updates|(reinterpret_cast<uint32_t>(&node)&DMA_CLLR_LA);
+    r[5]=repeat?updates|(reinterpret_cast<uint32_t>(&node)&DMA_CLLR_LA):0;
     r[6]=r[7]=0;
     GPDMA1_Channel4->CTR1=0;GPDMA1_Channel4->CTR2=0;GPDMA1_Channel4->CBR1=0;
     GPDMA1_Channel4->CSAR=0;GPDMA1_Channel4->CDAR=0;GPDMA1_Channel4->CLLR=0;
@@ -90,6 +94,37 @@ static bool start(uint32_t *samples,unsigned points,generator::Timing t) {
     dac()->CR |= DAC_CR_DMAEN1;
     dac()->CR |= DAC_CR_TEN1;
     LL_TIM_EnableCounter(TIM6);
+}
+static bool start(uint32_t *samples,unsigned points,generator::Timing t) {
+    if(!initialized || !stop(samples[0])) return false;
+    start_dma(samples,points,t,true);
     return true;
+}
+static bool stop_smooth(uint16_t level) {
+    if(slew_active && slew_to==level) return true;
+    const uint16_t current=uint16_t(dac()->DOR1 & 0xfffU);
+    if(!stop(current)) return false;
+    if(current==level) return true;
+    // Q15 smoothstep, with a small per-sample cost to prepare the table.
+    // The penultimate transfer already writes the final code to DHR.
+    for(unsigned i=0;i<slew_steps-1;++i) {
+        const int32_t x=int32_t((i+1)*32768U/(slew_steps-1));
+        const int32_t square=(x*x)>>15;
+        const int32_t weight=(square*(98304-2*x))>>15;
+        slew_samples[i]=int32_t(current)+(int32_t(level)-current)*weight/32768;
+    }
+    slew_samples[slew_steps-1]=level;
+    slew_to=level;
+    slew_active=true;
+    start_dma(slew_samples,slew_steps,{0,generator::DAC_TIMER_HZ/slew_rate-1},false);
+    return true;
+}
+static void advance_slew() {
+    if(!slew_active) return;
+    // The finite list stops requesting DMA after the trailing copy. DOR then
+    // holds the final code even if supervision arrives after the next trigger.
+    if((GPDMA1_Channel4->CCR & DMA_CCR_EN) && healthy()) return;
+    stop(slew_to);
+    dac()->SR=DAC_SR_DMAUDR1;
 }
 }

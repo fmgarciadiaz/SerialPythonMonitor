@@ -1,0 +1,779 @@
+{
+  "version": 21,
+  "action": "restart_same_working_pair",
+  "ok": true,
+  "recompiles_uploads_existing_sources": true,
+  "restores_failed_profile": false,
+  "baseline": {
+    "identity": {
+      "board_serial": "1060031107",
+      "app": "scope-v21-main-1",
+      "firmware_sha256": "c345da959fb23d0ada62e05be7aae3a46c222bbf27643e6b43571e09d07834c7",
+      "relay_sha256": "9a05a8cd09f2c267a1dde79925fedd83652a49a56c9870c0e64ca84c470520e0"
+    },
+    "app_root": "/home/arduino/ArduinoApps/scope-v21",
+    "firmware": "/home/arduino/ArduinoApps/scope-v21/.cache/sketch/sketch.ino.bin",
+    "relay_binary": "/home/arduino/.cache/serialmonitor/v21-initial/relay/unoq_stream",
+    "app": {
+      "Id": "1680c96cf232846dbd0996f42a73db469f3cb8517e1ca68fdc151be5a49fcd4a",
+      "Created": "2026-11-18T20:24:28.776955205Z",
+      "Path": "/run.sh",
+      "Args": [],
+      "State": {
+        "Status": "running",
+        "Running": true,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 50663,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-11-22T00:53:20.8283164Z",
+        "FinishedAt": "2026-11-22T00:53:12.003062267Z"
+      },
+      "Image": "sha256:cb4b25a861ca0773d60ea7768beb057e747c2bdf349501619ca6437bcf7fce5a",
+      "ResolvConfPath": "/var/lib/docker/containers/1680c96cf232846dbd0996f42a73db469f3cb8517e1ca68fdc151be5a49fcd4a/resolv.conf",
+      "HostnamePath": "/var/lib/docker/containers/1680c96cf232846dbd0996f42a73db469f3cb8517e1ca68fdc151be5a49fcd4a/hostname",
+      "HostsPath": "/var/lib/docker/containers/1680c96cf232846dbd0996f42a73db469f3cb8517e1ca68fdc151be5a49fcd4a/hosts",
+      "LogPath": "/var/lib/docker/containers/1680c96cf232846dbd0996f42a73db469f3cb8517e1ca68fdc151be5a49fcd4a/1680c96cf232846dbd0996f42a73db469f3cb8517e1ca68fdc151be5a49fcd4a-json.log",
+      "Name": "/scope-v21-main-1",
+      "RestartCount": 0,
+      "Driver": "overlay2",
+      "Platform": "linux",
+      "MountLabel": "",
+      "ProcessLabel": "",
+      "AppArmorProfile": "",
+      "ExecIDs": null,
+      "HostConfig": {
+        "Binds": [
+          "/dev:/dev:rw",
+          "/home/arduino/ArduinoApps/scope-v21:/app:rw"
+        ],
+        "ContainerIDFile": "",
+        "LogConfig": {
+          "Type": "json-file",
+          "Config": {
+            "max-file": "2",
+            "max-size": "5m"
+          }
+        },
+        "NetworkMode": "scope-v21_default",
+        "PortBindings": {},
+        "RestartPolicy": {
+          "Name": "no",
+          "MaximumRetryCount": 0
+        },
+        "AutoRemove": false,
+        "VolumeDriver": "",
+        "VolumesFrom": null,
+        "ConsoleSize": [
+          0,
+          0
+        ],
+        "CapAdd": null,
+        "CapDrop": null,
+        "CgroupnsMode": "private",
+        "Dns": [],
+        "DnsOptions": [],
+        "DnsSearch": [],
+        "ExtraHosts": [
+          "msgpack-rpc-router:host-gateway"
+        ],
+        "GroupAdd": [
+          "44",
+          "29",
+          "991",
+          "20",
+          "110",
+          "1001"
+        ],
+        "IpcMode": "private",
+        "Cgroup": "",
+        "Links": null,
+        "OomScoreAdj": 0,
+        "PidMode": "",
+        "Privileged": false,
+        "PublishAllPorts": false,
+        "ReadonlyRootfs": false,
+        "SecurityOpt": null,
+        "UTSMode": "",
+        "UsernsMode": "",
+        "ShmSize": 67108864,
+        "Runtime": "runc",
+        "Isolation": "",
+        "CpuShares": 0,
+        "Memory": 0,
+        "NanoCpus": 0,
+        "CgroupParent": "",
+        "BlkioWeight": 0,
+        "BlkioWeightDevice": null,
+        "BlkioDeviceReadBps": null,
+        "BlkioDeviceWriteBps": null,
+        "BlkioDeviceReadIOps": null,
+        "BlkioDeviceWriteIOps": null,
+        "CpuPeriod": 0,
+        "CpuQuota": 0,
+        "CpuRealtimePeriod": 0,
+        "CpuRealtimeRuntime": 0,
+        "CpusetCpus": "",
+        "CpusetMems": "",
+        "Devices": null,
+        "DeviceCgroupRules": [
+          "c 226:* rmw",
+          "c 250:* rmw",
+          "c 504:* rmw",
+          "c 81:* rmw",
+          "c 116:* rmw",
+          "c 10:261 rmw"
+        ],
+        "DeviceRequests": null,
+        "MemoryReservation": 0,
+        "MemorySwap": 0,
+        "MemorySwappiness": null,
+        "OomKillDisable": null,
+        "PidsLimit": null,
+        "Ulimits": null,
+        "CpuCount": 0,
+        "CpuPercent": 0,
+        "IOMaximumIOps": 0,
+        "IOMaximumBandwidth": 0,
+        "Mounts": [
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led1_g",
+            "Target": "/dev/leds/builtin/led1_g",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led1_r",
+            "Target": "/dev/leds/builtin/led1_r",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/run/arduino-router.sock",
+            "Target": "/run/arduino-router.sock",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/var/run/arduino-router.sock",
+            "Target": "/var/run/arduino-router.sock",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led2_r",
+            "Target": "/dev/leds/builtin/led2_r",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/run/arduino-cloud-connector",
+            "Target": "/run/arduino-cloud-connector",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/run/udev",
+            "Target": "/run/udev",
+            "ReadOnly": true,
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/run/user/1000/pipewire-0",
+            "Target": "/run/user/1000/pipewire-0",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/sys/firmware/devicetree/base/model",
+            "Target": "/sys/firmware/devicetree/base/model",
+            "ReadOnly": true,
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led1_b",
+            "Target": "/dev/leds/builtin/led1_b",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led2_g",
+            "Target": "/dev/leds/builtin/led2_g",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/var/run/arduino-cloud-connector",
+            "Target": "/var/run/arduino-cloud-connector",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led2_b",
+            "Target": "/dev/leds/builtin/led2_b",
+            "BindOptions": {}
+          }
+        ],
+        "MaskedPaths": [
+          "/proc/asound",
+          "/proc/acpi",
+          "/proc/kcore",
+          "/proc/keys",
+          "/proc/latency_stats",
+          "/proc/timer_list",
+          "/proc/timer_stats",
+          "/proc/sched_debug",
+          "/proc/scsi",
+          "/sys/firmware",
+          "/sys/devices/virtual/powercap"
+        ],
+        "ReadonlyPaths": [
+          "/proc/bus",
+          "/proc/fs",
+          "/proc/irq",
+          "/proc/sys",
+          "/proc/sysrq-trigger"
+        ]
+      },
+      "GraphDriver": {
+        "Data": {
+          "LowerDir": "/var/lib/docker/overlay2/9042c48df81872fe306c8f67645493f351ca065814fab8e05abdc265f964432c-init/diff:/var/lib/docker/overlay2/54dc7dc6075ba52f47075239415c325339d4d27ec04282598926fc64615c270f/diff:/var/lib/docker/overlay2/200af58df11641383662d5109d08403fa83619b0f65bb219519b7328e649b85a/diff:/var/lib/docker/overlay2/cb0e962099cb50a5e576a1337cfff8b3f7afbce9d2efe15e6b73027778f23ec3/diff:/var/lib/docker/overlay2/8b71a72d075fae588c0bfeaad56a8f25f71092339a57b6ac239f8a1b373f044c/diff:/var/lib/docker/overlay2/e74d8062e1dda90e0f6c7434d48873a32365ce9cb77cf7763c06aa02b637afc8/diff:/var/lib/docker/overlay2/979b57b01c829bb6153ed06f8743cbac1b714667d18fb5ab036207310ade5398/diff:/var/lib/docker/overlay2/5eb501f55698ba7627d0d6329d44aaf64cbfe60789ef8115b5e8b812562bbce7/diff:/var/lib/docker/overlay2/94213380e80843c57580845fdc4f258bf02ba7ab0201bba43daf5aa8f44229cd/diff:/var/lib/docker/overlay2/f8183e9fd363ac7bab793f32819bed79a563312256c01ed3a31ea4b2c1414a2a/diff:/var/lib/docker/overlay2/cab61d92de4921337e8bee430aac7dec6a281898e00b3c327f5f146b1d991664/diff:/var/lib/docker/overlay2/515462cf4f4c1d97ee16f1eca7ddb57ca36aaf3c051cf3ff445e73bf8083a470/diff:/var/lib/docker/overlay2/b8290e9f20037d42e96309bca96d2a600cab99c450bf9314aac332907626aaeb/diff:/var/lib/docker/overlay2/96f45e4a54d4766174eb0151dd8bbdd90235a1ca668aa81107d8b359a45dc77c/diff:/var/lib/docker/overlay2/d00db401cd597bee078dd7509312875c11a4099d4c250f1757a479ae99ad187a/diff:/var/lib/docker/overlay2/a38b4e0ba9ff538da86b9a72f0ad4c034ff59ef8441d58d4d69dd131ba31086a/diff:/var/lib/docker/overlay2/63c587ac49c453e013c36739d30c18bb5e3377fbd26a0e70526a3ebd3f489eb8/diff:/var/lib/docker/overlay2/39dc47f7a574b03a0443345084924e566d5e3a2db7ba08a14f59f1ee57c2d13b/diff:/var/lib/docker/overlay2/700788c83ea60b12e7aa712fc743f41c431c59cf15adaeef1aa1aa2dcbf3212a/diff:/var/lib/docker/overlay2/d2f171e603bcf1d818c77341e80a0bea0e23d71acdbbfe8fff294abbf01574b6/diff:/var/lib/docker/overlay2/09ef472a92a0705889be4aed58bb65fb48af654dc115ada00cd146e532b7ba2f/diff:/var/lib/docker/overlay2/d9d41335ddd1188035501cad761d124a3047227bcc397845402cbc9812e9e5ca/diff:/var/lib/docker/overlay2/3c79a76cc1f669fbf7603aa3054f7082c8ffcce0b5b8c30f2d1d647cde48d927/diff:/var/lib/docker/overlay2/7c967511f30e5f9871e84be2659c06ebaebf8add2c549606f1b4e53457e330bc/diff:/var/lib/docker/overlay2/1157bdfbb1ca40fbc53c9955191dbbc1a6ce8f9c818e78da04e89708c8f55092/diff:/var/lib/docker/overlay2/29211ad29f89b3050a0e3cee4f5ce55a1a54f52a830e33e551450403a4f21428/diff",
+          "MergedDir": "/var/lib/docker/overlay2/9042c48df81872fe306c8f67645493f351ca065814fab8e05abdc265f964432c/merged",
+          "UpperDir": "/var/lib/docker/overlay2/9042c48df81872fe306c8f67645493f351ca065814fab8e05abdc265f964432c/diff",
+          "WorkDir": "/var/lib/docker/overlay2/9042c48df81872fe306c8f67645493f351ca065814fab8e05abdc265f964432c/work"
+        },
+        "Name": "overlay2"
+      },
+      "Mounts": [
+        {
+          "Type": "bind",
+          "Source": "/run/user/1000/pipewire-0",
+          "Destination": "/run/user/1000/pipewire-0",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/var/run/arduino-cloud-connector",
+          "Destination": "/var/run/arduino-cloud-connector",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/home/arduino/ArduinoApps/scope-v21",
+          "Destination": "/app",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev/leds/builtin/led1_g",
+          "Destination": "/dev/leds/builtin/led1_g",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev/leds/builtin/led2_g",
+          "Destination": "/dev/leds/builtin/led2_g",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/run/udev",
+          "Destination": "/run/udev",
+          "Mode": "",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/var/run/arduino-router.sock",
+          "Destination": "/var/run/arduino-router.sock",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev/leds/builtin/led1_r",
+          "Destination": "/dev/leds/builtin/led1_r",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/sys/firmware/devicetree/base/model",
+          "Destination": "/sys/firmware/devicetree/base/model",
+          "Mode": "",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev",
+          "Destination": "/dev",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev/leds/builtin/led1_b",
+          "Destination": "/dev/leds/builtin/led1_b",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/run/arduino-cloud-connector",
+          "Destination": "/run/arduino-cloud-connector",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/run/arduino-router.sock",
+          "Destination": "/run/arduino-router.sock",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev/leds/builtin/led2_b",
+          "Destination": "/dev/leds/builtin/led2_b",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev/leds/builtin/led2_r",
+          "Destination": "/dev/leds/builtin/led2_r",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        }
+      ],
+      "Config": {
+        "Hostname": "1680c96cf232",
+        "Domainname": "",
+        "User": "1000:1000",
+        "AttachStdin": false,
+        "AttachStdout": true,
+        "AttachStderr": true,
+        "Tty": false,
+        "OpenStdin": false,
+        "StdinOnce": false,
+        "Env": [
+          "MODELS_PATH=/var/lib/arduino-app-cli/models",
+          "HOST_IP=192.168.68.53",
+          "VIDEO_DEVICE=",
+          "XDG_RUNTIME_DIR=/run/user/1000",
+          "APP_HOME=/home/arduino/ArduinoApps/scope-v21",
+          "CONFIGURED_CARRIERS=",
+          "HOST_DSP_INSTALLATION_PATH=",
+          "BOARD_NAME=unoq",
+          "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305",
+          "PYTHON_VERSION=3.13.15",
+          "PYTHON_SHA256=1e66a7945a48390ee4c2a4268a0e4185884059a13c4aab6d148aa208deea4a76",
+          "UV_CONSTRAINT=/etc/uv-constraints.txt",
+          "PIP_CONSTRAINT=/etc/uv-constraints.txt",
+          "HOME=/home/app",
+          "USER=arduino",
+          "PIPEWIRE_REMOTE=/run/user/1000/pipewire-0"
+        ],
+        "Cmd": null,
+        "Image": "ghcr.io/arduino/app-bricks/python-apps-base:0.13.1",
+        "Volumes": null,
+        "WorkingDir": "/app",
+        "Entrypoint": [
+          "/run.sh"
+        ],
+        "OnBuild": null,
+        "Labels": {
+          "cc.arduino.app": "true",
+          "cc.arduino.app.main": "true",
+          "cc.arduino.app.path": "/home/arduino/ArduinoApps/scope-v21",
+          "com.docker.compose.config-hash": "cdcb5ad115e2123a31e7d9f3eed60b4fe9a7e9d917855a14e0c69833c3fcd298",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.depends_on": "",
+          "com.docker.compose.image": "sha256:cb4b25a861ca0773d60ea7768beb057e747c2bdf349501619ca6437bcf7fce5a",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "scope-v21",
+          "com.docker.compose.project.config_files": "/home/arduino/ArduinoApps/scope-v21/.cache/app-compose.yaml",
+          "com.docker.compose.project.working_dir": "/home/arduino/ArduinoApps/scope-v21/.cache",
+          "com.docker.compose.replace": "main-1",
+          "com.docker.compose.service": "main",
+          "com.docker.compose.version": "",
+          "org.opencontainers.image.created": "2026-09-29T13:20:54.761Z",
+          "org.opencontainers.image.description": "The code of the Arduino App Lab Bricks",
+          "org.opencontainers.image.licenses": "MPL-2.0",
+          "org.opencontainers.image.revision": "c261ddea2206fc35617db8725f9f96112ec4e3ed",
+          "org.opencontainers.image.source": "https://github.com/arduino/app-bricks-py",
+          "org.opencontainers.image.title": "app-bricks-py",
+          "org.opencontainers.image.url": "https://github.com/arduino/app-bricks-py",
+          "org.opencontainers.image.version": "0.13.1"
+        }
+      },
+      "NetworkSettings": {
+        "Bridge": "",
+        "SandboxID": "58983d0b6673f7e6c1854e54ce31042ad8ff82e58ab92cecf6d96cba63722170",
+        "SandboxKey": "/var/run/docker/netns/58983d0b6673",
+        "Ports": {},
+        "HairpinMode": false,
+        "LinkLocalIPv6Address": "",
+        "LinkLocalIPv6PrefixLen": 0,
+        "SecondaryIPAddresses": null,
+        "SecondaryIPv6Addresses": null,
+        "EndpointID": "",
+        "Gateway": "",
+        "GlobalIPv6Address": "",
+        "GlobalIPv6PrefixLen": 0,
+        "IPAddress": "",
+        "IPPrefixLen": 0,
+        "IPv6Gateway": "",
+        "MacAddress": "",
+        "Networks": {
+          "scope-v21_default": {
+            "IPAMConfig": null,
+            "Links": null,
+            "Aliases": [
+              "scope-v21-main-1",
+              "main"
+            ],
+            "MacAddress": "02:42:ac:19:00:02",
+            "NetworkID": "8037f2317b3f9b5b0273386fa10853d14b6d87de990b7e02b31fca5fb0fd0faa",
+            "EndpointID": "b4e47725da1bf5acb4cae3645991dd75207e1b5b91588e0e60c501a628869bd5",
+            "Gateway": "172.25.0.1",
+            "IPAddress": "172.25.0.2",
+            "IPPrefixLen": 16,
+            "IPv6Gateway": "",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "DriverOpts": null,
+            "DNSNames": [
+              "scope-v21-main-1",
+              "main",
+              "1680c96cf232"
+            ]
+          }
+        }
+      }
+    },
+    "relay": {
+      "Id": "0acf6be02d3e9fa63db8e3dbd4f60c597537d873183a36eafcf9b6c22ccee75f",
+      "Created": "2026-11-17T02:32:32.533080434Z",
+      "Path": "/work/unoq_stream",
+      "Args": [],
+      "State": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 1,
+        "Error": "",
+        "StartedAt": "2026-11-22T00:53:22.379940603Z",
+        "FinishedAt": "2026-11-22T00:56:00.458060133Z"
+      },
+      "Image": "sha256:22b878f2712b7b2fe0fddaa677393886045746819e127615cafca4c63b306015",
+      "ResolvConfPath": "/var/lib/docker/containers/0acf6be02d3e9fa63db8e3dbd4f60c597537d873183a36eafcf9b6c22ccee75f/resolv.conf",
+      "HostnamePath": "/var/lib/docker/containers/0acf6be02d3e9fa63db8e3dbd4f60c597537d873183a36eafcf9b6c22ccee75f/hostname",
+      "HostsPath": "/var/lib/docker/containers/0acf6be02d3e9fa63db8e3dbd4f60c597537d873183a36eafcf9b6c22ccee75f/hosts",
+      "LogPath": "/var/lib/docker/containers/0acf6be02d3e9fa63db8e3dbd4f60c597537d873183a36eafcf9b6c22ccee75f/0acf6be02d3e9fa63db8e3dbd4f60c597537d873183a36eafcf9b6c22ccee75f-json.log",
+      "Name": "/serialmonitor-usb-stream-v21",
+      "RestartCount": 0,
+      "Driver": "overlay2",
+      "Platform": "linux",
+      "MountLabel": "",
+      "ProcessLabel": "",
+      "AppArmorProfile": "",
+      "ExecIDs": null,
+      "HostConfig": {
+        "Binds": [
+          "/home/arduino/.cache/serialmonitor/v21-initial/relay/unoq_stream:/work/unoq_stream:ro"
+        ],
+        "ContainerIDFile": "",
+        "LogConfig": {
+          "Type": "json-file",
+          "Config": {
+            "max-file": "2",
+            "max-size": "10m"
+          }
+        },
+        "NetworkMode": "host",
+        "PortBindings": {},
+        "RestartPolicy": {
+          "Name": "no",
+          "MaximumRetryCount": 0
+        },
+        "AutoRemove": false,
+        "VolumeDriver": "",
+        "VolumesFrom": null,
+        "ConsoleSize": [
+          0,
+          0
+        ],
+        "CapAdd": [
+          "SYS_NICE"
+        ],
+        "CapDrop": null,
+        "CgroupnsMode": "private",
+        "Dns": [],
+        "DnsOptions": [],
+        "DnsSearch": [],
+        "ExtraHosts": null,
+        "GroupAdd": null,
+        "IpcMode": "private",
+        "Cgroup": "",
+        "Links": null,
+        "OomScoreAdj": 0,
+        "PidMode": "",
+        "Privileged": false,
+        "PublishAllPorts": false,
+        "ReadonlyRootfs": false,
+        "SecurityOpt": [
+          "no-new-privileges"
+        ],
+        "UTSMode": "",
+        "UsernsMode": "",
+        "ShmSize": 67108864,
+        "Runtime": "runc",
+        "Isolation": "",
+        "CpuShares": 0,
+        "Memory": 0,
+        "NanoCpus": 0,
+        "CgroupParent": "",
+        "BlkioWeight": 0,
+        "BlkioWeightDevice": [],
+        "BlkioDeviceReadBps": [],
+        "BlkioDeviceWriteBps": [],
+        "BlkioDeviceReadIOps": [],
+        "BlkioDeviceWriteIOps": [],
+        "CpuPeriod": 0,
+        "CpuQuota": 0,
+        "CpuRealtimePeriod": 0,
+        "CpuRealtimeRuntime": 0,
+        "CpusetCpus": "",
+        "CpusetMems": "",
+        "Devices": [
+          {
+            "PathOnHost": "/dev/spidev0.0",
+            "PathInContainer": "/dev/spidev0.0",
+            "CgroupPermissions": "rw"
+          },
+          {
+            "PathOnHost": "/dev/gpiochip1",
+            "PathInContainer": "/dev/gpiochip1",
+            "CgroupPermissions": "rw"
+          }
+        ],
+        "DeviceCgroupRules": null,
+        "DeviceRequests": null,
+        "MemoryReservation": 0,
+        "MemorySwap": 0,
+        "MemorySwappiness": null,
+        "OomKillDisable": null,
+        "PidsLimit": null,
+        "Ulimits": [],
+        "CpuCount": 0,
+        "CpuPercent": 0,
+        "IOMaximumIOps": 0,
+        "IOMaximumBandwidth": 0,
+        "Mounts": [
+          {
+            "Type": "bind",
+            "Source": "/sys/devices/system/cpu/cpufreq/policy0/scaling_governor",
+            "Target": "/scope_cpu_governor"
+          }
+        ],
+        "MaskedPaths": [
+          "/proc/asound",
+          "/proc/acpi",
+          "/proc/kcore",
+          "/proc/keys",
+          "/proc/latency_stats",
+          "/proc/timer_list",
+          "/proc/timer_stats",
+          "/proc/sched_debug",
+          "/proc/scsi",
+          "/sys/firmware",
+          "/sys/devices/virtual/powercap"
+        ],
+        "ReadonlyPaths": [
+          "/proc/bus",
+          "/proc/fs",
+          "/proc/irq",
+          "/proc/sys",
+          "/proc/sysrq-trigger"
+        ]
+      },
+      "GraphDriver": {
+        "Data": {
+          "LowerDir": "/var/lib/docker/overlay2/80dfeb776716056373b00602312bb477d85445550cfa1d4b06e6e0e805a47dd6-init/diff:/var/lib/docker/overlay2/d44c10d7f3ead90724c72f7b59db1512e64f2a7df254c38b0a86c7f767485af4/diff:/var/lib/docker/overlay2/fbc34bc221e04b5ec300aa2af7d1113138d9331a8c9e1d89e685345da8483f02/diff:/var/lib/docker/overlay2/22dae50a59d69cfcd7a9bf5471d26697b5e9eb5b5249260e017c0ebdbfa7022c/diff:/var/lib/docker/overlay2/3f556d3c5834855fe06f7d17e3771bc8b5733571ea3af4a763c9841c305517ce/diff:/var/lib/docker/overlay2/8b8ffc0ae644f215db80b120ae6a4dd2b451db561ad5ce3c1b3a63d78f1290a5/diff:/var/lib/docker/overlay2/d9250ffc65e0357bd8b627e189f80c1c86bda6054bd80ae5fac68dd67af5eda3/diff:/var/lib/docker/overlay2/0e975bc62dd242a25184e28a0c0c07c93eb61c837b0f2bed2349c9ba90459f98/diff:/var/lib/docker/overlay2/5840fe07acfc47093da5a207f61653bc8855698a5c64e3f43b55559d33a38e75/diff:/var/lib/docker/overlay2/d4eca522e87bb424e991078151b8d69b4c1ec82d8207f52723cdb0fa50b4499f/diff:/var/lib/docker/overlay2/9706038d1c56e15bfa24105999266de812a9e90d6fdb7fef6db36947e2f4ea8c/diff:/var/lib/docker/overlay2/8555706bd8a2795730097a13efd59e65d120d6f43fa6b1c3a84cb44857086794/diff:/var/lib/docker/overlay2/6f8d80193936dd5de18ad8ce45040037c8ee4a55f7161b1774571cb99d2a566b/diff:/var/lib/docker/overlay2/86881765be623495a3f84360b63ba1a9de5abf07d18e1645acacfb204baba2a7/diff:/var/lib/docker/overlay2/147ce11877e3feec47dc6a0eb9a33bba66f8a88234962b356f0417fa518aff26/diff:/var/lib/docker/overlay2/0f5fd448972f343b2ab00355bb731e47423e8b17bedb44f0957f135561a9d2d3/diff:/var/lib/docker/overlay2/21349ef42547f51c781667f043eb6c1f96e1ba5bf8d9f2229304945c6e85c0a4/diff:/var/lib/docker/overlay2/7f1de31fbf51e091b5491c782d1a15a21ee544e8a75e6bf05168799b14fe2fba/diff:/var/lib/docker/overlay2/e7083cf187ea0246e4ef20e4078298ba380f6ad9b359cd5de26cf77d3413c9d6/diff:/var/lib/docker/overlay2/1d76b401a8120586fc6361b49dbd20cd1502169bf00d4b97606ada324a4d918f/diff:/var/lib/docker/overlay2/31b156ca310f21dcd7c24962137e251580cb1cc2e25baa2da0b2db319c98eaf3/diff",
+          "MergedDir": "/var/lib/docker/overlay2/80dfeb776716056373b00602312bb477d85445550cfa1d4b06e6e0e805a47dd6/merged",
+          "UpperDir": "/var/lib/docker/overlay2/80dfeb776716056373b00602312bb477d85445550cfa1d4b06e6e0e805a47dd6/diff",
+          "WorkDir": "/var/lib/docker/overlay2/80dfeb776716056373b00602312bb477d85445550cfa1d4b06e6e0e805a47dd6/work"
+        },
+        "Name": "overlay2"
+      },
+      "Mounts": [
+        {
+          "Type": "bind",
+          "Source": "/sys/devices/system/cpu/cpufreq/policy0/scaling_governor",
+          "Destination": "/scope_cpu_governor",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/home/arduino/.cache/serialmonitor/v21-initial/relay/unoq_stream",
+          "Destination": "/work/unoq_stream",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        }
+      ],
+      "Config": {
+        "Hostname": "arturino",
+        "Domainname": "",
+        "User": "0:0",
+        "AttachStdin": false,
+        "AttachStdout": false,
+        "AttachStderr": false,
+        "Tty": false,
+        "OpenStdin": false,
+        "StdinOnce": false,
+        "Env": [
+          "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305",
+          "PYTHON_VERSION=3.13.14",
+          "PYTHON_SHA256=639e43243c620a308f968213df9e00f2f8f62332f7adbaa7a7eeb9783057c690",
+          "UV_CONSTRAINT=/etc/uv-constraints.txt",
+          "PIP_CONSTRAINT=/etc/uv-constraints.txt",
+          "HOME=/home/app",
+          "USER=arduino",
+          "PIPEWIRE_REMOTE=/run/user/1000/pipewire-0"
+        ],
+        "Cmd": null,
+        "Image": "ghcr.io/arduino/app-bricks/python-apps-base:0.12.0",
+        "Volumes": null,
+        "WorkingDir": "/app",
+        "Entrypoint": [
+          "/work/unoq_stream"
+        ],
+        "OnBuild": null,
+        "Labels": {
+          "org.opencontainers.image.created": "2026-08-05T14:13:47.899Z",
+          "org.opencontainers.image.description": "The code of the Arduino App Lab Bricks",
+          "org.opencontainers.image.licenses": "MPL-2.0",
+          "org.opencontainers.image.revision": "7b1504fa79d6d05169aa286d53fe97c318499b2a",
+          "org.opencontainers.image.source": "https://github.com/arduino/app-bricks-py",
+          "org.opencontainers.image.title": "app-bricks-py",
+          "org.opencontainers.image.url": "https://github.com/arduino/app-bricks-py",
+          "org.opencontainers.image.version": "0.12.0"
+        }
+      },
+      "NetworkSettings": {
+        "Bridge": "",
+        "SandboxID": "ffee2c1f4e1fae947ce35bc89d785e82e560d82c12d29dbda42090adb247f2f1",
+        "SandboxKey": "/var/run/docker/netns/default",
+        "Ports": {},
+        "HairpinMode": false,
+        "LinkLocalIPv6Address": "",
+        "LinkLocalIPv6PrefixLen": 0,
+        "SecondaryIPAddresses": null,
+        "SecondaryIPv6Addresses": null,
+        "EndpointID": "",
+        "Gateway": "",
+        "GlobalIPv6Address": "",
+        "GlobalIPv6PrefixLen": 0,
+        "IPAddress": "",
+        "IPPrefixLen": 0,
+        "IPv6Gateway": "",
+        "MacAddress": "",
+        "Networks": {
+          "host": {
+            "IPAMConfig": null,
+            "Links": null,
+            "Aliases": null,
+            "MacAddress": "",
+            "NetworkID": "f9da40f64b25bdd9167bd84f1c507b1245c4bef5d9a11bcfa3b83fa32c85aa64",
+            "EndpointID": "",
+            "Gateway": "",
+            "IPAddress": "",
+            "IPPrefixLen": 0,
+            "IPv6Gateway": "",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "DriverOpts": null,
+            "DNSNames": null
+          }
+        }
+      }
+    }
+  },
+  "before_logs": {
+    "app": "======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-20 20:38:12.367 INFO - [MainThread] App:  App started\n2026-11-20 20:42:57.910 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-20 20:43:08.863 INFO - [MainThread] App:  App started\n2026-11-20 20:43:39.091 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-20 20:43:50.404 INFO - [MainThread] App:  App started\n2026-11-20 20:47:12.113 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-20 20:49:05.654 INFO - [MainThread] App:  App started\n2026-11-20 20:49:05.971 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-20 20:51:00.033 INFO - [MainThread] App:  App started\n======== App shutdown completed =====================\n2026-11-21 02:57:09.373 INFO - [MainThread] App:  App is shutting down\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 02:58:03.669 INFO - [MainThread] App:  App started\n2026-11-21 02:58:03.981 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 02:58:58.974 INFO - [MainThread] App:  App started\n2026-11-21 03:26:06.802 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 03:27:00.750 INFO - [MainThread] App:  App started\n2026-11-21 03:27:13.725 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 03:28:08.620 INFO - [MainThread] App:  App started\n2026-11-21 14:19:44.193 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 14:22:35.992 INFO - [MainThread] App:  App started\n2026-11-21 14:23:04.097 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 14:24:58.762 INFO - [MainThread] App:  App started\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 14:26:56.934 INFO - [MainThread] App:  App started\n2026-11-21 22:27:09.061 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 22:28:05.009 INFO - [MainThread] App:  App started\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 22:29:05.289 INFO - [MainThread] App:  App started\n2026-11-21 22:31:12.382 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 22:31:23.694 INFO - [MainThread] App:  App started\n2026-11-21 22:33:43.532 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 22:33:54.809 INFO - [MainThread] App:  App started\n2026-11-21 22:34:13.101 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 22:34:24.423 INFO - [MainThread] App:  App started\n2026-11-21 22:43:15.410 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 22:43:26.918 INFO - [MainThread] App:  App started\n2026-11-21 22:48:42.408 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 22:48:53.834 INFO - [MainThread] App:  App started\n======== App shutdown completed =====================\n2026-11-21 22:49:22.375 INFO - [MainThread] App:  App is shutting down\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 22:49:33.576 INFO - [MainThread] App:  App started\n2026-11-21 22:52:55.241 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 22:53:06.670 INFO - [MainThread] App:  App started\n2026-11-21 22:58:07.915 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 22:58:19.332 INFO - [MainThread] App:  App started\n======== App shutdown completed =====================\n2026-11-21 23:00:54.982 INFO - [MainThread] App:  App is shutting down\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 23:01:06.799 INFO - [MainThread] App:  App started\n2026-11-21 23:01:07.089 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 23:01:19.372 INFO - [MainThread] App:  App started\n======== App shutdown completed =====================\n2026-11-21 23:12:28.705 INFO - [MainThread] App:  App is shutting down\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 23:13:24.173 INFO - [MainThread] App:  App started\n2026-11-21 23:13:58.044 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 23:14:54.161 INFO - [MainThread] App:  App started\n2026-11-21 23:15:13.351 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 23:16:09.026 INFO - [MainThread] App:  App started\n2026-11-21 23:16:24.648 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 23:17:20.225 INFO - [MainThread] App:  App started\n2026-11-21 23:17:45.225 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 23:18:41.043 INFO - [MainThread] App:  App started\n2026-11-21 23:18:52.717 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 23:19:48.676 INFO - [MainThread] App:  App started\n2026-11-21 23:25:59.403 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 23:26:54.261 INFO - [MainThread] App:  App started\n2026-11-21 23:27:33.912 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 23:28:29.843 INFO - [MainThread] App:  App started\n======== App shutdown completed =====================\n2026-11-21 23:30:44.555 INFO - [MainThread] App:  App is shutting down\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 23:32:38.513 INFO - [MainThread] App:  App started\n2026-11-21 23:33:11.859 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 23:35:06.495 INFO - [MainThread] App:  App started\n======== App shutdown completed =====================\n2026-11-21 23:41:31.900 INFO - [MainThread] App:  App is shutting down\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 23:43:25.788 INFO - [MainThread] App:  App started\n2026-11-21 23:44:05.460 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 23:46:00.263 INFO - [MainThread] App:  App started\n2026-11-21 23:48:22.297 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 23:50:17.023 INFO - [MainThread] App:  App started\n2026-11-21 23:50:50.942 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-21 23:52:44.858 INFO - [MainThread] App:  App started\n2026-11-22 00:13:36.378 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-22 00:15:31.496 INFO - [MainThread] App:  App started\n2026-11-22 00:52:16.164 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-22 00:52:27.600 INFO - [MainThread] App:  App started\n2026-11-22 00:53:11.669 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-22 00:53:22.742 INFO - [MainThread] App:  App started",
+    "relay": "valid=87408 pairs=22376448 dropped=0\nvalid=88973 pairs=22777098 dropped=0\nvalid=90536 pairs=23177216 dropped=0\nvalid=92096 pairs=23576576 dropped=0\nvalid=93656 pairs=23975936 dropped=0\nvalid=95216 pairs=24375296 dropped=0\nvalid=96784 pairs=24776704 dropped=0\nvalid=98344 pairs=25176064 dropped=0\nvalid=99904 pairs=25575424 dropped=0\nvalid=101464 pairs=25974784 dropped=0\nvalid=103025 pairs=26374402 dropped=0\nvalid=104592 pairs=26775552 dropped=0\nvalid=106152 pairs=27174912 dropped=0\nvalid=107712 pairs=27574272 dropped=0\nvalid=109272 pairs=27973632 dropped=0\nvalid=110835 pairs=28373766 dropped=0\nvalid=112400 pairs=28774400 dropped=0\nvalid=113960 pairs=29173760 dropped=0\nvalid=115520 pairs=29573120 dropped=0\nvalid=117080 pairs=29972480 dropped=0\nvalid=118645 pairs=30373130 dropped=0\nvalid=120208 pairs=30773248 dropped=0\nvalid=121768 pairs=31172608 dropped=0\nvalid=123328 pairs=31571968 dropped=0\nvalid=124888 pairs=31971328 dropped=0\nvalid=126453 pairs=32371978 dropped=0\nvalid=128016 pairs=32772096 dropped=0\nvalid=129576 pairs=33171456 dropped=0\nvalid=131136 pairs=33570816 dropped=0\nvalid=132696 pairs=33970176 dropped=0\nvalid=134264 pairs=34371584 dropped=0\nvalid=135824 pairs=34770944 dropped=0\nvalid=137384 pairs=35170304 dropped=0\nvalid=138944 pairs=35569664 dropped=0\nvalid=140504 pairs=35969024 dropped=0\nvalid=142072 pairs=36370432 dropped=0\nvalid=143632 pairs=36769792 dropped=0\nvalid=145192 pairs=37169152 dropped=0\nvalid=146752 pairs=37568512 dropped=0\nvalid=148313 pairs=37968130 dropped=0\nvalid=149880 pairs=38369280 dropped=0\nvalid=151440 pairs=38768640 dropped=0\nvalid=153000 pairs=39168000 dropped=0\nvalid=154560 pairs=39567360 dropped=0\nvalid=156125 pairs=39968010 dropped=0\nvalid=157688 pairs=40368128 dropped=0\nvalid=159248 pairs=40767488 dropped=0\nvalid=160808 pairs=41166848 dropped=0\nvalid=162368 pairs=41566208 dropped=0\nvalid=163936 pairs=41967616 dropped=0\nvalid=165496 pairs=42366976 dropped=0\nvalid=167056 pairs=42766336 dropped=0\nvalid=168616 pairs=43165696 dropped=0\nvalid=170176 pairs=43565056 dropped=0\nvalid=171744 pairs=43966464 dropped=0\nvalid=173304 pairs=44365824 dropped=0\nvalid=174864 pairs=44765184 dropped=0\nvalid=176424 pairs=45164544 dropped=0\nvalid=177985 pairs=45564162 dropped=0\nvalid=179552 pairs=45965312 dropped=0\nvalid=181112 pairs=46364672 dropped=0\nvalid=182672 pairs=46764032 dropped=0\nvalid=184232 pairs=47163392 dropped=0\nvalid=185797 pairs=47564042 dropped=0\nvalid=187360 pairs=47964160 dropped=0\nvalid=188920 pairs=48363520 dropped=0\nvalid=190480 pairs=48762880 dropped=0\nvalid=192040 pairs=49162240 dropped=0\nvalid=193608 pairs=49563648 dropped=0\nvalid=195168 pairs=49963008 dropped=0\nvalid=196728 pairs=50362368 dropped=0\nvalid=198288 pairs=50761728 dropped=0\nvalid=199849 pairs=51161346 dropped=0\nvalid=201416 pairs=51562496 dropped=0\nvalid=202976 pairs=51961856 dropped=0\nvalid=204536 pairs=52361216 dropped=0\nvalid=206096 pairs=52760576 dropped=0\nvalid=207657 pairs=53160194 dropped=0\nvalid=209224 pairs=53561344 dropped=0\nvalid=210784 pairs=53960704 dropped=0\nvalid=212344 pairs=54360064 dropped=0\nvalid=213904 pairs=54759424 dropped=0\nvalid=215466 pairs=55159300 dropped=0\nvalid=217032 pairs=55560192 dropped=0\nvalid=218592 pairs=55959552 dropped=0\nvalid=220152 pairs=56358912 dropped=0\nvalid=221712 pairs=56758272 dropped=0\nvalid=223278 pairs=57159180 dropped=0\nvalid=224840 pairs=57559040 dropped=0\nvalid=226400 pairs=57958400 dropped=0\nvalid=227960 pairs=58357760 dropped=0\nvalid=229520 pairs=58757120 dropped=0\nvalid=231088 pairs=59158528 dropped=0\nvalid=232648 pairs=59557888 dropped=0\nvalid=234208 pairs=59957248 dropped=0\nvalid=235768 pairs=60356608 dropped=0\nvalid=237328 pairs=60755968 dropped=0\nvalid=238896 pairs=61157376 dropped=0\nvalid=240456 pairs=61556736 dropped=0\nvalid=242016 pairs=61956096 dropped=0\nvalid=243576 pairs=62355456 dropped=0\nvalid=245137 pairs=62755074 dropped=0\nvalid=246704 pairs=63156224 dropped=0\nvalid=248264 pairs=63555584 dropped=0\nvalid=249824 pairs=63954944 dropped=0\nvalid=251384 pairs=64354304 dropped=0\nvalid=252946 pairs=64754180 dropped=0\nvalid=254512 pairs=65155072 dropped=0\nvalid=256072 pairs=65554432 dropped=0\nvalid=257632 pairs=65953792 dropped=0\nvalid=259192 pairs=66353152 dropped=0\nvalid=260757 pairs=66753802 dropped=0\nvalid=262320 pairs=67153920 dropped=0\nvalid=263880 pairs=67553280 dropped=0\nvalid=265440 pairs=67952640 dropped=0\nvalid=267000 pairs=68352000 dropped=0\nvalid=268566 pairs=68752908 dropped=0\nvalid=270128 pairs=69152768 dropped=0\nvalid=271688 pairs=69552128 dropped=0\nvalid=273248 pairs=69951488 dropped=0\nvalid=274808 pairs=70350848 dropped=0\nvalid=276376 pairs=70752256 dropped=0\nvalid=277936 pairs=71151616 dropped=0\nvalid=279496 pairs=71550976 dropped=0\nvalid=281056 pairs=71950336 dropped=0\nvalid=282616 pairs=72349696 dropped=0\nvalid=284184 pairs=72751104 dropped=0\nvalid=285744 pairs=73150464 dropped=0\nvalid=287304 pairs=73549824 dropped=0\nvalid=288864 pairs=73949184 dropped=0\nvalid=290425 pairs=74348802 dropped=0\nvalid=291992 pairs=74749952 dropped=0\nvalid=293552 pairs=75149312 dropped=0\nvalid=295112 pairs=75548672 dropped=0\nvalid=296672 pairs=75948032 dropped=0\nvalid=298239 pairs=76349198 dropped=0\nvalid=299800 pairs=76748800 dropped=0\nvalid=301360 pairs=77148160 dropped=0\nvalid=302920 pairs=77547520 dropped=0\nvalid=304480 pairs=77946880 dropped=0\nvalid=306045 pairs=78347530 dropped=0\nvalid=307608 pairs=78747648 dropped=0\nvalid=309168 pairs=79147008 dropped=0\nPC connected at seq=2419295\nvalid=310728 pairs=79546368 dropped=0\nvalid=312288 pairs=79945728 dropped=0\nV17 CPU runtime: CPU2 performance verified\nvalid=329002 pairs=93976720 dropped=0\nvalid=356368 pairs=117839872 dropped=0\nvalid=383676 pairs=141652448 dropped=0\nvalid=411114 pairs=165578384 dropped=0\nvalid=438484 pairs=189445024 dropped=0\nvalid=465814 pairs=213276784 dropped=0\nvalid=493220 pairs=237174816 dropped=0\nvalid=520590 pairs=261041456 dropped=0\nvalid=547962 pairs=284909840 dropped=0\nvalid=575272 pairs=308724160 dropped=0\nvalid=602704 pairs=332644864 dropped=0\nvalid=630036 pairs=356478368 dropped=0\nvalid=657440 pairs=380374656 dropped=0\nvalid=684814 pairs=404244784 dropped=0\nvalid=712184 pairs=428111424 dropped=0\nvalid=739478 pairs=451911792 dropped=0\nvalid=766826 pairs=475759248 dropped=0\nBatch2 integrity failure half=2 seq=2923677 kind=20 crc_received=6ffb56e5 crc_calculated=6ffb56e5 previous_seq=2923675\nBatch2 rejected frame (hex): 53435031040014009d9c2c00cc0300009b9c2c00000000000000000000000000e00300000000000037000000370000005b7024000000000001000000000000000000080143000000000000000600000000000000a00d00002800000028000000259c00001c710300dd030000666a030072c601000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e556fb6f\nUNO Q stream: 127.0.0.1:8766, SPI16 32 MHz, SCP1 dual ADC/control\nSPI ready: first verified frame\nPC connected at seq=547\nvalid=1536 pairs=393216 dropped=0\nPC closed or rejected; acquisition continues\nPC connected at seq=19869\nV17 CPU runtime: CPU2 performance verified\nvalid=11854 pairs=8754800 dropped=0\nvalid=39184 pairs=32586560 dropped=0\nBatch2 integrity failure half=2 seq=78461 kind=20 crc_received=9826f8fb crc_calculated=9826f8fb previous_seq=78459\nBatch2 rejected frame (hex): 53435031040014007d320100cc0300007b320100000000000000000000000000e0030000000000004e000000310000005b7024000000000001000000000000000000080143000000000000000400000000000000a00d00002800000028000000eb9b0000357003008b040000e8f50600583700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000fbf82698\nUNO Q stream: 127.0.0.1:8766, SPI16 32 MHz, SCP1 dual ADC/control\nSPI ready: first verified frame\nPC connected at seq=559\nvalid=1536 pairs=393216 dropped=0\nPC closed or rejected; acquisition continues\nvalid=3096 pairs=792576 dropped=0\nvalid=4656 pairs=1191936 dropped=0\nvalid=6224 pairs=1593344 dropped=0\nvalid=7784 pairs=1992704 dropped=0\nvalid=9344 pairs=2392064 dropped=0\nvalid=10904 pairs=2791424 dropped=0\nvalid=12469 pairs=3192074 dropped=0\nPC connected at seq=108111\nV17 CPU runtime: CPU2 performance verified\nvalid=16354 pairs=5705680 dropped=0\nvalid=43724 pairs=29572320 dropped=0\nvalid=71094 pairs=53438960 dropped=0\nvalid=98466 pairs=77307344 dropped=0\nvalid=125834 pairs=101172240 dropped=0\nvalid=153206 pairs=125040624 dropped=0\nvalid=180554 pairs=148888080 dropped=0\nBatch2 integrity failure half=1 seq=299788 kind=20 crc_received=4faab4d2 crc_calculated=4faab4d2 previous_seq=299787\nBatch2 rejected frame (hex): 53435031040014000c930400cc0300000b930400000000000000000000000000e00300000000000030000000300000005b7024006013cd090100000000000000680308014300000027b800000400000023b9b590a00d00002700000028000000139c0000c86d03006d0400006a5b04004fb80000967067807e5e7288786e858371747e796e858072899367879c677ca47773a289778d93767d968b7d9295847e848775819085849a747b9d6d68a3846999937b7d927d708684727f8b807a81856e77847571917a6a9271578d805482906962887b5e768f7c7080847a76827473847a6b90826691835e8691617f9a846f9293707690826f858b807b8d7d798a8475938e66939562779d6c6a93886b8290716f85816b7c8c8777858775737d6e818f6386a46f66a380668c9b79789a8472848d777d8b8b7a8a8d80828d7e819e818dab846fa18a6a88a68c7ba09b7b7492867f859184888f827f8c796e9a7f719e8d608e91666d97855f87906f62867b6872867673827370776e5e8f7d5c9194596f8f655b8484607c8c776383816d6e85827382868186836b968c5d81a46a679c83627c987173928a6f8186767185867888897f7f8c6e81936c7aa8816d9c8f656c997c6786987775837d757d877d84887f7a9171739572689a83618d92736b998b70869f84798d8a7776867a818a827f9b77659b825b92976b81957d678b8768758f7f748b8c7e74857e78848777937f5c8b8752789a6e6b8a865e738a6f698580717f83776c7f79717d87748689647f8c616f9a7a708d94706f8d7e69808a7a80868075838278829476829c747b9d7b759e87798d9a8175928a75889685848d89798283747d927579a17b6c9b82608d8c788497877a8f8a76808f807e878d80808a7f74918372a28e69928f647f8f7d798c89707f8473778a7f7c878b7b7c887b6a828366888f67819067738d7c71859074738577667a776c7581736a7f7d6179906776976f738f706a837a6b758a7571847b6a7c83757b91897787896b74967376a384779c8774888a7f81938a8392907a838c85838b928481908074987f6c9c8d70908f767f8a81788d8a7883877373807e737c8a7973897e63838562878a6a838b6c71837b6d828c7d7d8a7d757e7b747d8a7e72898a67828f6a82947581927974838375808c7e7d8781767b847c7b8d8a7a868b65748b647195726f8d796a7d806f7a867a738481727278766a7a85747a937171957368998772908c777a897a778a867f8a8d827d86887b8a9485849a857b9b89779f987e969b827890877788978e8a928a8181887a7e8b837790836a8a8366828b6a81917b6e7f7f6a75867e717f80746e7e736f817f6f84815f7d845b6f906d6f8a80697783d2b4aa4f"
+  },
+  "job": "/tmp/serialmonitor-v21-recovery-cb3e5a6a4b824a1892e4f1666763787b",
+  "verification": {
+    "profile": {
+      "schema": 1,
+      "identity": {
+        "board_serial": "1060031107",
+        "app": "scope-v21-main-1",
+        "firmware_sha256": "c345da959fb23d0ada62e05be7aae3a46c222bbf27643e6b43571e09d07834c7",
+        "relay_sha256": "9a05a8cd09f2c267a1dde79925fedd83652a49a56c9870c0e64ca84c470520e0"
+      },
+      "adc_bits": 14,
+      "adc_period": 25,
+      "generator": {
+        "wave": 0,
+        "enabled": 0,
+        "mode": 0,
+        "frequency": 2500,
+        "final_frequency": 2500,
+        "low": 0,
+        "high": 4095,
+        "duration": 1000,
+        "duration_us": 0,
+        "duty": 50
+      }
+    },
+    "wav": "IDLE",
+    "crc_errors": 0,
+    "hardware_restored": true,
+    "errors": [],
+    "recovery": {
+      "seconds": 10.026386322977487,
+      "samples": 401408,
+      "dropped": 0,
+      "fatal": 0,
+      "continuous": true
+    }
+  }
+}

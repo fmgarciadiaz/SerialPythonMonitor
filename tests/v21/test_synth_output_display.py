@@ -7,7 +7,7 @@ from unittest.mock import patch
 import numpy as np
 from PySide6 import QtWidgets
 from monitor.v21.app import SerialMonitorWindow
-from monitor.v21.synth_midi_display import MidiMiniPiano
+from monitor.v21.synth.synth_midi_display import MidiMiniPiano
 
 
 class SynthOutputDisplayTests(unittest.TestCase):
@@ -30,11 +30,11 @@ class SynthOutputDisplayTests(unittest.TestCase):
         self.assertIsNone(piano.last_note)
 
     def test_real_pcm_display_and_offset_reach_transport(self):
-        with patch('monitor.v21.app.usb_devices', return_value=[]):
+        with patch('monitor.v21.io.port_discovery.PortDiscovery.start'):
             window = SerialMonitorWindow()
         window.render_timer.stop()
         window._auto_apply_timer.stop()
-        panel = window.fm_panel
+        panel = window._ensure_fm_panel()
         requests = []
         window.serial_worker = NS(request_wav_levels=lambda *args: requests.append(args))
         now = time.monotonic()

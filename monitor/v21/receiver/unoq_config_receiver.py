@@ -386,7 +386,8 @@ class OutputReceiver:
                 del self.wav_inflight[value.request_id]
                 self.wav_pending = next(((rid,entry[0]) for rid,entry in self.wav_inflight.items()),None)
                 if (self._radio_chunk_ack_refresh and acknowledged_kind==13
-                        and self.wav_codes is not None and getattr(self.wav_codes,'radio_audio',False)
+                        and (getattr(self.wav_codes,'radio_audio',False)
+                             or getattr(self.wav_codes,'chunk_ack_refresh',False))
                         and self.wav_started and self.wav_rate==40000
                         and value.state==wav.State.PLAYING and not value.reason):
                     # A correlated CHUNK ACK already carries current DAC state.
@@ -681,6 +682,8 @@ class OutputReceiver:
                 raise ValueError('Detener el WAV actual antes de reproducir otro')
             if hasattr(codes,'prepare_audio'):codes.prepare_audio()
             self.wav_previous_levels = self.wav_levels
+            self.wav_chunk_points=(wav.PCM12_CHUNK if getattr(codes,'radio_audio',False)
+                and self.wav_status is not None and self.wav_status.pcm12_supported else wav.CHUNK)
             self.wav_rate = rate
             self.wav_codes = codes
             self.wav_session = self._id()
@@ -845,7 +848,7 @@ class OutputReceiver:
                 if start>=len(self.wav_codes):
                     if diagnostics is not None:diagnostics.blocked('source_exhausted')
                     break
-                if self.wav_chunk_points not in (240,wav.CHUNK):
+                if self.wav_chunk_points not in (240,wav.CHUNK,wav.PCM12_CHUNK):
                     raise ValueError('Tamaño de bloque WAV no soportado')
                 end=min(start+self.wav_chunk_points,len(self.wav_codes))
                 cpu_start=time.thread_time() if self.transport_trace is not None or self.child_stage_timing is not None else None
@@ -859,7 +862,10 @@ class OutputReceiver:
                 self._trace_transport('generate',began,time.monotonic(),cpu_seconds=(time.thread_time()-cpu_start) if cpu_start is not None else None,process_cpu_seconds=(time.process_time()-process_start) if process_start is not None else None)
                 if hasattr(self.wav_codes,'observe_transport'):
                     self.wav_codes.observe_transport('chunk_generation',time.monotonic()-began)
-                self._wav_send(wav.chunk(self._id(),self.wav_session,start,codes))
+                frame=(wav.chunk(self._id(),self.wav_session,start,codes,pcm12=True)
+                       if self.wav_chunk_points==wav.PCM12_CHUNK
+                       else wav.chunk(self._id(),self.wav_session,start,codes))
+                self._wav_send(frame)
                 if _flow_trace is not None:_flow_trace("pcm_child_sent",f"pcm:{getattr(self.wav_codes,'session',self.wav_session)}:{start}")
                 self.wav_next_offset=end
                 if interval:self.wav_chunk_tokens-=1

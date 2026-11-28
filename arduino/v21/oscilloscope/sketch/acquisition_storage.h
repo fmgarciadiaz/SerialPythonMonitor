@@ -6,7 +6,7 @@
 
 namespace scope_storage {
 constexpr unsigned slots = 4;
-constexpr unsigned max_slots = 16;
+constexpr unsigned max_slots = 40;
 struct SingleSample { uint16_t ch1; };
 struct Node {
     uint32_t index, timestamp;
@@ -17,6 +17,10 @@ struct FastSingleSamples {
     SingleSample samples[max_slots][3488U];
     Node nodes[max_slots];
 };
+struct HighSingleSamples {
+    SingleSample samples[16U][SCOPE_NATIVE_MAX_SINGLE];
+    Node nodes[16U];
+};
 struct SingleMemory {
     using Samples = SingleSample[max_slots * 3584U];
     alignas(32) uint16_t adc[SCOPE_NATIVE_MAX_SINGLE * 2U];
@@ -24,6 +28,7 @@ struct SingleMemory {
     union {
         Samples samples;
         FastSingleSamples fast;
+        HighSingleSamples high;
     };
 };
 static_assert(slots * SCOPE_NATIVE_MAX_SINGLE <=
@@ -65,12 +70,13 @@ struct Storage {
         if(active_slots==max_slots) {
             return memory.single.fast.nodes[index];
         }
+        if(active_slots==16U) return memory.single.high.nodes[index];
         return queue[index];
     }
     // Caller stops both DMA channels and the producer, and owns no borrowed
     // queue slot. Placement construction changes union lifetime, without heap.
     bool bind(bool compact_single,unsigned active_slots=slots,unsigned pairs=SCOPE_NATIVE_MAX_SINGLE) {
-        if(active_slots!=slots && active_slots!=max_slots) return false;
+        if(active_slots!=slots && active_slots!=max_slots && active_slots!=16U) return false;
         if(compact_single) {
             if(!pairs || pairs>SCOPE_NATIVE_MAX_SINGLE ||
                (active_slots==max_slots && pairs>3488U)) return false;
@@ -83,6 +89,12 @@ struct Storage {
                 for(unsigned i=0;i<max_slots;++i) {
                     fast->nodes[i].single_samples=fast->samples[i];
                     fast->nodes[i].samples=nullptr;
+                }
+            } else if(active_slots==16U) {
+                auto *high=new (&m->high) HighSingleSamples;
+                for(unsigned i=0;i<16U;++i) {
+                    high->nodes[i].single_samples=high->samples[i];
+                    high->nodes[i].samples=nullptr;
                 }
             } else {
                 // Taking pointers into an inactive anonymous-union array is

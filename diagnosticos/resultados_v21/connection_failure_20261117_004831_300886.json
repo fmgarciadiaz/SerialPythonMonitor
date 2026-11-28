@@ -1,0 +1,163 @@
+{
+  "error": "RuntimeError: El Q cerr\u00f3 el flujo.",
+  "monotonic": 1423341.686255872,
+  "bits": 8,
+  "rate": 2388059,
+  "pending_gui": 0,
+  "pending_gui_peak": 4,
+  "pending_dsp": 0,
+  "pending_dsp_peak": 1,
+  "retained_samples": 0,
+  "retained_seconds": 1.0408340855860843e-17,
+  "retained_bytes": 0,
+  "retained_batches": 0,
+  "delivery_limits": {
+    "samples": 1600000,
+    "seconds": 1.0,
+    "bytes": 67108864,
+    "batches": 256
+  },
+  "delivery_peaks": {
+    "samples": 204048,
+    "seconds": 0.08544510000000002,
+    "bytes": 5822752,
+    "batches": 4
+  },
+  "rf_pending_samples": 0,
+  "radio_enabled": true,
+  "receiver_failure_snapshot": {
+    "error": "El Q cerr\u00f3 el flujo.",
+    "monotonic_s": 1423341.49017318,
+    "wall_time_s": 1794887311.094778,
+    "retained_batches": [
+      {
+        "id": 1555,
+        "duration_s": 0.0182575
+      }
+    ],
+    "retained_duration_s": 0.0182575,
+    "buffered_samples": 13952,
+    "buffered_chunks": 16,
+    "buffered_duration_s": 0.0058424,
+    "pending_duration_s": 0.0240999,
+    "actual_rate": 2388059.7014925373,
+    "bits": 8,
+    "last_credit_monotonic_s": 1423341.471451913,
+    "last_credit_age_s": 0.018721266882494092,
+    "decoder": {
+      "sequence": 101537,
+      "previous_index": 29985463,
+      "previous_timestamp": 2009658610,
+      "pairs": 72766392,
+      "buffered_bytes": 0,
+      "status": {
+        "ack": 101534,
+        "rate": 2388059,
+        "bits": 8,
+        "dropped": 0,
+        "fatal": 0,
+        "epoch": 3,
+        "prepare_us": 78,
+        "check_us": 95,
+        "queue_slots": 32,
+        "node_pairs": 3488,
+        "queue": 31,
+        "queue_peak": 32,
+        "copy_ticks": 40059,
+        "poll_ticks": 215768,
+        "slack_ticks": 6307,
+        "send_ticks": 477043,
+        "produced": 8627
+      }
+    },
+    "pcm_transport": {
+      "pending": null,
+      "pending_age_ms": null,
+      "cached_samples": 0,
+      "roundtrip_max_ms": 28.636084869503975,
+      "stage_max_ms": {
+        "request_to_parent": 25.310355937108397,
+        "executor_wait": 1.7474270425736904,
+        "render": 0.41192304342985153,
+        "reply_to_child": 2.043528947979212
+      },
+      "last_reply_timing": {
+        "offset": 36960,
+        "accepted_at": 1423341.486365124,
+        "request_to_parent": 0.3930560778826475,
+        "executor_wait": 0.06964104250073433,
+        "render": 0.07531698793172836,
+        "reply_to_child": 0.6661538500338793
+      },
+      "delivery_max_ms": {
+        "socket_send": 0.17245812341570854,
+        "send_to_ack": 9.480657055974007,
+        "chunk_generation": 0.014754943549633026
+      },
+      "slow_delivery": []
+    }
+  },
+  "gui_thread_stack_at_notification": [
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v21/app.py\", line 7404, in <module>\n    main()\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v21/app.py\", line 7397, in main\n    try:code=app.exec()\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v21/app.py\", line 6248, in _render_with_diagnostics\n    try:self.render_frame()\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v21/app.py\", line 6942, in render_frame\n    self._render_mixed_temporal(active_columns,audio_names);return\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v21/app.py\", line 6821, in _render_mixed_temporal\n    selected=clock.window(a,b)\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v21/history.py\", line 41, in window\n    return np.concatenate((self.data[offset:],self.data[:n-first]))\n"
+  ],
+  "gui_thread_stack_at_failure": [
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v21/app.py\", line 7404, in <module>\n    main()\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v21/app.py\", line 7397, in main\n    try:code=app.exec()\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v21/app.py\", line 6248, in _render_with_diagnostics\n    try:self.render_frame()\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v21/app.py\", line 6942, in render_frame\n    self._render_mixed_temporal(active_columns,audio_names);return\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v21/app.py\", line 6821, in _render_mixed_temporal\n    selected=clock.window(a,b)\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v21/history.py\", line 41, in window\n    return np.concatenate((self.data[offset:],self.data[:n-first]))\n"
+  ],
+  "time": "2026-11-17T00:48:31.300782",
+  "radio_playing": true,
+  "us": false,
+  "scan_pending": false,
+  "multiscan_active": false,
+  "scan_status": "RADIO 40 kHz \u00b7 47465 muestras",
+  "a0_active": true,
+  "analysis_mode": 0,
+  "fft_mode": "Spectre",
+  "fft_size": "2048",
+  "heatmap_size": "2048",
+  "filter_source": "OFF",
+  "gui_delay_max_ms": 85.35399194806814,
+  "window_visible": true,
+  "window_minimized": false,
+  "wav_path": "",
+  "wav_rate": 40000,
+  "wav_preparing": false,
+  "wav_active": true,
+  "wav_dialog_open": false,
+  "slow_gui_callbacks": [
+    [
+      "render_frame",
+      1423184.7435192,
+      21.415835013613105
+    ],
+    [
+      "render_frame",
+      1423191.587262633,
+      20.149507094174623
+    ]
+  ],
+  "selected_columns": {
+    "CH1": true,
+    "CH2": false,
+    "FILTER": false,
+    "RADIO": true
+  },
+  "horizontal_samples": 537313,
+  "trigger_enabled": false,
+  "trigger_source": "CH1",
+  "detail": 100,
+  "trace_style": "R\u00e1pido",
+  "temporal_paint_ms": 3.804021200630814,
+  "temporal_paint_max_ms": 80.90162696316838,
+  "temporal_prepare_ms": 10.540362214669585,
+  "render_interval_ms": 32
+}

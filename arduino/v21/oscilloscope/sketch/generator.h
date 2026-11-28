@@ -34,6 +34,7 @@ static uint16_t value(uint8_t wave,uint32_t ph,uint16_t low,uint16_t high) {
     return low+uint16_t((uint32_t(high-low)*unit+32767)/65535);
 }
 static void tick(k_timer *) {
+    generator_hw::advance_slew();
     if(external_tick) { external_tick(); return; }
     if(!running) return;
     if(active.duration_us) {
@@ -65,7 +66,7 @@ static bool apply(const scope_gen::Config &c) {
     // Stop never rebuilds a waveform or stalls live ADC transport with table preparation.
     if(!c.enabled) {
         const unsigned key=irq_lock();running=false;
-        const bool ok=generator_hw::stop(0);
+        const bool ok=generator_hw::stop_smooth(0);
         if(ok)active=c;
         faulted=!ok;irq_unlock(key);return ok;
     }

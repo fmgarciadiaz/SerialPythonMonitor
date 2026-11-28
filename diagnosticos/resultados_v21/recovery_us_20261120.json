@@ -1,0 +1,779 @@
+{
+  "version": 21,
+  "action": "restart_same_working_pair",
+  "ok": true,
+  "recompiles_uploads_existing_sources": true,
+  "restores_failed_profile": false,
+  "baseline": {
+    "identity": {
+      "board_serial": "1060031107",
+      "app": "scope-v21-main-1",
+      "firmware_sha256": "fc740783029d61de44f687bd90b404c188be0f99c26656c099c2901793c27420",
+      "relay_sha256": "dff413bd27aea7e4993560cad3705f855b76320451ff005a2e0d2fac15919cf0"
+    },
+    "app_root": "/home/arduino/ArduinoApps/scope-v21",
+    "firmware": "/home/arduino/ArduinoApps/scope-v21/.cache/sketch/sketch.ino.bin",
+    "relay_binary": "/home/arduino/.cache/serialmonitor/v21-initial/relay/unoq_stream",
+    "app": {
+      "Id": "1680c96cf232846dbd0996f42a73db469f3cb8517e1ca68fdc151be5a49fcd4a",
+      "Created": "2026-11-18T20:24:28.776955205Z",
+      "Path": "/run.sh",
+      "Args": [],
+      "State": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 255,
+        "Error": "",
+        "StartedAt": "2026-11-18T21:31:05.599665603Z",
+        "FinishedAt": "2026-11-20T04:21:29.342207964Z"
+      },
+      "Image": "sha256:cb4b25a861ca0773d60ea7768beb057e747c2bdf349501619ca6437bcf7fce5a",
+      "ResolvConfPath": "/var/lib/docker/containers/1680c96cf232846dbd0996f42a73db469f3cb8517e1ca68fdc151be5a49fcd4a/resolv.conf",
+      "HostnamePath": "/var/lib/docker/containers/1680c96cf232846dbd0996f42a73db469f3cb8517e1ca68fdc151be5a49fcd4a/hostname",
+      "HostsPath": "/var/lib/docker/containers/1680c96cf232846dbd0996f42a73db469f3cb8517e1ca68fdc151be5a49fcd4a/hosts",
+      "LogPath": "/var/lib/docker/containers/1680c96cf232846dbd0996f42a73db469f3cb8517e1ca68fdc151be5a49fcd4a/1680c96cf232846dbd0996f42a73db469f3cb8517e1ca68fdc151be5a49fcd4a-json.log",
+      "Name": "/scope-v21-main-1",
+      "RestartCount": 0,
+      "Driver": "overlay2",
+      "Platform": "linux",
+      "MountLabel": "",
+      "ProcessLabel": "",
+      "AppArmorProfile": "",
+      "ExecIDs": null,
+      "HostConfig": {
+        "Binds": [
+          "/dev:/dev:rw",
+          "/home/arduino/ArduinoApps/scope-v21:/app:rw"
+        ],
+        "ContainerIDFile": "",
+        "LogConfig": {
+          "Type": "json-file",
+          "Config": {
+            "max-file": "2",
+            "max-size": "5m"
+          }
+        },
+        "NetworkMode": "scope-v21_default",
+        "PortBindings": {},
+        "RestartPolicy": {
+          "Name": "no",
+          "MaximumRetryCount": 0
+        },
+        "AutoRemove": false,
+        "VolumeDriver": "",
+        "VolumesFrom": null,
+        "ConsoleSize": [
+          0,
+          0
+        ],
+        "CapAdd": null,
+        "CapDrop": null,
+        "CgroupnsMode": "private",
+        "Dns": [],
+        "DnsOptions": [],
+        "DnsSearch": [],
+        "ExtraHosts": [
+          "msgpack-rpc-router:host-gateway"
+        ],
+        "GroupAdd": [
+          "44",
+          "29",
+          "991",
+          "20",
+          "110",
+          "1001"
+        ],
+        "IpcMode": "private",
+        "Cgroup": "",
+        "Links": null,
+        "OomScoreAdj": 0,
+        "PidMode": "",
+        "Privileged": false,
+        "PublishAllPorts": false,
+        "ReadonlyRootfs": false,
+        "SecurityOpt": null,
+        "UTSMode": "",
+        "UsernsMode": "",
+        "ShmSize": 67108864,
+        "Runtime": "runc",
+        "Isolation": "",
+        "CpuShares": 0,
+        "Memory": 0,
+        "NanoCpus": 0,
+        "CgroupParent": "",
+        "BlkioWeight": 0,
+        "BlkioWeightDevice": null,
+        "BlkioDeviceReadBps": null,
+        "BlkioDeviceWriteBps": null,
+        "BlkioDeviceReadIOps": null,
+        "BlkioDeviceWriteIOps": null,
+        "CpuPeriod": 0,
+        "CpuQuota": 0,
+        "CpuRealtimePeriod": 0,
+        "CpuRealtimeRuntime": 0,
+        "CpusetCpus": "",
+        "CpusetMems": "",
+        "Devices": null,
+        "DeviceCgroupRules": [
+          "c 226:* rmw",
+          "c 250:* rmw",
+          "c 504:* rmw",
+          "c 81:* rmw",
+          "c 116:* rmw",
+          "c 10:261 rmw"
+        ],
+        "DeviceRequests": null,
+        "MemoryReservation": 0,
+        "MemorySwap": 0,
+        "MemorySwappiness": null,
+        "OomKillDisable": null,
+        "PidsLimit": null,
+        "Ulimits": null,
+        "CpuCount": 0,
+        "CpuPercent": 0,
+        "IOMaximumIOps": 0,
+        "IOMaximumBandwidth": 0,
+        "Mounts": [
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led1_g",
+            "Target": "/dev/leds/builtin/led1_g",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led1_r",
+            "Target": "/dev/leds/builtin/led1_r",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/run/arduino-router.sock",
+            "Target": "/run/arduino-router.sock",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/var/run/arduino-router.sock",
+            "Target": "/var/run/arduino-router.sock",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led2_r",
+            "Target": "/dev/leds/builtin/led2_r",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/run/arduino-cloud-connector",
+            "Target": "/run/arduino-cloud-connector",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/run/udev",
+            "Target": "/run/udev",
+            "ReadOnly": true,
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/run/user/1000/pipewire-0",
+            "Target": "/run/user/1000/pipewire-0",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/sys/firmware/devicetree/base/model",
+            "Target": "/sys/firmware/devicetree/base/model",
+            "ReadOnly": true,
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led1_b",
+            "Target": "/dev/leds/builtin/led1_b",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led2_g",
+            "Target": "/dev/leds/builtin/led2_g",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/var/run/arduino-cloud-connector",
+            "Target": "/var/run/arduino-cloud-connector",
+            "BindOptions": {}
+          },
+          {
+            "Type": "bind",
+            "Source": "/dev/leds/builtin/led2_b",
+            "Target": "/dev/leds/builtin/led2_b",
+            "BindOptions": {}
+          }
+        ],
+        "MaskedPaths": [
+          "/proc/asound",
+          "/proc/acpi",
+          "/proc/kcore",
+          "/proc/keys",
+          "/proc/latency_stats",
+          "/proc/timer_list",
+          "/proc/timer_stats",
+          "/proc/sched_debug",
+          "/proc/scsi",
+          "/sys/firmware",
+          "/sys/devices/virtual/powercap"
+        ],
+        "ReadonlyPaths": [
+          "/proc/bus",
+          "/proc/fs",
+          "/proc/irq",
+          "/proc/sys",
+          "/proc/sysrq-trigger"
+        ]
+      },
+      "GraphDriver": {
+        "Data": {
+          "LowerDir": "/var/lib/docker/overlay2/9042c48df81872fe306c8f67645493f351ca065814fab8e05abdc265f964432c-init/diff:/var/lib/docker/overlay2/54dc7dc6075ba52f47075239415c325339d4d27ec04282598926fc64615c270f/diff:/var/lib/docker/overlay2/200af58df11641383662d5109d08403fa83619b0f65bb219519b7328e649b85a/diff:/var/lib/docker/overlay2/cb0e962099cb50a5e576a1337cfff8b3f7afbce9d2efe15e6b73027778f23ec3/diff:/var/lib/docker/overlay2/8b71a72d075fae588c0bfeaad56a8f25f71092339a57b6ac239f8a1b373f044c/diff:/var/lib/docker/overlay2/e74d8062e1dda90e0f6c7434d48873a32365ce9cb77cf7763c06aa02b637afc8/diff:/var/lib/docker/overlay2/979b57b01c829bb6153ed06f8743cbac1b714667d18fb5ab036207310ade5398/diff:/var/lib/docker/overlay2/5eb501f55698ba7627d0d6329d44aaf64cbfe60789ef8115b5e8b812562bbce7/diff:/var/lib/docker/overlay2/94213380e80843c57580845fdc4f258bf02ba7ab0201bba43daf5aa8f44229cd/diff:/var/lib/docker/overlay2/f8183e9fd363ac7bab793f32819bed79a563312256c01ed3a31ea4b2c1414a2a/diff:/var/lib/docker/overlay2/cab61d92de4921337e8bee430aac7dec6a281898e00b3c327f5f146b1d991664/diff:/var/lib/docker/overlay2/515462cf4f4c1d97ee16f1eca7ddb57ca36aaf3c051cf3ff445e73bf8083a470/diff:/var/lib/docker/overlay2/b8290e9f20037d42e96309bca96d2a600cab99c450bf9314aac332907626aaeb/diff:/var/lib/docker/overlay2/96f45e4a54d4766174eb0151dd8bbdd90235a1ca668aa81107d8b359a45dc77c/diff:/var/lib/docker/overlay2/d00db401cd597bee078dd7509312875c11a4099d4c250f1757a479ae99ad187a/diff:/var/lib/docker/overlay2/a38b4e0ba9ff538da86b9a72f0ad4c034ff59ef8441d58d4d69dd131ba31086a/diff:/var/lib/docker/overlay2/63c587ac49c453e013c36739d30c18bb5e3377fbd26a0e70526a3ebd3f489eb8/diff:/var/lib/docker/overlay2/39dc47f7a574b03a0443345084924e566d5e3a2db7ba08a14f59f1ee57c2d13b/diff:/var/lib/docker/overlay2/700788c83ea60b12e7aa712fc743f41c431c59cf15adaeef1aa1aa2dcbf3212a/diff:/var/lib/docker/overlay2/d2f171e603bcf1d818c77341e80a0bea0e23d71acdbbfe8fff294abbf01574b6/diff:/var/lib/docker/overlay2/09ef472a92a0705889be4aed58bb65fb48af654dc115ada00cd146e532b7ba2f/diff:/var/lib/docker/overlay2/d9d41335ddd1188035501cad761d124a3047227bcc397845402cbc9812e9e5ca/diff:/var/lib/docker/overlay2/3c79a76cc1f669fbf7603aa3054f7082c8ffcce0b5b8c30f2d1d647cde48d927/diff:/var/lib/docker/overlay2/7c967511f30e5f9871e84be2659c06ebaebf8add2c549606f1b4e53457e330bc/diff:/var/lib/docker/overlay2/1157bdfbb1ca40fbc53c9955191dbbc1a6ce8f9c818e78da04e89708c8f55092/diff:/var/lib/docker/overlay2/29211ad29f89b3050a0e3cee4f5ce55a1a54f52a830e33e551450403a4f21428/diff",
+          "MergedDir": "/var/lib/docker/overlay2/9042c48df81872fe306c8f67645493f351ca065814fab8e05abdc265f964432c/merged",
+          "UpperDir": "/var/lib/docker/overlay2/9042c48df81872fe306c8f67645493f351ca065814fab8e05abdc265f964432c/diff",
+          "WorkDir": "/var/lib/docker/overlay2/9042c48df81872fe306c8f67645493f351ca065814fab8e05abdc265f964432c/work"
+        },
+        "Name": "overlay2"
+      },
+      "Mounts": [
+        {
+          "Type": "bind",
+          "Source": "/run/user/1000/pipewire-0",
+          "Destination": "/run/user/1000/pipewire-0",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/var/run/arduino-cloud-connector",
+          "Destination": "/var/run/arduino-cloud-connector",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/home/arduino/ArduinoApps/scope-v21",
+          "Destination": "/app",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev/leds/builtin/led1_g",
+          "Destination": "/dev/leds/builtin/led1_g",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev/leds/builtin/led2_g",
+          "Destination": "/dev/leds/builtin/led2_g",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/run/udev",
+          "Destination": "/run/udev",
+          "Mode": "",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/var/run/arduino-router.sock",
+          "Destination": "/var/run/arduino-router.sock",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev/leds/builtin/led1_r",
+          "Destination": "/dev/leds/builtin/led1_r",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/sys/firmware/devicetree/base/model",
+          "Destination": "/sys/firmware/devicetree/base/model",
+          "Mode": "",
+          "RW": false,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev",
+          "Destination": "/dev",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev/leds/builtin/led1_b",
+          "Destination": "/dev/leds/builtin/led1_b",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/run/arduino-cloud-connector",
+          "Destination": "/run/arduino-cloud-connector",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/run/arduino-router.sock",
+          "Destination": "/run/arduino-router.sock",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev/leds/builtin/led2_b",
+          "Destination": "/dev/leds/builtin/led2_b",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev/leds/builtin/led2_r",
+          "Destination": "/dev/leds/builtin/led2_r",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        }
+      ],
+      "Config": {
+        "Hostname": "1680c96cf232",
+        "Domainname": "",
+        "User": "1000:1000",
+        "AttachStdin": false,
+        "AttachStdout": true,
+        "AttachStderr": true,
+        "Tty": false,
+        "OpenStdin": false,
+        "StdinOnce": false,
+        "Env": [
+          "MODELS_PATH=/var/lib/arduino-app-cli/models",
+          "HOST_IP=192.168.68.53",
+          "VIDEO_DEVICE=",
+          "XDG_RUNTIME_DIR=/run/user/1000",
+          "APP_HOME=/home/arduino/ArduinoApps/scope-v21",
+          "CONFIGURED_CARRIERS=",
+          "HOST_DSP_INSTALLATION_PATH=",
+          "BOARD_NAME=unoq",
+          "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305",
+          "PYTHON_VERSION=3.13.15",
+          "PYTHON_SHA256=1e66a7945a48390ee4c2a4268a0e4185884059a13c4aab6d148aa208deea4a76",
+          "UV_CONSTRAINT=/etc/uv-constraints.txt",
+          "PIP_CONSTRAINT=/etc/uv-constraints.txt",
+          "HOME=/home/app",
+          "USER=arduino",
+          "PIPEWIRE_REMOTE=/run/user/1000/pipewire-0"
+        ],
+        "Cmd": null,
+        "Image": "ghcr.io/arduino/app-bricks/python-apps-base:0.13.1",
+        "Volumes": null,
+        "WorkingDir": "/app",
+        "Entrypoint": [
+          "/run.sh"
+        ],
+        "OnBuild": null,
+        "Labels": {
+          "cc.arduino.app": "true",
+          "cc.arduino.app.main": "true",
+          "cc.arduino.app.path": "/home/arduino/ArduinoApps/scope-v21",
+          "com.docker.compose.config-hash": "cdcb5ad115e2123a31e7d9f3eed60b4fe9a7e9d917855a14e0c69833c3fcd298",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.depends_on": "",
+          "com.docker.compose.image": "sha256:cb4b25a861ca0773d60ea7768beb057e747c2bdf349501619ca6437bcf7fce5a",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "scope-v21",
+          "com.docker.compose.project.config_files": "/home/arduino/ArduinoApps/scope-v21/.cache/app-compose.yaml",
+          "com.docker.compose.project.working_dir": "/home/arduino/ArduinoApps/scope-v21/.cache",
+          "com.docker.compose.replace": "main-1",
+          "com.docker.compose.service": "main",
+          "com.docker.compose.version": "",
+          "org.opencontainers.image.created": "2026-09-29T13:20:54.761Z",
+          "org.opencontainers.image.description": "The code of the Arduino App Lab Bricks",
+          "org.opencontainers.image.licenses": "MPL-2.0",
+          "org.opencontainers.image.revision": "c261ddea2206fc35617db8725f9f96112ec4e3ed",
+          "org.opencontainers.image.source": "https://github.com/arduino/app-bricks-py",
+          "org.opencontainers.image.title": "app-bricks-py",
+          "org.opencontainers.image.url": "https://github.com/arduino/app-bricks-py",
+          "org.opencontainers.image.version": "0.13.1"
+        }
+      },
+      "NetworkSettings": {
+        "Bridge": "",
+        "SandboxID": "1fad7a3eca6e4a29c0825ffdd07f59a9d0f65e81694670a39ddf955aac292596",
+        "SandboxKey": "/var/run/docker/netns/1fad7a3eca6e",
+        "Ports": {},
+        "HairpinMode": false,
+        "LinkLocalIPv6Address": "",
+        "LinkLocalIPv6PrefixLen": 0,
+        "SecondaryIPAddresses": null,
+        "SecondaryIPv6Addresses": null,
+        "EndpointID": "",
+        "Gateway": "",
+        "GlobalIPv6Address": "",
+        "GlobalIPv6PrefixLen": 0,
+        "IPAddress": "",
+        "IPPrefixLen": 0,
+        "IPv6Gateway": "",
+        "MacAddress": "",
+        "Networks": {
+          "scope-v21_default": {
+            "IPAMConfig": null,
+            "Links": null,
+            "Aliases": [
+              "scope-v21-main-1",
+              "main"
+            ],
+            "MacAddress": "02:42:ac:19:00:02",
+            "NetworkID": "8037f2317b3f9b5b0273386fa10853d14b6d87de990b7e02b31fca5fb0fd0faa",
+            "EndpointID": "25c45b650d154784b7cde3ec171152a76ba852ba654a0293ebe97dc14c13c111",
+            "Gateway": "172.25.0.1",
+            "IPAddress": "172.25.0.2",
+            "IPPrefixLen": 16,
+            "IPv6Gateway": "",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "DriverOpts": null,
+            "DNSNames": [
+              "scope-v21-main-1",
+              "main",
+              "1680c96cf232"
+            ]
+          }
+        }
+      }
+    },
+    "relay": {
+      "Id": "0acf6be02d3e9fa63db8e3dbd4f60c597537d873183a36eafcf9b6c22ccee75f",
+      "Created": "2026-11-17T02:32:32.533080434Z",
+      "Path": "/work/unoq_stream",
+      "Args": [],
+      "State": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 1,
+        "Error": "",
+        "StartedAt": "2026-11-18T21:31:07.100473954Z",
+        "FinishedAt": "2026-11-18T21:32:01.082970568Z"
+      },
+      "Image": "sha256:22b878f2712b7b2fe0fddaa677393886045746819e127615cafca4c63b306015",
+      "ResolvConfPath": "/var/lib/docker/containers/0acf6be02d3e9fa63db8e3dbd4f60c597537d873183a36eafcf9b6c22ccee75f/resolv.conf",
+      "HostnamePath": "/var/lib/docker/containers/0acf6be02d3e9fa63db8e3dbd4f60c597537d873183a36eafcf9b6c22ccee75f/hostname",
+      "HostsPath": "/var/lib/docker/containers/0acf6be02d3e9fa63db8e3dbd4f60c597537d873183a36eafcf9b6c22ccee75f/hosts",
+      "LogPath": "/var/lib/docker/containers/0acf6be02d3e9fa63db8e3dbd4f60c597537d873183a36eafcf9b6c22ccee75f/0acf6be02d3e9fa63db8e3dbd4f60c597537d873183a36eafcf9b6c22ccee75f-json.log",
+      "Name": "/serialmonitor-usb-stream-v21",
+      "RestartCount": 0,
+      "Driver": "overlay2",
+      "Platform": "linux",
+      "MountLabel": "",
+      "ProcessLabel": "",
+      "AppArmorProfile": "",
+      "ExecIDs": null,
+      "HostConfig": {
+        "Binds": [
+          "/home/arduino/.cache/serialmonitor/v21-initial/relay/unoq_stream:/work/unoq_stream:ro"
+        ],
+        "ContainerIDFile": "",
+        "LogConfig": {
+          "Type": "json-file",
+          "Config": {
+            "max-file": "2",
+            "max-size": "10m"
+          }
+        },
+        "NetworkMode": "host",
+        "PortBindings": {},
+        "RestartPolicy": {
+          "Name": "no",
+          "MaximumRetryCount": 0
+        },
+        "AutoRemove": false,
+        "VolumeDriver": "",
+        "VolumesFrom": null,
+        "ConsoleSize": [
+          0,
+          0
+        ],
+        "CapAdd": [
+          "SYS_NICE"
+        ],
+        "CapDrop": null,
+        "CgroupnsMode": "private",
+        "Dns": [],
+        "DnsOptions": [],
+        "DnsSearch": [],
+        "ExtraHosts": null,
+        "GroupAdd": null,
+        "IpcMode": "private",
+        "Cgroup": "",
+        "Links": null,
+        "OomScoreAdj": 0,
+        "PidMode": "",
+        "Privileged": false,
+        "PublishAllPorts": false,
+        "ReadonlyRootfs": false,
+        "SecurityOpt": [
+          "no-new-privileges"
+        ],
+        "UTSMode": "",
+        "UsernsMode": "",
+        "ShmSize": 67108864,
+        "Runtime": "runc",
+        "Isolation": "",
+        "CpuShares": 0,
+        "Memory": 0,
+        "NanoCpus": 0,
+        "CgroupParent": "",
+        "BlkioWeight": 0,
+        "BlkioWeightDevice": [],
+        "BlkioDeviceReadBps": [],
+        "BlkioDeviceWriteBps": [],
+        "BlkioDeviceReadIOps": [],
+        "BlkioDeviceWriteIOps": [],
+        "CpuPeriod": 0,
+        "CpuQuota": 0,
+        "CpuRealtimePeriod": 0,
+        "CpuRealtimeRuntime": 0,
+        "CpusetCpus": "",
+        "CpusetMems": "",
+        "Devices": [
+          {
+            "PathOnHost": "/dev/spidev0.0",
+            "PathInContainer": "/dev/spidev0.0",
+            "CgroupPermissions": "rw"
+          },
+          {
+            "PathOnHost": "/dev/gpiochip1",
+            "PathInContainer": "/dev/gpiochip1",
+            "CgroupPermissions": "rw"
+          }
+        ],
+        "DeviceCgroupRules": null,
+        "DeviceRequests": null,
+        "MemoryReservation": 0,
+        "MemorySwap": 0,
+        "MemorySwappiness": null,
+        "OomKillDisable": null,
+        "PidsLimit": null,
+        "Ulimits": [],
+        "CpuCount": 0,
+        "CpuPercent": 0,
+        "IOMaximumIOps": 0,
+        "IOMaximumBandwidth": 0,
+        "Mounts": [
+          {
+            "Type": "bind",
+            "Source": "/sys/devices/system/cpu/cpufreq/policy0/scaling_governor",
+            "Target": "/scope_cpu_governor"
+          }
+        ],
+        "MaskedPaths": [
+          "/proc/asound",
+          "/proc/acpi",
+          "/proc/kcore",
+          "/proc/keys",
+          "/proc/latency_stats",
+          "/proc/timer_list",
+          "/proc/timer_stats",
+          "/proc/sched_debug",
+          "/proc/scsi",
+          "/sys/firmware",
+          "/sys/devices/virtual/powercap"
+        ],
+        "ReadonlyPaths": [
+          "/proc/bus",
+          "/proc/fs",
+          "/proc/irq",
+          "/proc/sys",
+          "/proc/sysrq-trigger"
+        ]
+      },
+      "GraphDriver": {
+        "Data": {
+          "LowerDir": "/var/lib/docker/overlay2/80dfeb776716056373b00602312bb477d85445550cfa1d4b06e6e0e805a47dd6-init/diff:/var/lib/docker/overlay2/d44c10d7f3ead90724c72f7b59db1512e64f2a7df254c38b0a86c7f767485af4/diff:/var/lib/docker/overlay2/fbc34bc221e04b5ec300aa2af7d1113138d9331a8c9e1d89e685345da8483f02/diff:/var/lib/docker/overlay2/22dae50a59d69cfcd7a9bf5471d26697b5e9eb5b5249260e017c0ebdbfa7022c/diff:/var/lib/docker/overlay2/3f556d3c5834855fe06f7d17e3771bc8b5733571ea3af4a763c9841c305517ce/diff:/var/lib/docker/overlay2/8b8ffc0ae644f215db80b120ae6a4dd2b451db561ad5ce3c1b3a63d78f1290a5/diff:/var/lib/docker/overlay2/d9250ffc65e0357bd8b627e189f80c1c86bda6054bd80ae5fac68dd67af5eda3/diff:/var/lib/docker/overlay2/0e975bc62dd242a25184e28a0c0c07c93eb61c837b0f2bed2349c9ba90459f98/diff:/var/lib/docker/overlay2/5840fe07acfc47093da5a207f61653bc8855698a5c64e3f43b55559d33a38e75/diff:/var/lib/docker/overlay2/d4eca522e87bb424e991078151b8d69b4c1ec82d8207f52723cdb0fa50b4499f/diff:/var/lib/docker/overlay2/9706038d1c56e15bfa24105999266de812a9e90d6fdb7fef6db36947e2f4ea8c/diff:/var/lib/docker/overlay2/8555706bd8a2795730097a13efd59e65d120d6f43fa6b1c3a84cb44857086794/diff:/var/lib/docker/overlay2/6f8d80193936dd5de18ad8ce45040037c8ee4a55f7161b1774571cb99d2a566b/diff:/var/lib/docker/overlay2/86881765be623495a3f84360b63ba1a9de5abf07d18e1645acacfb204baba2a7/diff:/var/lib/docker/overlay2/147ce11877e3feec47dc6a0eb9a33bba66f8a88234962b356f0417fa518aff26/diff:/var/lib/docker/overlay2/0f5fd448972f343b2ab00355bb731e47423e8b17bedb44f0957f135561a9d2d3/diff:/var/lib/docker/overlay2/21349ef42547f51c781667f043eb6c1f96e1ba5bf8d9f2229304945c6e85c0a4/diff:/var/lib/docker/overlay2/7f1de31fbf51e091b5491c782d1a15a21ee544e8a75e6bf05168799b14fe2fba/diff:/var/lib/docker/overlay2/e7083cf187ea0246e4ef20e4078298ba380f6ad9b359cd5de26cf77d3413c9d6/diff:/var/lib/docker/overlay2/1d76b401a8120586fc6361b49dbd20cd1502169bf00d4b97606ada324a4d918f/diff:/var/lib/docker/overlay2/31b156ca310f21dcd7c24962137e251580cb1cc2e25baa2da0b2db319c98eaf3/diff",
+          "MergedDir": "/var/lib/docker/overlay2/80dfeb776716056373b00602312bb477d85445550cfa1d4b06e6e0e805a47dd6/merged",
+          "UpperDir": "/var/lib/docker/overlay2/80dfeb776716056373b00602312bb477d85445550cfa1d4b06e6e0e805a47dd6/diff",
+          "WorkDir": "/var/lib/docker/overlay2/80dfeb776716056373b00602312bb477d85445550cfa1d4b06e6e0e805a47dd6/work"
+        },
+        "Name": "overlay2"
+      },
+      "Mounts": [
+        {
+          "Type": "bind",
+          "Source": "/sys/devices/system/cpu/cpufreq/policy0/scaling_governor",
+          "Destination": "/scope_cpu_governor",
+          "Mode": "",
+          "RW": true,
+          "Propagation": "rprivate"
+        },
+        {
+          "Type": "bind",
+          "Source": "/home/arduino/.cache/serialmonitor/v21-initial/relay/unoq_stream",
+          "Destination": "/work/unoq_stream",
+          "Mode": "ro",
+          "RW": false,
+          "Propagation": "rprivate"
+        }
+      ],
+      "Config": {
+        "Hostname": "arturino",
+        "Domainname": "",
+        "User": "0:0",
+        "AttachStdin": false,
+        "AttachStdout": false,
+        "AttachStderr": false,
+        "Tty": false,
+        "OpenStdin": false,
+        "StdinOnce": false,
+        "Env": [
+          "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305",
+          "PYTHON_VERSION=3.13.14",
+          "PYTHON_SHA256=639e43243c620a308f968213df9e00f2f8f62332f7adbaa7a7eeb9783057c690",
+          "UV_CONSTRAINT=/etc/uv-constraints.txt",
+          "PIP_CONSTRAINT=/etc/uv-constraints.txt",
+          "HOME=/home/app",
+          "USER=arduino",
+          "PIPEWIRE_REMOTE=/run/user/1000/pipewire-0"
+        ],
+        "Cmd": null,
+        "Image": "ghcr.io/arduino/app-bricks/python-apps-base:0.12.0",
+        "Volumes": null,
+        "WorkingDir": "/app",
+        "Entrypoint": [
+          "/work/unoq_stream"
+        ],
+        "OnBuild": null,
+        "Labels": {
+          "org.opencontainers.image.created": "2026-08-05T14:13:47.899Z",
+          "org.opencontainers.image.description": "The code of the Arduino App Lab Bricks",
+          "org.opencontainers.image.licenses": "MPL-2.0",
+          "org.opencontainers.image.revision": "7b1504fa79d6d05169aa286d53fe97c318499b2a",
+          "org.opencontainers.image.source": "https://github.com/arduino/app-bricks-py",
+          "org.opencontainers.image.title": "app-bricks-py",
+          "org.opencontainers.image.url": "https://github.com/arduino/app-bricks-py",
+          "org.opencontainers.image.version": "0.12.0"
+        }
+      },
+      "NetworkSettings": {
+        "Bridge": "",
+        "SandboxID": "f384abd0e124000872393b25187e7d6403bedc126d0212316e229aab988fff16",
+        "SandboxKey": "/var/run/docker/netns/default",
+        "Ports": {},
+        "HairpinMode": false,
+        "LinkLocalIPv6Address": "",
+        "LinkLocalIPv6PrefixLen": 0,
+        "SecondaryIPAddresses": null,
+        "SecondaryIPv6Addresses": null,
+        "EndpointID": "",
+        "Gateway": "",
+        "GlobalIPv6Address": "",
+        "GlobalIPv6PrefixLen": 0,
+        "IPAddress": "",
+        "IPPrefixLen": 0,
+        "IPv6Gateway": "",
+        "MacAddress": "",
+        "Networks": {
+          "host": {
+            "IPAMConfig": null,
+            "Links": null,
+            "Aliases": null,
+            "MacAddress": "",
+            "NetworkID": "f9da40f64b25bdd9167bd84f1c507b1245c4bef5d9a11bcfa3b83fa32c85aa64",
+            "EndpointID": "",
+            "Gateway": "",
+            "IPAddress": "",
+            "IPPrefixLen": 0,
+            "IPv6Gateway": "",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "DriverOpts": null,
+            "DNSNames": null
+          }
+        }
+      }
+    }
+  },
+  "before_logs": {
+    "app": "======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-18 20:24:32.398 INFO - [MainThread] App:  App started\n2026-11-18 20:42:37.046 INFO - [MainThread] App:  App is shutting down\n======== App shutdown completed =====================\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-18 20:42:48.214 INFO - [MainThread] App:  App started\n======== App shutdown completed =====================\n2026-11-18 21:30:56.246 INFO - [MainThread] App:  App is shutting down\n======== App is starting ============================\nScope V19: 2 x SCP1 V4/992, app experimental privada.\n2026-11-18 21:31:07.477 INFO - [MainThread] App:  App started",
+    "relay": "valid=182688 pairs=46768128 dropped=0\nvalid=184248 pairs=47167488 dropped=0\nvalid=185810 pairs=47567364 dropped=0\nvalid=187376 pairs=47968256 dropped=0\nvalid=188936 pairs=48367616 dropped=0\nvalid=190496 pairs=48766976 dropped=0\nvalid=192056 pairs=49166336 dropped=0\nvalid=193621 pairs=49566986 dropped=0\nvalid=195184 pairs=49967104 dropped=0\nvalid=196744 pairs=50366464 dropped=0\nvalid=198304 pairs=50765824 dropped=0\nvalid=199864 pairs=51165184 dropped=0\nvalid=201432 pairs=51566592 dropped=0\nvalid=202992 pairs=51965952 dropped=0\nvalid=204552 pairs=52365312 dropped=0\nvalid=206112 pairs=52764672 dropped=0\nvalid=207673 pairs=53164290 dropped=0\nvalid=209240 pairs=53565440 dropped=0\nvalid=210800 pairs=53964800 dropped=0\nvalid=212360 pairs=54364160 dropped=0\nvalid=213920 pairs=54763520 dropped=0\nvalid=215483 pairs=55163654 dropped=0\nvalid=217048 pairs=55564288 dropped=0\nvalid=218608 pairs=55963648 dropped=0\nvalid=220168 pairs=56363008 dropped=0\nvalid=221728 pairs=56762368 dropped=0\nvalid=223293 pairs=57163018 dropped=0\nvalid=224856 pairs=57563136 dropped=0\nvalid=226416 pairs=57962496 dropped=0\nvalid=227976 pairs=58361856 dropped=0\nvalid=229536 pairs=58761216 dropped=0\nvalid=231103 pairs=59162382 dropped=0\nvalid=232664 pairs=59561984 dropped=0\nvalid=234224 pairs=59961344 dropped=0\nvalid=235784 pairs=60360704 dropped=0\nvalid=237344 pairs=60760064 dropped=0\nvalid=238911 pairs=61161230 dropped=0\nvalid=240472 pairs=61560832 dropped=0\nvalid=242032 pairs=61960192 dropped=0\nvalid=243592 pairs=62359552 dropped=0\nvalid=245152 pairs=62758912 dropped=0\nvalid=246720 pairs=63160320 dropped=0\nvalid=248280 pairs=63559680 dropped=0\nvalid=249840 pairs=63959040 dropped=0\nvalid=251400 pairs=64358400 dropped=0\nvalid=252961 pairs=64758018 dropped=0\nvalid=254528 pairs=65159168 dropped=0\nvalid=256088 pairs=65558528 dropped=0\nvalid=257648 pairs=65957888 dropped=0\nvalid=259208 pairs=66357248 dropped=0\nvalid=260771 pairs=66757382 dropped=0\nvalid=262336 pairs=67158016 dropped=0\nvalid=263896 pairs=67557376 dropped=0\nvalid=265456 pairs=67956736 dropped=0\nvalid=267016 pairs=68356096 dropped=0\nvalid=268582 pairs=68757004 dropped=0\nvalid=270144 pairs=69156864 dropped=0\nvalid=271704 pairs=69556224 dropped=0\nvalid=273264 pairs=69955584 dropped=0\nvalid=274824 pairs=70354944 dropped=0\nvalid=276392 pairs=70756352 dropped=0\nvalid=277952 pairs=71155712 dropped=0\nvalid=279512 pairs=71555072 dropped=0\nvalid=281072 pairs=71954432 dropped=0\nvalid=282633 pairs=72354050 dropped=0\nvalid=284200 pairs=72755200 dropped=0\nvalid=285760 pairs=73154560 dropped=0\nvalid=287320 pairs=73553920 dropped=0\nvalid=288880 pairs=73953280 dropped=0\nvalid=290442 pairs=74353156 dropped=0\nvalid=292008 pairs=74754048 dropped=0\nvalid=293568 pairs=75153408 dropped=0\nvalid=295128 pairs=75552768 dropped=0\nvalid=296688 pairs=75952128 dropped=0\nvalid=298253 pairs=76352778 dropped=0\nvalid=299816 pairs=76752896 dropped=0\nvalid=301376 pairs=77152256 dropped=0\nvalid=302936 pairs=77551616 dropped=0\nvalid=304496 pairs=77950976 dropped=0\nvalid=306061 pairs=78351626 dropped=0\nvalid=307624 pairs=78751744 dropped=0\nvalid=309184 pairs=79151104 dropped=0\nvalid=310744 pairs=79550464 dropped=0\nvalid=312304 pairs=79949824 dropped=0\nvalid=313871 pairs=80350990 dropped=0\nvalid=315432 pairs=80750592 dropped=0\nvalid=316992 pairs=81149952 dropped=0\nvalid=318552 pairs=81549312 dropped=0\nvalid=320112 pairs=81948672 dropped=0\nvalid=321680 pairs=82350080 dropped=0\nvalid=323240 pairs=82749440 dropped=0\nvalid=324800 pairs=83148800 dropped=0\nvalid=326360 pairs=83548160 dropped=0\nvalid=327920 pairs=83947520 dropped=0\nvalid=329488 pairs=84348928 dropped=0\nvalid=331048 pairs=84748288 dropped=0\nvalid=332608 pairs=85147648 dropped=0\nvalid=334168 pairs=85547008 dropped=0\nvalid=335729 pairs=85946626 dropped=0\nvalid=337296 pairs=86347776 dropped=0\nvalid=338856 pairs=86747136 dropped=0\nvalid=340416 pairs=87146496 dropped=0\nvalid=341976 pairs=87545856 dropped=0\nvalid=343541 pairs=87946506 dropped=0\nvalid=345104 pairs=88346624 dropped=0\nvalid=346664 pairs=88745984 dropped=0\nvalid=348224 pairs=89145344 dropped=0\nvalid=349784 pairs=89544704 dropped=0\nvalid=351350 pairs=89945612 dropped=0\nvalid=352912 pairs=90345472 dropped=0\nvalid=354472 pairs=90744832 dropped=0\nvalid=356032 pairs=91144192 dropped=0\nvalid=357592 pairs=91543552 dropped=0\nvalid=359159 pairs=91944718 dropped=0\nvalid=360720 pairs=92344320 dropped=0\nvalid=362280 pairs=92743680 dropped=0\nvalid=363840 pairs=93143040 dropped=0\nvalid=365400 pairs=93542400 dropped=0\nvalid=366968 pairs=93943808 dropped=0\nvalid=368528 pairs=94343168 dropped=0\nvalid=370088 pairs=94742528 dropped=0\nvalid=371648 pairs=95141888 dropped=0\nvalid=373209 pairs=95541506 dropped=0\nvalid=374776 pairs=95942656 dropped=0\nvalid=376336 pairs=96342016 dropped=0\nvalid=377896 pairs=96741376 dropped=0\nvalid=379456 pairs=97140736 dropped=0\nvalid=381023 pairs=97541902 dropped=0\nvalid=382584 pairs=97941504 dropped=0\nvalid=384144 pairs=98340864 dropped=0\nvalid=385704 pairs=98740224 dropped=0\nvalid=387264 pairs=99139584 dropped=0\nvalid=388832 pairs=99540992 dropped=0\nvalid=390392 pairs=99940352 dropped=0\nvalid=391952 pairs=100339712 dropped=0\nvalid=393512 pairs=100739072 dropped=0\nvalid=395073 pairs=101138690 dropped=0\nvalid=396640 pairs=101539840 dropped=0\nvalid=398200 pairs=101939200 dropped=0\nvalid=399760 pairs=102338560 dropped=0\nvalid=401320 pairs=102737920 dropped=0\nvalid=402884 pairs=103138312 dropped=0\nvalid=404448 pairs=103538688 dropped=0\nvalid=406008 pairs=103938048 dropped=0\nvalid=407568 pairs=104337408 dropped=0\nvalid=409128 pairs=104736768 dropped=0\nvalid=410696 pairs=105138176 dropped=0\nvalid=412256 pairs=105537536 dropped=0\nvalid=413816 pairs=105936896 dropped=0\nvalid=415376 pairs=106336256 dropped=0\nvalid=416936 pairs=106735616 dropped=0\nvalid=418504 pairs=107137024 dropped=0\nvalid=420064 pairs=107536384 dropped=0\nvalid=421624 pairs=107935744 dropped=0\nvalid=423184 pairs=108335104 dropped=0\nvalid=424748 pairs=108735496 dropped=0\nvalid=426312 pairs=109135872 dropped=0\nvalid=427872 pairs=109535232 dropped=0\nvalid=429432 pairs=109934592 dropped=0\nvalid=430992 pairs=110333952 dropped=0\nvalid=432560 pairs=110735360 dropped=0\nvalid=434120 pairs=111134720 dropped=0\nvalid=435680 pairs=111534080 dropped=0\nvalid=437240 pairs=111933440 dropped=0\nvalid=438800 pairs=112332800 dropped=0\nvalid=440368 pairs=112734208 dropped=0\nvalid=441928 pairs=113133568 dropped=0\nvalid=443488 pairs=113532928 dropped=0\nvalid=445048 pairs=113932288 dropped=0\nPC connected at seq=3485543\nvalid=446610 pairs=114332164 dropped=0\nV17 CPU runtime: CPU2 performance verified\nV16 transport: SPI 38 MHz, FIFO10 (policy=1 priority=10), READY spin50us\nvalid=456448 pairs=120752880 dropped=0\nV17 CPU runtime: original CPU policy restored\nV16 transport: SPI 32 MHz, normal (policy=0 priority=0), READY poll\nV17 CPU runtime: CPU2 performance verified\nV16 transport: SPI 38 MHz, FIFO10 (policy=1 priority=10), READY spin50us\nV17 CPU runtime: original CPU policy restored\nV16 transport: SPI 32 MHz, normal (policy=0 priority=0), READY poll\nV16 transport: SPI 38 MHz, FIFO10 (policy=1 priority=10), READY spin50us\nV16 transport: SPI 32 MHz, normal (policy=0 priority=0), READY poll\nV17 CPU runtime: CPU2 performance verified\nV16 transport: SPI 38 MHz, FIFO10 (policy=1 priority=10), READY spin50us\nBatch2 integrity failure half=2 seq=3506769 kind=20 crc_received=dd802b92 crc_calculated=dd802b92 previous_seq=3506767\nBatch2 rejected frame (hex): 534350310400140051823500cc0300004f823500000000000000000000000000e0030000000000006e000000300000009cb0140048c906000100000000000000b8020a01760000004f00000012000000926e2a03c01500000400000004000000fff00000f9aa03003f6f06003f6b0b00540000006541f4134b512524964d462175525d1ad155d15cf99c2590524ecdc4d2503c21e592421ad993934c881945184b4f55055356493105554f52fd54154e499134555036f17495464bc90455593139d5d0590ab945cf5b20fd5492591bc9258f4508f9a39547aa3d94993a971554184a6d9df4974c6e0995d3561df9d51162e9984610602699a5935c20a525d3594e1d15564e5b51c457466f2934d2424341a4d75079bda4154b59919495534599a5d44f55f9c4935425f575d160f83866d06006ddf5d2521fed855357489104d74586b9d3583695b1a2d53643dd73194d6cbd64145630d93510610095a60e66ffaca5915e0fa9e5d04f51f584954468d5c458418565c4554c5dc164964b58c554d54e22296411470ec565d55759cd44945136c145d2580c69e5d05e174145d25438cda590553a2d551546753164183e9fbd63d8437bbdf4564176c9b45552dfdc74ce5f0bfd6610640a1136545f16bd5592594ec134d543774524d9458ae9b3554d3ad5f4544964bdb4d34e335d55525926a565115460a974123f110195d26055f185135c2c717553524a8525535d2c11d5144d6c9da4d73d6f09f4d7434591545646804dc4554e1e69351062f1f8a54e6600e1748e4a0869a5935d42699515466b31c45844a219f4d64d50219515495b9db415504955a5135636e535515523196594501c4d9551582091255355fb545411423841855560453db5d44e857514d73a75f543d94755a584145380e974d54c37c5d5d15cfe0426ce66041566925837ddc551531531f59442225973953da9b14499476bf1a41647655d6417515405c513562bd555905e153185145b424575d15e3a99959153337db5944d5ca9b4d4523c0d65953e4e9d9394368acdc4184a57b9c454527289b455493b7d95515ceb2c76cf69f91c76115b2aad95d15c10f194144c6b31f41844adc1f3d83f869d7495323dade3545157f11593662a51c6d06203c90513541e8925915a187dc5d34e3fa944164a7f49b4555133f944954e61450417486e413497435ee97452422e25c4d45468d1551262173d768f66e66c36515d14e9a5515f0b2d0513447f0d64da36ad4dd39b3d7fade315447631a4964b4369c51160f428360b60afc445d05f53cd95d2583ca1c5555655c5d4154d837d4456454c5175164d5d9d44174c6f7564d5435af13414533aa1a4974c4cede4d25b07d155ca56bf205610650000922b80dd\nUNO Q stream: 127.0.0.1:8766, SPI16 32 MHz, SCP1 dual ADC/control\nSPI ready: first verified frame\nPC connected at seq=537\nvalid=1536 pairs=393216 dropped=0\nPC closed or rejected; acquisition continues\nvalid=3096 pairs=792576 dropped=0\nPC connected at seq=29251\nV17 CPU runtime: CPU2 performance verified\nV16 transport: SPI 38 MHz, FIFO10 (policy=1 priority=10), READY spin50us\nvalid=14890 pairs=8705520 dropped=0\nvalid=34360 pairs=22256640 dropped=0\nvalid=53830 pairs=35807760 dropped=0\nBatch2 integrity failure half=1 seq=88492 kind=20 crc_received=6caf944b crc_calculated=6caf944b previous_seq=88491\nBatch2 rejected frame (hex): 5343503104001400ac590100cc030000ab590100000000000000000000000000e00300000000000069000000380000009cb01400006b65020100000000000000b8020a0176000000341c0000040000008df9c81ac0150000030000000400000063f400003eb5030092690600429e0f00381c00003bdee62272593a27a46e5cde972579234627218aefa518db87df09391c8eabe5289c8cdd4d189b88012af81f72ffa547a172e9e1e6df7517b6f7216c313ea76274ea8db7e077166a57e07f0d32381f7ac091081f9903d6281e91d4fde85b87af4d581d80c86d27a26f308a162167049246246a358e566376130ad79f7edab9d81c8cd7b1d81d97d8f5c85a91e849c99d92e58118627a1ab277628668b2c8a67d509ad7647545d276a1831d7e28a07d1dfeb79f7edde5571d8ae5f568598cc48978dd7db975081f8edd99d89d85f3f567e1682c1697647d321a67a47367b2f6616a2c1a88a588f545a9dd98d7a9a81a8fd68d099b8a7f9558dc90ab5df7e0734bf216e16616f60623691c5ec6a2754292e69f73db2da85d7dd201581f86e415f81d84f99de81b8bc975e8e085109a985e90d28de85b85dc6d686074295a26e26f14e6e6e1643a4ef6a16326d666e371ef4d28da8c9b09195b95a0ed895c9ec285495c90c9591862775f5a97667d498e26a46f6666b7a6876c32586586f66d381b8cf1edb8de87efa9c8de7cc4e5475d91dc31885f7f17fa579d7ed24dd821902272e81e7a25d6f69f713872e8e67b634a6725722ae2862277242e299e8da9d9285d90b125099a9aaf1589d9849f39e8de6b208646636d2e36a6615649aa66a468fd51766275ea25d89b8ccba948dd87c4f5a89d8cbb39f85b97eb51f85f761c2248a081d5c927218a1d1a68e077289ef6616d13e247e06ede059660761de6f69e70f571d8dc94bd2918db87e859599c97abedf81a8ce7f1e8a078514227e67f71cee7636958564727774c22f7a47441aab99f91ba75685e910256a9dc8ec3f5a81c8cad85c8de781bc267e07c11aac79f70228ea8e57e22b6e6a5782bf207a07d280ee8e47c25f257a380e2d9f75c9cd7ad585a7cca51196094bf55689d87e259181c7511a2066263f5b9e623721f3276a16f1bd646a06adb4568dd94c9c9e79b89eb91c85989c6d1c85e8dbcc5d89f852f5a4720813416a89d68de8d17228918bad6217420f2d75d78f791e71f6fd149f7de7be649c79c89ef71885e7be421881d8ed4e1e89c8beaf9489f86368ae7e376376208637c475a47247340e6f7e473f1c1379d961aa229e18be125f95e95e395e8dc87d43dc81b77324e37237219e6f761751992d7e1793a6638657a0796a8a08be5f117e184314e2862801732c8df83b665a89e8400004b94af6c"
+  },
+  "job": "/tmp/serialmonitor-v21-recovery-6dd0e6ddc09b460cbf1e9639133405d4",
+  "verification": {
+    "profile": {
+      "schema": 1,
+      "identity": {
+        "board_serial": "1060031107",
+        "app": "scope-v21-main-1",
+        "firmware_sha256": "fc740783029d61de44f687bd90b404c188be0f99c26656c099c2901793c27420",
+        "relay_sha256": "dff413bd27aea7e4993560cad3705f855b76320451ff005a2e0d2fac15919cf0"
+      },
+      "adc_bits": 14,
+      "adc_period": 25,
+      "generator": {
+        "wave": 0,
+        "enabled": 0,
+        "mode": 0,
+        "frequency": 2500,
+        "final_frequency": 2500,
+        "low": 0,
+        "high": 4095,
+        "duration": 1000,
+        "duration_us": 0,
+        "duty": 50
+      }
+    },
+    "wav": "IDLE",
+    "crc_errors": 0,
+    "hardware_restored": true,
+    "errors": [],
+    "recovery": {
+      "seconds": 10.025187437997374,
+      "samples": 401408,
+      "dropped": 0,
+      "fatal": 0,
+      "continuous": true
+    }
+  }
+}

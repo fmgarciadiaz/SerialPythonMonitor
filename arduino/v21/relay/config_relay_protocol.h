@@ -80,7 +80,7 @@ static bool dual_feed(DualChecker *d,const uint8_t *p) {
     if(kind==12) {
         uint32_t rid=get32(p+16),accepted=get32(p+28),played=get32(p+32),total=get32(p+36);
         if(rid<UINT32_C(0x80000000) || rid==UINT32_MAX || p[24]>5 || p[25]>4 || get16(p+26)>(get32(p+48)?get32(p+48):16U) ||
-           (get32(p+48)!=0 && get32(p+48)!=16 && get32(p+48)!=30) ||
+           (get32(p+48)!=0 && get32(p+48)!=16 && get32(p+48)!=30 && get32(p+48)!=22) ||
            played>accepted || accepted>total || (get32(p+40)!=20000 && get32(p+40)!=40000 && get32(p+40)!=50000) || get32(p+44)!=7) return false;
         for(unsigned i=52;i<988;++i) if(p[i]) return false;
         return true;
@@ -187,9 +187,11 @@ static bool dual_command(const uint8_t *p) {
         if(kind==11) { if(p[20]>3 || p[21] || p[22] || p[23]) return false; if(p[20]==1) { uint32_t rate=get32(p+28); if(rate && rate!=20000 && rate!=40000 && rate!=50000) return false; end=32; } }
         else {
             unsigned count=get16(p+24);
-            if(!count || count>480 || p[26] || p[27]) return false;
-            end+=count*2;
-            for(unsigned i=28;i<end;i+=2) if(get16(p+i)>4095) return false;
+            const bool packed12=p[26]==1;
+            if(!count || p[26]>1 || p[27] || count>(packed12?640U:480U)) return false;
+            end+=packed12?(count*12+7)/8:count*2;
+            if(packed12 && (count&1U) && (p[end-1]&0xf0U)) return false;
+            if(!packed12) for(unsigned i=28;i<end;i+=2) if(get16(p+i)>4095) return false;
         }
         for(unsigned i=end;i<988;++i) if(p[i]) return false;
     } else if(kind==8 || kind==10) {

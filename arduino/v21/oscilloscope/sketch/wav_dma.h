@@ -2,6 +2,8 @@
 #include "wav_queue.h"
 #include "wav_storage.h"
 #include "pcm_copy.h"
+#include "current_index.h"
+#include "pcm12.h"
 namespace wav_hw {
 static LL_DMA_LinkNodeTypeDef nodes[scope_wav::SLOTS+1] __attribute__((aligned(1024)));
 static_assert(sizeof(nodes)<=1024,"DAC linked-list nodes share a 64-KiB base");
@@ -27,7 +29,7 @@ SCOPE_WAV_FAST static void descriptor(unsigned slot,bool guard,unsigned count=1,
     cache_flush_invalidate(&nodes[slot],sizeof(nodes[slot]));
 }
 static bool prepare() {
-    if(!generator_hw::stop(2048)) return false;
+    if(!generator_hw::stop_smooth(2048)) return false;
     const uintptr_t first=reinterpret_cast<uintptr_t>(&nodes[0]);
     const uintptr_t last=reinterpret_cast<uintptr_t>(&nodes[scope_wav::SLOTS]);
     // GPDMA linked-list addresses have one shared 64-KiB base.
@@ -37,8 +39,9 @@ static bool prepare() {
     for(unsigned i=0;i<=scope_wav::SLOTS;++i) descriptor(i,true);
     return true;
 }
-SCOPE_WAV_FAST static void publish(unsigned slot,const uint8_t *p,unsigned count,bool final) {
-    scope_wav_copy::copy_codes(data+slot*scope_wav::POINTS,p,count);
+SCOPE_WAV_FAST static void publish(unsigned slot,const uint8_t *p,unsigned count,bool final,bool packed12=false) {
+    if(packed12) scope_pcm12::unpack(data+slot*scope_wav::POINTS,p,count,scope_pcm12::bytes(count));
+    else scope_wav_copy::copy_codes(data+slot*scope_wav::POINTS,p,count);
     cache_flush_invalidate(data+slot*scope_wav::POINTS,scope_wav::POINTS*sizeof(uint16_t));
     descriptor(slot,false,count,final);
     __DSB();
@@ -62,16 +65,14 @@ static bool start(unsigned head,uint32_t rate=scope_wav::active_rate) {
 // linked-list load and prove which buffer is still owned by DMA. Never infer it
 // solely from a TC flag (the acquisition driver's shared IRQ may clear flags).
 SCOPE_WAV_FAST static int current() {
+    static_assert(scope_wav::SLOTS == wav_current_candidate::slots);
+    static_assert(scope_wav::POINTS == wav_current_candidate::points);
     const uint32_t address=GPDMA1_Channel4->CSAR;
     const uint32_t remaining=GPDMA1_Channel4->CBR1 & DMA_CBR1_BNDT;
-    if(address==reinterpret_cast<uint32_t>(&neutral)) return -2;
-    for(unsigned i=0;i<scope_wav::SLOTS;++i) {
-        const uint32_t begin=reinterpret_cast<uint32_t>(data+i*scope_wav::POINTS);
-        if(address>=begin && address<begin+scope_wav::POINTS*sizeof(uint16_t) &&
-           remaining<=scope_wav::POINTS*sizeof(uint16_t) && (address-begin)%sizeof(uint16_t)==0 &&
-           address-begin+remaining==nodes[i].LinkRegisters[2]) return int(i);
-    }
-    return -1;
+    return wav_current_candidate::current(
+        address, remaining, reinterpret_cast<uint32_t>(data),
+        reinterpret_cast<uint32_t>(&neutral),
+        [](unsigned slot) -> uint32_t { return nodes[slot].LinkRegisters[2]; });
 }
 static void clear_underrun() { generator_hw::dac()->SR=DAC_SR_DMAUDR1; }
 static bool errors() {

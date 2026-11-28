@@ -4,7 +4,7 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 
-from monitor.v21.spectrum import SpectralDisplay
+from monitor.v21.analysis.spectrum import SpectralDisplay
 
 
 class LogAxisCacheTest(unittest.TestCase):
@@ -21,7 +21,7 @@ class LogAxisCacheTest(unittest.TestCase):
             plots=[SimpleNamespace(getViewBox=lambda: view)], curves=[curve])
         redraw = lambda: SpectralDisplay._redraw_fft_trace(display, 0)
         original_log10 = np.log10
-        with patch('monitor.v21.spectrum.np.log10', wraps=original_log10) as log10:
+        with patch('monitor.v21.analysis.spectrum.np.log10', wraps=original_log10) as log10:
             redraw()
             first_axis = display._fft_log_axes[0][1]
             redraw()

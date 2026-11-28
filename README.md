@@ -39,8 +39,8 @@ validación física. [Arquitectura del sistema](docs/ARQUITECTURA.md) ·
 
 Conectá la entrada de un circuito y observá su voltaje a lo largo del tiempo. Escalas, posición, trigger y captura SINGLE ayudan a detenerte en la forma de onda que querés estudiar.
 
-Muestreo de hasta **2,22 MS/s en CH1 a 8 bits**, como opción experimental.
-[Tasas y alcance de las pruebas](docs/V20_222MSPS_20261107.md).
+El selector ofrece hasta **2,50 MS/s en CH1 a 8 bits** en los perfiles de desarrollo. A esa tasa, Generador Radio admite salida de 20 kHz. La holgura sostenida sigue en evaluación.
+[Tasas y alcance de las pruebas](docs/V21_MARGEN_ACTUAL.md).
 
 [Controles y detalles de V(t)](docs/GUIA_FUNCIONES.md#vt).
 
@@ -92,7 +92,7 @@ Aplicá una señal conocida y compará la entrada con la salida del circuito. Bo
 
 [Ver imagen estática](assets/monitor_generator.png).
 
-Elegí una forma de onda y enviála por A0 para probar el circuito: seno, cuadrada, triángulo o rampa. También podés recorrer frecuencias o aplicar un pulso.
+Enviá un seno, una cuadrada, un triángulo o una rampa por A0. Podés recorrer un rango de frecuencias con un barrido o aplicar un pulso para observar cómo responde el circuito.
 
 [Controles y detalles de Generador](docs/GUIA_FUNCIONES.md#generador).
 
@@ -118,7 +118,7 @@ Guardá las dos entradas como archivo de audio o reproducí un WAV por A0. Eleg�
 
 [Ver imagen estática](assets/monitor_synth.png).
 
-Tocá desde MIDI o Play con un sintetizador de varias voces. Partí de ondas y presets, ajustá la modulación FM o explorá los modelos de guitarra y piano virtual.
+Tocá desde el teclado en pantalla o conectá un controlador MIDI. Elegí un preset, ajustá la modulación FM o explorá los modelos físicos de guitarra y piano. La salida A0 admite hasta **20 voces a 40 kHz** o **25 a 20 kHz**.
 
 [Controles y detalles de Synth](docs/GUIA_FUNCIONES.md#synth).
 
@@ -157,10 +157,9 @@ Compará una entrada con su versión filtrada y elegí qué canal o audio proces
 
 ## Cómo trabajan juntas las tres partes
 
-El monitor de la computadora presenta las señales y ofrece los controles de
-análisis, grabación y generación. El microcontrolador del UNO Q mide las
-entradas A2 y A3 y produce la salida A0. Entre ellos, el sistema Linux del Q y
-su programa de enlace llevan las muestras y las órdenes.
+- **Monitor en la computadora.** Dibuja las señales y permite analizarlas, grabarlas o configurar una salida.
+- **Scope en el microcontrolador del UNO Q.** Temporizadores y DMA sostienen la adquisición de A2 y A3 y la generación por A0.
+- **Relay en Linux, dentro del UNO Q.** Lleva las muestras al monitor y devuelve al microcontrolador los controles y bloques de audio.
 
 Conectá las masas y llevá la señal que querés observar a A2/CH1; A3/CH2 sirve
 como segundo canal. A0 es la salida del generador. Las entradas y la salida
@@ -175,13 +174,13 @@ comparten el rango nominal de 0 a 3,3 V.
 Se requiere Python 3.13 y Conda. Desde la raíz del repositorio:
 
 ```sh
-conda env create -f monitor/v20/environment.yml
+conda env create -f monitor/v21/environment.yml
 conda activate Python_3_13_DataScience
-python -m monitor.v20 --gui
+python -m monitor.v21 --gui
 ```
 
-La pareja estable es V20. La nueva [V21 de desarrollo](monitor/v21/README.md) permite probar la interfaz mientras se prepara su pareja independiente para el Q. Demo permite recorrer la interfaz sin conectar una placa. Para usar el UNO Q,
-consultá la [guía de conexión y preparación](monitor/v20/README.md) y la
+La [pareja de trabajo](monitor/v21/README.md) integra monitor, firmware y relay, con las tasas más altas aún en evaluación experimental. Demo permite recorrer la interfaz sin conectar una placa. Para usar el UNO Q,
+consultá la [guía de conexión y preparación](monitor/v21/README.md) y la
 [documentación de versiones y respaldos](docs/VERSIONES.md). Las tasas y modos
 dependen de la configuración y de la evidencia disponible; las capturas de esta
 página son sintéticas.
@@ -211,7 +210,8 @@ Los entornos locales y cachés no forman parte de las fuentes.
 
 [Índice técnico](docs/README.md) · [Plan de trabajo](Plan%20de%20trabajo.md) ·
 [Continuación](%23%20Continuar%20desde%20donde%20quedaste.md) ·
-[Validación y límites](docs/VALIDACION_CIERRE.md) · [Ensayos WAV](docs/WAV_TASAS.md).
+[Validación y límites](docs/VALIDACION_CIERRE.md) · [Ensayos WAV](docs/WAV_TASAS.md) ·
+[Plan de revisión V21](docs/V21_PLAN_REVISION.md).
 
 ## Versiones y documentación
 

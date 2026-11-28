@@ -102,7 +102,7 @@ class ProductionBackend:
 
     @contextmanager
     def owner(self):
-        from monitor.v21.board_owner import board_owner
+        from monitor.v21.q_support.board_owner import board_owner
         with board_owner(self._board().serial, 'Scope V21 production update'):
             yield
 
@@ -318,7 +318,7 @@ class ProductionBackend:
                     archive_manifest_sha256=self.archive_hash)
 
     def prepare(self, acceptance, baseline):
-        from monitor.v21.relay_identity import relay_sources
+        from monitor.v21.q_support.relay_identity import relay_sources
         if baseline:
             self._require_stopped_original()
         else:

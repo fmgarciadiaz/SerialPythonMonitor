@@ -1,0 +1,109 @@
+"""Compile the isolated candidate, without changing the installed V21 sources."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import tempfile
+
+from monitor.v21.q_support.board_owner import board_owner
+from monitor.v21.q_support.board import Board, source_files
+from monitor.v21.q_support.recovery import RecoveryBackend
+from experiments.v21.node_prefetch.stage import candidate, deferred_candidate, scratch_only_candidate
+from experiments.v21.node_prefetch.rate2424_stage import candidate as rate_candidate
+from experiments.v21.node_prefetch.high_bits_stage import candidate as high_bits_candidate
+from experiments.v21.node_prefetch.new_high_stage import candidate as new_high_candidate
+from experiments.v21.node_prefetch.queue16_high_stage import candidate as queue16_candidate
+from experiments.v21.node_prefetch.queue16_high_stage import faster_candidate
+from experiments.v21.node_prefetch.extreme8_stage import candidate as extreme8_candidate
+from experiments.v21.node_prefetch.extreme8_stage import acquisition_diagnostic, diagnostic as extreme8_diagnostic
+from experiments.v21.node_prefetch.extreme8_stage import priority_diagnostic as extreme8_priority
+from experiments.v21.node_prefetch.extreme8_stage import priority_candidate as extreme8_priority_clean
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, required=True)
+    variants = parser.add_mutually_exclusive_group()
+    variants.add_argument('--deferred-scratch', action='store_true')
+    variants.add_argument('--scratch-only', action='store_true')
+    variants.add_argument('--rate2424', action='store_true')
+    variants.add_argument('--high-bits', action='store_true')
+    variants.add_argument('--new-high', action='store_true')
+    variants.add_argument('--queue16-high', action='store_true')
+    variants.add_argument('--faster-10-12', action='store_true')
+    variants.add_argument('--extreme8', action='store_true')
+    variants.add_argument('--extreme8-diagnostic', action='store_true')
+    variants.add_argument('--acquisition-diagnostic', action='store_true')
+    variants.add_argument('--extreme8-priority', action='store_true')
+    variants.add_argument('--extreme8-priority-clean', action='store_true')
+    args = parser.parse_args()
+    if args.output.exists():
+        raise FileExistsError(args.output)
+    board = Board(json.loads(Path('arduino/v21/unoq.json').read_text()))
+    original = {p.name: p.read_bytes() for p in (board.local / 'sketch').iterdir() if p.is_file()}
+    transform = scratch_only_candidate if args.scratch_only else deferred_candidate if args.deferred_scratch else candidate
+    relay_root = Path('arduino/v21/relay')
+    relay = {p.name: p.read_bytes() for p in relay_root.iterdir() if p.is_file()}
+    changed, changed_relay = acquisition_diagnostic(original,relay) if args.acquisition_diagnostic else extreme8_priority_clean(original,relay) if args.extreme8_priority_clean else extreme8_priority(original,relay) if args.extreme8_priority else extreme8_diagnostic(original,relay) if args.extreme8_diagnostic else extreme8_candidate(original,relay) if args.extreme8 else faster_candidate(original,relay) if args.faster_10_12 else queue16_candidate(original,relay) if args.queue16_high else new_high_candidate(original,relay) if args.new_high else rate_candidate(original, relay) if args.rate2424 else (high_bits_candidate(original) if args.high_bits else transform(original), relay)
+    with tempfile.TemporaryDirectory(prefix='v21-prefetch-') as temporary:
+        stage = Path(temporary) / 'app'
+        for path in source_files(board.local):
+            target = stage / path.relative_to(board.local)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, target)
+        for name, content in changed.items():
+            (stage / 'sketch' / name).write_bytes(content)
+        with board_owner(board.serial, 'Compile private node-prefetch candidate'):
+            backend = RecoveryBackend(board.serial)
+            identity = backend.preflight()['identity']
+            board.local = stage
+            board.compile(args.output)
+            if args.rate2424 or args.new_high or args.queue16_high or args.faster_10_12 or args.extreme8 or args.extreme8_diagnostic or args.extreme8_priority or args.extreme8_priority_clean:
+                remote = board.shell('mktemp', '-d', '/tmp/v21-relay-build.XXXXXXXX', capture=True).stdout.strip()
+                try:
+                    with tempfile.TemporaryDirectory() as relay_tmp:
+                        for name, data in changed_relay.items():
+                            p = Path(relay_tmp) / name
+                            p.write_bytes(data)
+                            board.run('push', str(p), remote + '/' + name, capture=True)
+                    uid = board.shell('id','-u',capture=True).stdout.strip()
+                    gid = board.shell('id','-g',capture=True).stdout.strip()
+                    board.shell('docker','run','--rm','--network','none','--user',uid+':'+gid,
+                                '-v',remote+':/build','q-gcc','cc','-O2','-std=c11','-Wall','-Wextra',
+                                '/build/unoq_config_stream.c','-lm','-o','/build/relay.bin')
+                    board.run('pull',remote+'/relay.bin',str(args.output/'relay.bin'),capture=True)
+                finally:
+                    board.shell('rm','-rf',remote)
+            if backend.preflight()['identity'] != identity:
+                raise RuntimeError('Installed identity changed during compilation')
+        # Keep the exact changed sources alongside their binary; trial checks them.
+        sources = args.output / 'candidate_sources'
+        sources.mkdir()
+        for name, content in changed.items():
+            if original.get(name) != content or (args.faster_10_12 and name == 'native_profiles.h'):
+                (sources / name).write_bytes(content)
+        if args.new_high or args.queue16_high or args.faster_10_12 or args.extreme8 or args.extreme8_diagnostic or args.extreme8_priority or args.extreme8_priority_clean:
+            (args.output/'relay_native_profiles.h').write_bytes(changed_relay['native_profiles.h'])
+        binary = args.output / 'sketch.ino.bin'
+        metadata = dict(baseline=identity,
+                        acquisition_diagnostic=args.acquisition_diagnostic,
+                        deferred_scratch=args.deferred_scratch,
+                        scratch_only=args.scratch_only,
+                        rate2424=args.rate2424,
+                        high_bits=args.high_bits,
+                        new_high=args.new_high or args.queue16_high or args.faster_10_12 or args.extreme8 or args.extreme8_diagnostic or args.extreme8_priority or args.extreme8_priority_clean,
+                        extreme8=args.extreme8 or args.extreme8_diagnostic or args.extreme8_priority or args.extreme8_priority_clean,
+                        extreme8_diagnostic=args.extreme8_diagnostic or args.extreme8_priority,
+                        queue16_high=args.queue16_high or args.faster_10_12,
+                        relay_sha256=hashlib.sha256((args.output/'relay.bin').read_bytes()).hexdigest() if args.rate2424 or args.new_high or args.queue16_high or args.faster_10_12 or args.extreme8 or args.extreme8_diagnostic or args.extreme8_priority or args.extreme8_priority_clean else identity['relay_sha256'],
+                        firmware_sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),
+                        performance_acceptance_eligible=args.scratch_only or args.rate2424 or args.high_bits or args.new_high or args.queue16_high or args.faster_10_12 or args.extreme8 or args.extreme8_priority_clean,
+                        counter_semantics='fatal reason on error, timing otherwise' if args.acquisition_diagnostic or args.extreme8_diagnostic or args.extreme8_priority else 'legacy take-to-release' if args.scratch_only or args.rate2424 or args.high_bits or args.new_high or args.queue16_high or args.faster_10_12 or args.extreme8 or args.extreme8_priority_clean else 'private EOT cadence, not take-to-release',
+                        sources={p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                                 for p in sources.iterdir()})
+        (args.output / 'build.json').write_text(json.dumps(metadata, indent=2) + '\n')
+
+
+if __name__ == '__main__':
+    main()

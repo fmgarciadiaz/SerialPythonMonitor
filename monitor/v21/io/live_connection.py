@@ -11,7 +11,7 @@ import socket
 import time
 from pathlib import Path
 
-from monitor.v21.board_owner import board_owner
+from monitor.v21.q_support.board_owner import board_owner
 from monitor.v21.io.adb_tunnel import AdbTunnel
 from monitor.v21.receiver.unoq_usb import adb
 

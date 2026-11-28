@@ -1,6 +1,6 @@
 # Versiones, parejas y respaldos
 
-La pareja estable es [monitor V20](../monitor/v20/README.md) con [Scope V20](../arduino/v20/README.md). La pareja [V21](../monitor/v21/README.md) es una copia independiente de desarrollo: su [firmware y relay](../arduino/v21/README.md) aún no fueron compilados ni instalados, y sus controles del Q permanecen bloqueados hasta validación y recibo propio.
+La pareja estable de respaldo es [monitor V20](../monitor/v20/README.md) con [Scope V20](../arduino/v20/README.md), conservada intacta. La pareja de trabajo [V21](../monitor/v21/README.md) tiene [firmware y relay propios](../arduino/v21/README.md) instalados, con recibo independiente y recuperación verificada. Integra experimentalmente cola40, RADIO PCM12 y transporte por lote; las pruebas cortas no califican todas las tasas ni estabilidad sostenida. Ver [estado y evidencia](V21_MARGEN_ACTUAL.md).
 
 Las parejas anteriores están archivadas, sin copias fuera del histórico:
 

@@ -5,7 +5,7 @@ A separate pipe carries the final outcome even when the FIFO is full.
 """
 from contextlib import ExitStack
 from collections import deque
-from monitor.v21.flow_limits import FlowLimitExceeded
+from monitor.v21.io.flow_limits import FlowLimitExceeded
 from dataclasses import replace
 import multiprocessing as mp
 import os
@@ -247,7 +247,7 @@ def receiver_main(options, commands, pcm, events, credits, terminal, cancel, pcm
     from monitor.v21.receiver.unoq_switch import Mode
     from monitor.v21.receiver.unoq_acquisition import UART_RATES
     from monitor.v21.io.rf_batch import RawRfBatch,CompactAdc8RfBatch,should_compact_adc8_ipc,take_rf_prefix
-    from monitor.v21.wav_source import seek_playback
+    from monitor.v21.audio.wav_source import seek_playback
     parent = mp.parent_process()
     stack=ExitStack()
     receiver_activity=None

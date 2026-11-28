@@ -10,7 +10,8 @@ class ScopeCursorTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.app=QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
     def setUp(self):
-        with patch('monitor.v21.app.usb_devices',return_value=[]):self.w=SerialMonitorWindow()
+        with patch('monitor.v21.io.port_discovery.PortDiscovery.start'):
+            self.w = SerialMonitorWindow()
         self.w.show();self.app.processEvents();self.c=self.w.scope_cursors
         self.w.current_fs_hz=100000;self.w.x_axis_time_mode=True
         self.x=np.arange(1001,dtype=float)
@@ -187,6 +188,6 @@ class ScopeCursorTests(unittest.TestCase):
 
 class CursorFormatTests(unittest.TestCase):
     def test_decimal_comma_compact_precision_and_automatic_units(self):
-        from monitor.v21.scope_cursors import reading
+        from monitor.v21.scope.scope_cursors import reading
         for value,unit,expected in ((12345,'µs','12,3 ms'),(.00045,'s','450 µs'),(1500000,'µs','1,5 s'),(.01234,'V','12,3 mV'),(-.5,'V','-500 mV'),(1.234,'V','1,23 V'),(2500,'Hz','2,5 kHz'),(0,'V','0 V')):
             self.assertEqual(reading(value,unit),expected)

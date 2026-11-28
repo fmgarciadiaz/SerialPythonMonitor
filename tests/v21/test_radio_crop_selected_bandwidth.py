@@ -3,7 +3,7 @@ import os
 os.environ.setdefault('PYQTGRAPH_QT_LIB','PySide6')
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 import numpy as np
-from monitor.v21.radio_fft_crop import columns,crop_arrays,frequency_at
+from monitor.v21.radio.fft_crop import columns,crop_arrays,frequency_at
 
 
 class RadioCropBandwidthTest(unittest.TestCase):
@@ -32,7 +32,7 @@ class RadioCropBandwidthTest(unittest.TestCase):
         from monitor.v21.app import SerialMonitorWindow
         from monitor.v21.receiver.unoq_acquisition import Configuration
         app=QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
-        with patch('monitor.v21.app.usb_devices',return_value=[]):w=SerialMonitorWindow()
+        with patch('monitor.v21.io.port_discovery.PortDiscovery.start'):w=SerialMonitorWindow()
         try:
             w.applied_configuration=Configuration(8,1600000)
             w.radio_candidates=[{'frequency':500000,'suggested_bandwidth':8000}]

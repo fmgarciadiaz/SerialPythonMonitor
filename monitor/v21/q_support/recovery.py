@@ -14,7 +14,7 @@ import tempfile
 import time
 import uuid
 
-from monitor.v21.board_owner import board_owner
+from monitor.v21.q_support.board_owner import board_owner
 from monitor.v21.q_support.prepare import atomic_report
 from monitor.v21.q_support.working_pair import ROOT, RECEIPT, working_identity
 from monitor.v21.receiver.unoq_usb import adb
@@ -82,8 +82,9 @@ class RecoveryBackend:
         return self.remote('sha256sum', path).split()[0]
 
     def preflight(self):
-        expected = self.verifier(self.serial, self.runner)
         receipt = json.loads(RECEIPT.read_text())
+        from monitor.v21.io.live_connection import accepted_identity
+        expected = dict(board_serial=self.serial, app=receipt['app'], **accepted_identity())
         app = self.inspect(expected['app'])
         relay = self.inspect(RELAY)
         running = self.remote('docker', 'ps', '--format', '{{.Names}}').splitlines()
@@ -121,7 +122,12 @@ print(json.dumps({p.relative_to(r).as_posix():hashlib.sha256(p.read_bytes()).hex
     def evidence(self, baseline):
         logs = {}
         for name, info in (('app', baseline['app']), ('relay', baseline['relay'])):
-            logs[name] = self.remote('sh', '-c', 'docker logs --tail 200 ' + shlex.quote(info['Id']) + ' 2>&1')
+            try:
+                command = 'docker logs --tail 200 ' + shlex.quote(info['Id']) + ' 2>&1'
+                logs[name] = self.remote('sh', '-c', command)
+            except RuntimeError as exc:
+                # A damaged Docker log is diagnostic evidence, not a recovery prerequisite.
+                logs[name] = {'read_error': str(exc)[-2048:]}
         return logs
 
     def launch(self, baseline, folder):

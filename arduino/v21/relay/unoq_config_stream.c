@@ -16,7 +16,7 @@
 #include <sys/socket.h>
 #include "cpu_runtime.h"
 #include "cpu_profile.h"
-#include "frame_send_queue.h"
+#include "frame_send_batch.h"
 static struct ScopeSendQueue send_queue;
 static volatile sig_atomic_t running=1;
 static void stopping(int sig) { (void)sig; running=0; }
@@ -159,7 +159,14 @@ int main(void) {
         // An abandoned PC request may still be in the SPI pipeline. Do not
         // hand its ACK to a new ordinary V8 session expecting sequential PINGs.
         if (client<0 && scope_batch2_reconnect_guard(pending,previous_tx,rx)) continue;
-        int incoming=accept(server,NULL,NULL);
+        // With an active client, poll for extra clients at most every 32
+        // batches at 8-bit/67 ticks. Rejection is delayed, never omitted.
+        static unsigned scope_accept_tick;
+        const bool scope_throttle=client>=0 && !checker.mode && checker.bits==8 &&
+            (checker.period==((3488U<<16)|67U) || checker.period==((3488U<<16)|66U) || checker.period==((3488U<<16)|65U) || checker.period==((3488U<<16)|64U));
+        const bool scope_accept_now=!scope_throttle || !(scope_accept_tick++ & 31U);
+        int incoming=scope_accept_now ? accept(server,NULL,NULL) : -1;
+        if (!scope_accept_now) errno=EAGAIN;
         if (incoming>=0) {
             if (client>=0) close(incoming); // Never replace an active PC session silently.
             else {
@@ -170,7 +177,18 @@ int main(void) {
                 fprintf(stderr,"PC connected at seq=%" PRIu32 "\n",checker.sequence);
             }
         } else if (errno!=EAGAIN && errno!=EWOULDBLOCK && errno!=EINTR) { perror("accept"); goto done; }
-        if (client>=0) {
+        if (client>=0 && profile && profile->channels==1 && ((profile->bits==8 &&
+            (profile->ticks==67 || profile->ticks==66 || profile->ticks==65 || profile->ticks==64) && profile->node_pairs==3488) ||
+            (profile->bits==10 && profile->ticks==112 && profile->node_pairs==5568) ||
+            (profile->bits==10 && (profile->ticks==110 || profile->ticks==108) && profile->node_pairs==5568) ||
+            (profile->bits==12 && (profile->ticks==142 || profile->ticks==140 || profile->ticks==132 || profile->ticks==136) && profile->node_pairs==7488) ||
+            (profile->bits==14 && profile->ticks==156 && profile->node_pairs==5952))) {
+            // Both halves already validated atomically; no extra batching wait.
+            if(scope_send_batch(&send_queue,client,rx,send)<0) {
+                fprintf(stderr,"PC disconnected or too slow; close batch session\n");
+                close(client);client=-1;
+            }
+        } else if (client>=0) {
             // Validation of both halves already committed before either is sent.
             for (unsigned half=0;half<2;++half) {
                 const uint8_t *frame=rx+half*BLOCK;

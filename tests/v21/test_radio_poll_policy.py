@@ -1,7 +1,7 @@
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
-from monitor.v21.radio_output_panel import radio_poll_interval
+from monitor.v21.radio.output_panel import radio_poll_interval
 
 
 class RadioPollPolicyTests(unittest.TestCase):

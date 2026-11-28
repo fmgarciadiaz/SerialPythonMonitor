@@ -6,9 +6,9 @@ import unittest
 import numpy as np
 from PySide6 import QtCore, QtGui, QtTest, QtWidgets
 from monitor.v21.app import SerialMonitorWindow
-from monitor.v21.fm_source import FMSource
+from monitor.v21.synth.fm_source import FMSource
 from monitor.v21.receiver.unoq_acquisition import Configuration
-from monitor.v21.synth_midi_display import MidiMiniPiano
+from monitor.v21.synth.synth_midi_display import MidiMiniPiano
 
 
 class SynthKeyboardTests(unittest.TestCase):
@@ -17,15 +17,22 @@ class SynthKeyboardTests(unittest.TestCase):
         cls.qt = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
 
     def setUp(self):
-        with patch('monitor.v21.app.usb_devices', return_value=[]):
+        with patch('monitor.v21.io.port_discovery.PortDiscovery.start'):
             self.w = SerialMonitorWindow()
         self.w.render_timer.stop();self.w._auto_apply_timer.stop()
-        self.p = self.w.fm_panel
         self.requests = []
+
+    @property
+    def p(self):
+        return self.w._ensure_fm_panel()
 
     def tearDown(self):
         self.w.serial_worker = None
-        self.w.close();self.qt.processEvents()
+        self.w.close()
+        self.w.deleteLater()
+        self.qt.sendPostedEvents(None, QtCore.QEvent.Type.DeferredDelete)
+        self.qt.processEvents()
+        self.w = None
 
     def ready_worker(self):
         self.w.serial_worker = NS(request_wav=lambda *args:self.requests.append(args),
@@ -36,7 +43,8 @@ class SynthKeyboardTests(unittest.TestCase):
         self.w.applied_configuration = Configuration(14, 40000)
 
     def test_entry_waits_for_connection_and_only_starts_once(self):
-        with patch.object(self.p, 'refresh_midi'):
+        self.assertFalse(hasattr(self.w, 'fm_panel'))
+        with patch('monitor.v21.synth.fm_panel.FMPanel.refresh_midi'):
             self.w.generator_mode.setCurrentIndex(5)
         self.assertTrue(self.p._auto_start_pending)
         self.assertTrue(self.p.play.isHidden())
@@ -47,6 +55,7 @@ class SynthKeyboardTests(unittest.TestCase):
         self.w.output_pending = False;self.p._continue_start()
         self.assertEqual([r[0] for r in self.requests], [1])
         source = self.p.source
+        self.assertEqual((source.rate, source.target_blocks), (20000, 5))
         for editor in (1, 4, 0, 7):
             self.p.editor_mode.setCurrentIndex(editor)
             self.p._refresh_output_display()
@@ -77,6 +86,7 @@ class SynthKeyboardTests(unittest.TestCase):
         self.p._continue_start()
         self.assertEqual([r[0] for r in self.requests], [1,3,1])
         self.assertEqual(self.requests[-1][-1], 40000)
+        self.assertEqual(self.p.source.target_blocks, 12)
 
     def test_failed_start_is_not_retried_by_display_timer(self):
         self.ready_worker()
@@ -133,6 +143,20 @@ class SynthKeyboardTests(unittest.TestCase):
         self.midi_messages(NS(type='control_change',control=64,value=0))
         self.assertEqual(self.p.notes, [])
         self.assertEqual(self.p.piano.base_note, 48)
+
+    def test_polyphony_limit_follows_output_rate(self):
+        self.midi_messages(*(NS(type='note_on', note=note, velocity=100)
+                             for note in range(48, 73)))
+        parameters = self.p.parameters()
+        self.assertEqual(len(parameters.notes), 25)
+        FMSource(20000, parameters)
+        with self.assertRaisesRegex(ValueError, 'Notas FM'):
+            FMSource(40000, parameters)
+
+        self.p.output_rate.setCurrentIndex(self.p.output_rate.findData(40000))
+        limited = self.p.parameters()
+        self.assertEqual(limited.notes, parameters.notes[-20:])
+        FMSource(40000, limited)
 
     def test_local_parameters_render_audio_and_empty_is_silent(self):
         self.assertEqual(self.p.midi_input.currentIndex(), 0)
