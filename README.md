@@ -227,11 +227,17 @@ Tocá desde el teclado en pantalla o conectá un controlador MIDI. Elegí un pre
 
 [Ver imagen estática](assets/monitor_radio_equ.png).
 
-Usá CH1 para recibir una señal AM, explorar la banda y sintonizar una portadora.
-Con **Recortar radios** podés ver las emisoras detectadas lado a lado en la FFT.
-Generador Radio lleva a A0 el audio demodulado, directo o filtrado, y muestra
-en sus barras LED cómo se distribuye la energía de graves a agudos.
+Conectá una antena a **CH1 (A2)** a través de su etapa de entrada y usá
+**Scan** para buscar emisoras AM. En **FFT → Radio**, activá **Recortar radios**
+para ver las emisoras detectadas y sus bandas laterales lado a lado. Hacé clic
+en una de ellas para sintonizarla.
 
+Al dar **Play** en el panel **RADIO**, el monitor demodula la emisora sintonizada
+y recupera su audio. **Generador → Radio** lo envía por **A0**, directamente
+desde RADIO o después de procesarlo con FILTER. Las barras LED muestran el
+nivel de cada banda de audio, de graves a agudos.
+
+[Cómo armar y conectar una antena AM](docs/ANTENA_AM.md) ·
 [Controles y detalles de Radio](docs/GUIA_FUNCIONES.md#radio).
 
 ## FILTER · procesamiento y comparación
