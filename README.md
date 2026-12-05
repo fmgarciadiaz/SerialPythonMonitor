@@ -76,13 +76,13 @@ Las flechas de entrada muestran conexiones alternativas. Para radio AM, conectá
 la antena a **A2 (CH1)**. Con un circuito o una fuente de audio de línea podés
 usar uno o ambos canales según la medición.
 
-| Conexión | Tensión respecto de GND | Corriente y carga |
+| Pin | Tensión respecto de GND | Conexión |
 | --- | --- | --- |
-| **A2 y A3 · entradas ADC** | **0 a 3,3 V**, incluidos los picos. El audio de línea con semiciclos negativos requiere polarización y, si hace falta, atenuación. | Entradas de señal. Diseñá para **0 mA de corriente de inyección**. La corriente normal de muestreo depende de la impedancia de la fuente y del perfil. |
-| **A0 · salida DAC** | **0 a 3,3 V nominales**. Con el búfer del DAC, la hoja de datos especifica **0,2 a 3,1 V** con alimentación analógica de 3,3 V. | Carga resistiva a GND de **5 kΩ o más**, equivalente a hasta **0,62 mA** a 3,1 V. Conectá A0 y GND a la entrada de línea del parlante activo, con el volumen inicialmente bajo. Usá una entrada acoplada en CA o un capacitor en serie para bloquear el nivel continuo. El parlante se alimenta por separado. |
+| **A2 y A3 · entradas ADC** | **0 a 3,3 V**, incluidos los picos | Acondicioná el audio de línea para mantenerlo dentro del rango. |
+| **A0 · salida DAC** | **0 a 3,3 V nominales** | Entrada de línea del parlante activo, acoplada en CA y de **5 kΩ o más**. |
 
-[Pines del Arduino UNO Q](https://docs.arduino.cc/resources/datasheets/ABX00162-datasheet.pdf) ·
-[Especificaciones del DAC STM32U585, tabla 115](https://www.st.com/resource/en/datasheet/stm32u585ai.pdf#page=256).
+[Hoja de especificaciones del Arduino UNO Q](https://docs.arduino.cc/resources/datasheets/ABX00162-datasheet.pdf) ·
+[Hoja de especificaciones del STM32U585, características del DAC](https://www.st.com/resource/en/datasheet/stm32u585ai.pdf#page=256).
 
 1. **El microcontrolador toma las muestras.** El sketch `.ino` de Scope se
    compila con Arduino para UNO Q sobre Zephyr 1.1.0. Un temporizador dispara
