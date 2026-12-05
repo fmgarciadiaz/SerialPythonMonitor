@@ -72,9 +72,21 @@ flowchart LR
     class PC,SPK monitor
 ```
 
-Las flechas de entrada muestran conexiones alternativas. Para radio AM, conectá
-la antena a **A2 (CH1)**. Con un circuito o una fuente de audio de línea podés
-usar uno o ambos canales según la medición.
+**Una entrada:** conectá la señal a **A2 (CH1)** y seleccioná un perfil **CH1**.
+Para radio AM, conectá la antena a esa misma entrada.
+
+**Dos entradas:** conectá la primera señal a **A2 (CH1)** y la segunda a
+**A3 (CH2)**. Seleccioná un perfil **dual**. Usá **GND** como referencia común.
+
+| Resolución | Una entrada (CH1) | Dos entradas (por canal) |
+| --- | ---: | ---: |
+| 8 bits | 2.500.000 S/s | 632.411 S/s |
+| 10 bits | 1.428.571 S/s | 519.480 S/s |
+| 12 bits | 1.176.470 S/s | 437.158 S/s |
+| 14 bits | 1.025.641 S/s | 363.636 S/s |
+| 16 bits | 150.943 S/s | 76.226 S/s |
+
+Tasas máximas del catálogo SPI en muestras por segundo. [Perfiles y condiciones de uso](docs/CONFIGURACION_ADQUISICION.md).
 
 | Pin | Tensión respecto de GND | Conexión |
 | --- | --- | --- |
