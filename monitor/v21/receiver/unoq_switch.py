@@ -1,4 +1,4 @@
-"""V19 SCP1 V4/992: commands and replies for selecting SPI/UART output."""
+"""SCP1 V4/992 commands and replies for selecting SPI or UART output."""
 from dataclasses import dataclass
 from enum import IntEnum
 import struct

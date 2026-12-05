@@ -1,4 +1,4 @@
-"""V19 SCP1 V4/992 compatibility decoder for fixed-profile dual output; the app uses ConfigurationDecoder."""
+"""Compatibility decoder for fixed-profile dual output in SCP1 V4/992."""
 import secrets
 import struct
 import time

@@ -1,4 +1,4 @@
-"""Spawned owner of the mature V19 receiver. No Qt imports or GUI callbacks.
+"""Child process that owns the V21 receiver and its transport. No Qt imports or GUI callbacks.
 
 RF and control confirmations share one FIFO; explicit batch credits bound RF.
 A separate pipe carries the final outcome even when the FIFO is full.

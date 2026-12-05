@@ -1,4 +1,4 @@
-"""Arduscopio Q desktop monitor (PySide6), paired with the candidate Scope V21."""
+"""Arduscopio Q desktop monitor (PySide6), paired with Scope V21."""
 import os
 import sys
 from pathlib import Path
@@ -28,6 +28,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from monitor.v21.paths import captures_dir, diagnostics_dir, preparation_logs_dir
 
+# Keep the legacy flag name so existing diagnostic launchers still work.
 _flow_trace = None
 if os.environ.get("MONITOR_V19_FLOW_TRACE"):
     from monitor.v21.io.flow_trace import record as _flow_trace
@@ -1272,8 +1273,7 @@ class OutputWorker(QtCore.QObject):
         try:
             if not self.running:
                 return
-            # V19 connects only to its installed, identified Q application.
-            # It never invokes firmware/app autoload or programming helpers.
+            # Connect verifies the installed Scope V21 pair. Provisioning is a separate action.
             backend = ReceiverProcess(self.port, self.mode, self.config,
                 r4_port=self.r4_port, initial_generator=self.initial_generator,
                 # Interactive close verifies restoration without the campaign's
@@ -5211,7 +5211,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
 
     @staticmethod
     def _can_use_live_envelope(count, display_pixels, has_gaps, detail, cursors_enabled):
-        """Use the V19 detail reduction only without cursors or time gaps."""
+        """Use reduced extrema only for dense, continuous windows without cursors."""
         return (count > display_pixels * 4 and not has_gaps and detail < 100
                 and not cursors_enabled)
 

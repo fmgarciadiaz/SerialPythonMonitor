@@ -132,9 +132,9 @@ int main(void) {
         }
         previous_tx=get32(tx+BLOCK+8);
         command+=2;
-        // Accumulate one complete PC PING despite arbitrary TCP fragmentation.
         if (!before.have_sequence) fprintf(stderr,"SPI ready: first verified frame\n");
-        // Invalid/incomplete commands close only the client, never touch the ADC.
+        // Reassemble commands across TCP reads. Invalid or stalled commands
+        // close the client while ADC acquisition continues.
         if (client>=0) {
             ssize_t received=recv(client,pc_command+pc_received,BLOCK-pc_received,MSG_DONTWAIT);
             bool close_client=false;
@@ -156,11 +156,11 @@ int main(void) {
                 fprintf(stderr,"PC closed or rejected; acquisition continues\n");
             }
         }
-        // An abandoned PC request may still be in the SPI pipeline. Do not
-        // hand its ACK to a new ordinary V8 session expecting sequential PINGs.
+        // Drain commands and ACKs left in SPI by the previous client
+        // before admitting another client.
         if (client<0 && scope_batch2_reconnect_guard(pending,previous_tx,rx)) continue;
-        // With an active client, poll for extra clients at most every 32
-        // batches at 8-bit/67 ticks. Rejection is delayed, never omitted.
+        // With an active client on these 8-bit high-rate profiles, check
+        // for competing connections once every 32 batches.
         static unsigned scope_accept_tick;
         const bool scope_throttle=client>=0 && !checker.mode && checker.bits==8 &&
             (checker.period==((3488U<<16)|67U) || checker.period==((3488U<<16)|66U) || checker.period==((3488U<<16)|65U) || checker.period==((3488U<<16)|64U));

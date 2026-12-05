@@ -1,4 +1,4 @@
-"""Estimated ADC rank skew for the V18 54 MHz sequential acquisition.
+"""Estimate the CH1-to-CH2 delay in sequential ADC acquisition at 54 MHz.
 
 This removes acquisition phase, not the response of the measured circuit.
 The firmware averages 16 consecutive conversions per rank in ADC16 mode.

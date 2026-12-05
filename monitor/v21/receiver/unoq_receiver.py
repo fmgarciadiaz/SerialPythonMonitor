@@ -1,4 +1,4 @@
-"""V19 fixed-profile compatibility receiver and UART parser; the app uses unoq_config_receiver."""
+"""Fixed-profile compatibility receiver and UART parser."""
 import queue
 import secrets
 import struct

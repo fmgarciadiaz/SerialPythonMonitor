@@ -12,20 +12,87 @@ Para uso comercial, contactar al autor. [Licencia](LICENSE.md) ·
 ![Arduino](https://img.shields.io/badge/Arduino-UNO%20Q-00979D?logo=arduino&logoColor=white)
 ![Firmware](https://img.shields.io/badge/Firmware-C%2FC%2B%2B%20%7C%20Zephyr-5965e0)
 
-Conectá un circuito y mirá cómo cambia su voltaje. Después descubrí qué
-frecuencias lo componen, medí cómo responde y usá el generador para probarlo.
-También podés grabar señales, escuchar audio por la salida del instrumento o
-crear sonidos con el sintetizador.
+**Arduscopio Q** transforma un Arduino UNO Q y una computadora en un
+**osciloscopio digital de hasta 2,5 millones de muestras por segundo (MS/s)**
+en CH1 a 8 bits, con un generador de señales y herramientas de análisis. Podés
+ver cómo cambia el voltaje de un circuito, identificar sus frecuencias con la
+FFT, seguirlas en el tiempo con un mapa de calor y medir con Bode cómo responde
+el circuito a distintas frecuencias.
 
-El monitor de computadora, el instrumento UNO Q y un programa de enlace trabajan
-en conjunto: el monitor muestra y analiza, el microcontrolador toma y genera
-señales, y el enlace transporta los datos entre ambos. La interfaz está hecha en
-Python; el análisis usa herramientas numéricas y el microcontrolador ejecuta
-conversiones sincronizadas por hardware.
+La salida **A0** permite generar ondas, pulsos y barridos para probar circuitos.
+También podés grabar las entradas en WAV, reproducir archivos WAV por A0 o
+tocar el sintetizador integrado desde el teclado en pantalla o un controlador
+MIDI.
 
-Las capturas y animaciones son demostraciones sintéticas; no acreditan
-validación física. [Arquitectura del sistema](docs/ARQUITECTURA.md) ·
+La velocidad de captura también permite usarlo como **sintonizador digital AM**.
+Con una antena conectada a **CH1 (A2)**, el monitor puede escanear la banda,
+detectar emisoras y sintonizar la que elijas. El demodulador extrae el audio de
+la señal AM para que puedas analizarlo, filtrarlo y escucharlo en la computadora
+o enviarlo a A0.
+
+## Cómo funciona
+
+```mermaid
+flowchart LR
+    subgraph INPUT["Fuentes de señal"]
+        direction TB
+        CIR["⎍ Circuito bajo prueba"]
+        ANT["📡 Antena AM"]
+        LINE["♫ Audio de línea"]
+    end
+
+    subgraph Q["Arduino UNO Q"]
+        direction LR
+        A2["A2 · CH1"]
+        A3["A3 · CH2"]
+        MCU["Microcontrolador STM32<br/>ADC + temporizador + DMA"]
+        CPU["Procesador Linux<br/>Relay en contenedor"]
+        A2 --> MCU
+        A3 --> MCU
+        MCU -->|SPI + READY| CPU
+    end
+
+    CIR --> A2
+    CIR --> A3
+    ANT --> A2
+    LINE --> A2
+    LINE --> A3
+    CPU -->|"Cable USB · TCP vía ADB"| PC["▣ Computadora<br/>Monitor Python · Arduscopio Q"]
+
+    classDef source fill:#172c36,stroke:#428c97,color:#e4f5f5
+    classDef pin fill:#193d3b,stroke:#55a899,color:#e4f5f5
+    classDef engine fill:#20354e,stroke:#638cc0,color:#edf5ff
+    classDef monitor fill:#293453,stroke:#8393ce,color:#edf5ff
+    class CIR,ANT,LINE source
+    class A2,A3 pin
+    class MCU,CPU engine
+    class PC monitor
+```
+
+Las flechas de entrada muestran conexiones alternativas. Para radio AM, conectá
+la antena a **A2 (CH1)**. Con un circuito o una fuente de audio de línea podés
+usar uno o ambos canales según la medición.
+
+1. **El microcontrolador toma las muestras.** El sketch `.ino` de Scope se
+   compila con Arduino para UNO Q sobre Zephyr 1.1.0. Un temporizador dispara
+   el ADC que digitaliza **CH1 (A2)** y **CH2 (A3)** según el perfil elegido.
+   El DMA copia las muestras a memoria sin que el micro tenga que moverlas
+   una por una. Desde allí se envían en bloques por SPI al procesador Linux
+   del propio UNO Q.
+2. **El relay las lleva a la computadora.** Corre en un contenedor en el Linux
+   de la placa. Usa la señal READY del microcontrolador para sincronizar el
+   intercambio por SPI, comprueba los bloques y envía los datos por TCP.
+   El monitor accede a esa conexión a través del cable USB mediante ADB.
+3. **El monitor Python muestra y analiza.** Recibe las muestras para dibujar
+   las formas de onda, calcular espectros o demodular radio AM. El enlace
+   también funciona en sentido inverso. Por ahí viajan los cambios de
+   configuración y los bloques de audio que el DAC del microcontrolador
+   convierte en señal analógica en **A0**.
+
+[Arquitectura del sistema](docs/ARQUITECTURA.md) ·
 [Guía de funciones](docs/GUIA_FUNCIONES.md).
+
+Las capturas y animaciones de abajo muestran señales de demostración.
 
 ## V(t) · osciloscopio
 

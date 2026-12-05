@@ -1,4 +1,4 @@
-"""Source export and relay comparison for the V19 pair."""
+"""Export Scope sources and compare relay artifacts with the expected pair."""
 import hashlib
 from pathlib import Path, PurePosixPath
 import zipfile

@@ -1,7 +1,6 @@
 """Bounded Scope V21 same-app backend. Constructing it never contacts the Q.
 
-The accepted receipt and the V20 receipt-gated service is mandatory. This
-adapter has no entry point of its own and never imports a private app cache.
+Recovery verifies the installed firmware and relay against the pair receipt.
 """
 from contextlib import contextmanager
 from dataclasses import replace

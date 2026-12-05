@@ -1,4 +1,4 @@
-"""V19 SCP1 V4/992 decoder: acquisition profiles, generator and SPI/UART timeline."""
+"""Decode SCP1 V4/992 acquisition, generator and SPI/UART frames."""
 from functools import lru_cache
 import secrets
 import struct

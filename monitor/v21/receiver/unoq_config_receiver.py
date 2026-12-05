@@ -1,4 +1,4 @@
-"""V19 receiver: permanent Q control, configurable ADC/DAC and confirmed SPI/UART output."""
+"""V21 receiver for configurable acquisition, DAC output and SPI/UART control."""
 import os
 from collections import deque
 from functools import wraps
