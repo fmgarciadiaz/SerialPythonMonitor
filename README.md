@@ -43,13 +43,15 @@ flowchart LR
 
     subgraph Q["Arduino UNO Q"]
         direction LR
-        A2["A2 · CH1"]
-        A3["A3 · CH2"]
+        A2["A2 · CH1<br/>0–3,3 V"]
+        A3["A3 · CH2<br/>0–3,3 V"]
         MCU["Microcontrolador STM32<br/>ADC + temporizador + DMA"]
         CPU["Procesador Linux<br/>Relay en contenedor"]
+        A0["A0 · DAC<br/>0–3,3 V nominales"]
         A2 --> MCU
         A3 --> MCU
         MCU -->|SPI + READY| CPU
+        MCU --> A0
     end
 
     CIR --> A2
@@ -58,20 +60,29 @@ flowchart LR
     LINE --> A2
     LINE --> A3
     CPU -->|"Cable USB · TCP vía ADB"| PC["▣ Computadora<br/>Monitor Python · Arduscopio Q"]
+    A0 -->|"Señal y GND · entrada ≥ 5 kΩ"| SPK["🔊 Parlante activo<br/>Entrada de línea"]
 
     classDef source fill:#172c36,stroke:#428c97,color:#e4f5f5
     classDef pin fill:#193d3b,stroke:#55a899,color:#e4f5f5
     classDef engine fill:#20354e,stroke:#638cc0,color:#edf5ff
     classDef monitor fill:#293453,stroke:#8393ce,color:#edf5ff
     class CIR,ANT,LINE source
-    class A2,A3 pin
+    class A2,A3,A0 pin
     class MCU,CPU engine
-    class PC monitor
+    class PC,SPK monitor
 ```
 
 Las flechas de entrada muestran conexiones alternativas. Para radio AM, conectá
 la antena a **A2 (CH1)**. Con un circuito o una fuente de audio de línea podés
 usar uno o ambos canales según la medición.
+
+| Conexión | Tensión respecto de GND | Corriente y carga |
+| --- | --- | --- |
+| **A2 y A3 · entradas ADC** | **0 a 3,3 V**, incluidos los picos. El audio de línea con semiciclos negativos requiere polarización y, si hace falta, atenuación. | Entradas de señal. Diseñá para **0 mA de corriente de inyección**. La corriente normal de muestreo depende de la impedancia de la fuente y del perfil. |
+| **A0 · salida DAC** | **0 a 3,3 V nominales**. Con el búfer del DAC, la hoja de datos especifica **0,2 a 3,1 V** con alimentación analógica de 3,3 V. | Carga resistiva a GND de **5 kΩ o más**, equivalente a hasta **0,62 mA** a 3,1 V. Conectá A0 y GND a la entrada de línea del parlante activo, con el volumen inicialmente bajo. Usá una entrada acoplada en CA o un capacitor en serie para bloquear el nivel continuo. El parlante se alimenta por separado. |
+
+[Pines del Arduino UNO Q](https://docs.arduino.cc/resources/datasheets/ABX00162-datasheet.pdf) ·
+[Especificaciones del DAC STM32U585, tabla 115](https://www.st.com/resource/en/datasheet/stm32u585ai.pdf#page=256).
 
 1. **El microcontrolador toma las muestras.** El sketch `.ino` de Scope se
    compila con Arduino para UNO Q sobre Zephyr 1.1.0. Un temporizador dispara
