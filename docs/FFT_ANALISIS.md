@@ -1,6 +1,6 @@
 # Análisis espectral de dos entradas
 
-[Proyecto](../README.md) · [Monitor](../monitor/v18/README.md)
+[Proyecto](../README.md) · [Monitor](../monitor/v21/README.md)
 
 Los cuatro análisis utilizan muestras de A2/CH1 y A3/CH2. No generan señales
 por sí solos: para Transfer se necesita excitar el circuito con una señal que
@@ -135,11 +135,11 @@ la respuesta del monitor. La reducción visual conserva los datos de análisis.
 
 Las pruebas numéricas usan tonos, ruido y sistemas de transferencia conocidos;
 las pruebas Qt comprueban selección y dibujo sin placa. No certifican ruido,
-distorsión, respuesta ni calibración del hardware. V13 permanece disponible
-como referencia para comparar el comportamiento con la placa.
+distorsión, respuesta ni calibración del hardware. Las comparaciones físicas
+se documentan por separado en la revisión de lanzamiento.
 
-## Versiones
+## Código de V21
 
-Implementación: [motor numérico](../monitor/historico/v14/spectral_analysis.py) ·
-[controles y gráficos](../monitor/historico/v14/spectrum.py) ·
-[pruebas](../tests/v14).
+Implementación: [motor numérico](../monitor/v21/analysis/spectral_analysis.py) ·
+[controles y gráficos](../monitor/v21/analysis/spectrum.py) ·
+[pruebas](../tests/v21).

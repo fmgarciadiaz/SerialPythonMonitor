@@ -1,12 +1,14 @@
-# Documentación histórica
+# Histórico de Arduscopio Q
 
-Estas páginas conservan decisiones, evidencias y estados anteriores. Para continuar usar el [estado vigente V17](../ESTADO_ACTUAL_V17.md).
+Acá se reúnen las rutas de versiones anteriores y la evidencia conservada.
+Para usar la versión actual, abrí la [documentación de V21](../README.md).
 
-| Archivo | Contenido |
-|---|---|
-| [README V16](README_v16_20261019.md) | Presentación anterior, imágenes y Synth |
-| [Plan acumulado](PLAN_ACUMULADO_20261019.md) | Registro conservado antes de resumir el plan |
-| [Continuidad acumulada](CONTINUIDAD_ACUMULADA_20261019.md) | Hitos y campañas anteriores |
-| [Apps anteriores](APPS_APPLAB_20261019.md) | Inventario narrativo previo a la limpieza |
+- [Monitores anteriores](../../monitor/historico/README.md) y [firmware y relays archivados](../../arduino/historico/README.md).
+- [Pareja de respaldo V20](../VERSIONES.md).
+- [Historia del proyecto](../HISTORIA.md), [plan de trabajo acumulado](../../Plan%20de%20trabajo.md) y [continuidad de las campañas](../../%23%20Continuar%20desde%20donde%20quedaste.md).
+- [Índice anterior de informes fechados](https://github.com/fmgarciadiaz/SerialPythonMonitor/blob/1cb76e3dbf6ef3e77f1759af228d89b6c61e9754/docs/README.md) y [repositorio de experimentos anteriores](../../experimentos/README.md).
 
-Los demás documentos de esta carpeta conservan sus versiones originales. Los catálogos históricos no indican lo instalado actualmente en el Q.
+Las rutas de los ensayos se conservan para poder volver a leer sus informes y
+referencias. Cada ensayo acredita únicamente la pareja y las condiciones indicadas.
+
+[Arquitectura V18](../ARQUITECTURA_V18.md) · [Arquitectura V19](../ARQUITECTURA_V19.md).

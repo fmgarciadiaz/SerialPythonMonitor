@@ -35,6 +35,8 @@ def main():
     variants.add_argument('--extreme8', action='store_true')
     variants.add_argument('--extreme8-diagnostic', action='store_true')
     variants.add_argument('--acquisition-diagnostic', action='store_true')
+    variants.add_argument('--adc8-fast-poll', action='store_true',
+                          help='Private DMA polling at 500 µs for the installed ADC8/2.50 MS/s profile only.')
     parser.add_argument('--bypass-a0-ramp', action='store_true',
                         help='Private A/B only: bypass PCM start/stop ramp.')
     variants.add_argument('--extreme8-priority', action='store_true')
@@ -49,7 +51,17 @@ def main():
     transform = scratch_only_candidate if args.scratch_only else deferred_candidate if args.deferred_scratch else candidate
     relay_root = Path('arduino/v21/relay')
     relay = {p.name: p.read_bytes() for p in relay_root.iterdir() if p.is_file()}
-    changed, changed_relay = acquisition_diagnostic(original,relay) if args.acquisition_diagnostic else extreme8_priority_clean(original,relay) if args.extreme8_priority_clean else extreme8_priority(original,relay) if args.extreme8_priority else extreme8_diagnostic(original,relay) if args.extreme8_diagnostic else extreme8_candidate(original,relay) if args.extreme8 else faster_candidate(original,relay) if args.faster_10_12 else queue16_candidate(original,relay) if args.queue16_high else new_high_candidate(original,relay) if args.new_high else rate_candidate(original, relay) if args.rate2424 else (high_bits_candidate(original) if args.high_bits else transform(original), relay)
+    if args.adc8_fast_poll:
+        changed, changed_relay = dict(original), relay
+        source = changed['acquisition.h']
+        old = b'        k_sleep(K_MSEC(DMA_POLL_MS));'
+        new = (b'        if (bits==8 && period==64U && single() && node_pairs()==3488U) '
+               b'k_sleep(K_USEC(500));\n        else k_sleep(K_MSEC(DMA_POLL_MS));')
+        if source.count(old) != 1:
+            raise RuntimeError('DMA poll call changed')
+        changed['acquisition.h'] = source.replace(old, new, 1)
+    else:
+        changed, changed_relay = acquisition_diagnostic(original,relay) if args.acquisition_diagnostic else extreme8_priority_clean(original,relay) if args.extreme8_priority_clean else extreme8_priority(original,relay) if args.extreme8_priority else extreme8_diagnostic(original,relay) if args.extreme8_diagnostic else extreme8_candidate(original,relay) if args.extreme8 else faster_candidate(original,relay) if args.faster_10_12 else queue16_candidate(original,relay) if args.queue16_high else new_high_candidate(original,relay) if args.new_high else rate_candidate(original, relay) if args.rate2424 else (high_bits_candidate(original) if args.high_bits else transform(original), relay)
     if args.bypass_a0_ramp:
         for name, level in (('wav.h', b'0'), ('wav_dma.h', b'2048')):
             call = b'generator_hw::stop_smooth(' + level + b')'
@@ -97,6 +109,7 @@ def main():
             (args.output/'relay_native_profiles.h').write_bytes(changed_relay['native_profiles.h'])
         binary = args.output / 'sketch.ino.bin'
         metadata = dict(baseline=identity,
+                        adc8_fast_poll=args.adc8_fast_poll,
                         acquisition_diagnostic=args.acquisition_diagnostic,
                         bypass_a0_ramp=args.bypass_a0_ramp,
                         deferred_scratch=args.deferred_scratch,
@@ -109,8 +122,8 @@ def main():
                         queue16_high=args.queue16_high or args.faster_10_12,
                         relay_sha256=hashlib.sha256((args.output/'relay.bin').read_bytes()).hexdigest() if args.rate2424 or args.new_high or args.queue16_high or args.faster_10_12 or args.extreme8 or args.extreme8_diagnostic or args.extreme8_priority or args.extreme8_priority_clean else identity['relay_sha256'],
                         firmware_sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),
-                        performance_acceptance_eligible=args.scratch_only or args.rate2424 or args.high_bits or args.new_high or args.queue16_high or args.faster_10_12 or args.extreme8 or args.extreme8_priority_clean,
-                        counter_semantics='fatal reason on error, timing otherwise' if args.acquisition_diagnostic or args.extreme8_diagnostic or args.extreme8_priority else 'legacy take-to-release' if args.scratch_only or args.rate2424 or args.high_bits or args.new_high or args.queue16_high or args.faster_10_12 or args.extreme8 or args.extreme8_priority_clean else 'private EOT cadence, not take-to-release',
+                        performance_acceptance_eligible=args.adc8_fast_poll or args.scratch_only or args.rate2424 or args.high_bits or args.new_high or args.queue16_high or args.faster_10_12 or args.extreme8 or args.extreme8_priority_clean,
+                        counter_semantics='installed timing, ADC8 DMA poll changed' if args.adc8_fast_poll else 'fatal reason on error, timing otherwise' if args.acquisition_diagnostic or args.extreme8_diagnostic or args.extreme8_priority else 'legacy take-to-release' if args.scratch_only or args.rate2424 or args.high_bits or args.new_high or args.queue16_high or args.faster_10_12 or args.extreme8 or args.extreme8_priority_clean else 'private EOT cadence, not take-to-release',
                         sources={p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                                  for p in sources.iterdir()})
         (args.output / 'build.json').write_text(json.dumps(metadata, indent=2) + '\n')

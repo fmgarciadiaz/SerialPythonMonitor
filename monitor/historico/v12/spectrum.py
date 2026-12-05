@@ -1,5 +1,5 @@
-from monitor.number_format import number, formats
-from monitor.locale_axis import LocaleAxis
+from monitor.historico.v12.number_format import number, formats
+from monitor.historico.v12.locale_axis import LocaleAxis
 """Live one-sided spectra and bounded scrolling spectrograms."""
 from collections import deque
 import numpy as np

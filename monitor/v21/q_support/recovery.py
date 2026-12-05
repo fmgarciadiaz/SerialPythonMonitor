@@ -309,6 +309,8 @@ def recover(serial, report_path, *, backend=None):
                     raise RuntimeError('Pareja cambió durante recuperación pendiente')
             else:
                 baseline = backend.preflight()
+                from monitor.v21.memory_contract import verify_runner
+                verify_runner(serial, backend.runner)
                 report.update(baseline=baseline, before_logs=backend.evidence(baseline))
                 atomic_report(report_path, report)  # Evidence precedes reset.
                 token = uuid.uuid4().hex

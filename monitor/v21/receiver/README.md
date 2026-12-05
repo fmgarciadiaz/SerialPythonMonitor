@@ -1,16 +1,16 @@
-# Receptor de Arduscopio Q
+# Receptor V21
 
-El proceso receptor conecta únicamente con **Scope V21** y su relay instalado.
-Valida CRC, secuencia, épocas y continuidad de SCP1 antes de entregar muestras.
-Los cambios de configuración conservan el orden de datos y confirmaciones.
+**Conectar** comprueba los binarios de Scope V21 y el relay, abre un túnel
+USB/ADB y empieza la recepción en un proceso independiente de la GUI.
 
-ADC8 CH1 a 1,818 MS/s utiliza lotes compactos entre procesos. La reconstrucción
-en el host conserva valores, timestamps e índices. El audio PCM dispone de un
-canal de pedidos independiente y conserva créditos y límites del DAC.
+| Archivo | Función |
+|---|---|
+| [unoq_usb.py](unoq_usb.py) | Localización de ADB y herramientas USB |
+| [unoq_config_decoder.py](unoq_config_decoder.py) | CRC, orden, épocas y continuidad de muestras |
+| [native_profiles.json](native_profiles.json) | Geometría, período y formato de los perfiles nativos |
+| [unoq_config_receiver.py](unoq_config_receiver.py) | Órdenes, confirmaciones y recepción |
+| [unoq_wav.py](unoq_wav.py) y [pcm12.py](pcm12.py) | Transporte de bloques de audio |
 
-«Conectar» no instala ni reinicia firmware. «Preparar Q» usa exclusivamente
-`monitor.v21.q_support`; para V20 queda protegido hasta completar su recibo de
-aceptación física.
-
-[Guía del monitor](../../../docs/README.md) ·
-[Arquitectura](../../../docs/ARQUITECTURA_V20.md).
+La preparación y recuperación se implementan en [q_support](../q_support/).
+El [relay C](../../../arduino/v21/relay/) corre dentro del UNO Q.
+[Protocolo y flujo](../../../docs/TRANSPORTE_TECNICO.md).

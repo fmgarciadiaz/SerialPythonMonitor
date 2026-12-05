@@ -1,4 +1,4 @@
-from monitor.number_format import number, formats
+from monitor.historico.v12.number_format import number, formats
 """Stepped sine sweep and synchronous two-channel transfer measurement."""
 import time
 import numpy as np

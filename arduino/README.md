@@ -1,5 +1,11 @@
-# Arduscopio Q · parejas Arduino UNO Q
+# Arduscopio Q · firmware y relay
 
-[Scope V20](v20/README.md) es la pareja estable. [Scope V21](v21/README.md) contiene una copia independiente de firmware, app y relay para desarrollo; todavía no está instalada ni validada en el Q.
+La pareja actual es [Scope V21](v21/README.md), con Arduino Zephyr 1.1.0.
+[oscilloscope](v21/oscilloscope/) contiene la app de App Lab y el sketch STM32.
+[relay](v21/relay/) contiene el programa C que corre en Linux dentro del UNO Q.
 
-Las parejas V17, V18 y V19 están en [histórico](historico/README.md) sin copias fuera del histórico. Ver [versiones y respaldos](../docs/VERSIONES.md).
+Para instalar la pareja usá [Preparar Q](../README.md#primera-instalación-en-el-uno-q)
+y el [ZIP emparejado](../scope-v21-install.zip). Para entender el funcionamiento,
+consultá [el MCU y su memoria](../docs/UNO_Q_TECNICO.md) y [el enlace](../docs/TRANSPORTE_TECNICO.md).
+
+[Histórico](../docs/historico/README.md).

@@ -58,7 +58,6 @@ def install_initial(backend, package):
     board = Board(contract, serial=backend.serial)
     if board.serial != backend.serial:
         raise RuntimeError('UNOQ_SERIAL no coincide con el Q seleccionado.')
-    verify_board(board)
     relay = ProductionBackend({}, board=board)
     app_created = False
     relay_attempted = False
@@ -77,6 +76,8 @@ def install_initial(backend, package):
             firmware_hash = receipt['identity']['firmware_sha256']
             if hashlib.sha256((compiled/'sketch.ino.bin').read_bytes()).hexdigest() != firmware_hash:
                 raise RuntimeError('El compilador del Q no reproduce el firmware del paquete V21.')
+            # A clean Q can obtain the pinned BSP during this first compilation.
+            verify_board(board)
             local_relay = folder/'unoq_stream'
             local_relay.write_bytes(relay_bin)
             board.shell('mkdir', relay.new_relay)

@@ -203,7 +203,7 @@ class RadioOutputPanel(QtWidgets.QWidget):
         rate=owner.radio_output_rate.currentData()
         from monitor.v21.receiver.unoq_acquisition import extreme_adc8
         if extreme_adc8(owner.applied_configuration) and rate!=20000:
-            self.state.setText('Extreme: seleccionar salida RADIO de 20 kHz');return
+            self.state.setText('A 2,50 MHz, seleccioná salida RADIO de 20 kHz.');return
         dac_rate=40000 if rate==48000 else rate
         item=owner.wav_rate.findData(dac_rate)
         if item<0 or not owner.wav_rate.model().item(item).isEnabled():

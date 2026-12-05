@@ -22,11 +22,12 @@ from datetime import datetime
 from typing import Dict, List, Optional, TextIO, Tuple
 
 import numpy as np
-from monitor.v21.paths import captures_dir, diagnostics_dir, preparation_logs_dir
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+from monitor.v21.paths import captures_dir, diagnostics_dir, preparation_logs_dir
+
 _flow_trace = None
 if os.environ.get("MONITOR_V19_FLOW_TRACE"):
     from monitor.v21.io.flow_trace import record as _flow_trace
@@ -6133,8 +6134,8 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                     tooltip += '\n' + evidence_text(profile, rate_evidence)
                     if extreme_adc8(profile):
                         tooltip += (f'\nCola SRAM3 actual: {profile._native["queue_slots"]} nodos. Salida RADIO/A0: 20 kHz. '
-                                    'Ensayo 60 s sin errores, margen medio 3,18 %; '
-                                    'estabilidad prolongada y precisión analógica pendientes.')
+                                    'Prueba con Zephyr 1.1.0: 45 s de RADIO/A0 sin cortes. '
+                                    'También se registró un cierre intermitente.')
                     elif experimental_adc8(profile):
                         tooltip += (f'\nCola SRAM3 actual: {profile._native["queue_slots"]} nodos. '
                                     + ('RF y RADIO/A0 a 40 kHz: 127 s sin pérdidas; '

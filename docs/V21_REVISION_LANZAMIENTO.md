@@ -6,8 +6,7 @@
 
 | Pendiente | Criterio para cerrar |
 | --- | --- |
-| **Instalación desde una descarga limpia.** El ZIP emparejado se incluye en la raíz y Preparar Q lo valida antes de instalar. | Repetir la primera instalación desde una descarga limpia en un Q con imagen de fábrica. Comprobar conexión, adquisición y A0 en reposo. |
-| **Mapa de memoria en un Q nuevo.** V21 compila con Zephyr 1.1.0 y su comprobación de SRAM3 aún exige los archivos auditados del BSP 1.0.0 presentes en el Q de ensayo. | Auditar el mapa del BSP 1.1.0 y comprobar qué artefactos trae una placa de fábrica. Conservar la comprobación del límite de SRAM3 antes de cargar el sketch. |
+| **Instalación desde una descarga limpia.** Preparar Q instaló el ZIP de Zephyr 1.1.0 en un Q con App Lab preparado después de apartar Scope y el relay. | Repetir la primera instalación desde una descarga limpia en un Q con imagen de fábrica. Comprobar conexión, adquisición y A0 en reposo. |
 | **Desconexión física durante la instalación.** Se verificaron la restauración previa al compromiso y la reconciliación posterior al compromiso con interrupciones controladas. | Desconectar el USB durante la operación, reconectar y comprobar que el recibo coincide con la pareja efectiva y que se puede volver a adquirir. |
 | **RADIO a 2,50 MS/s.** Después de una pasada de 45 s, otro ensayo con Zephyr 1.1.0 perdió el flujo con `fatal=1` informado por el MCU y CRC válido. | Mantener el alcance experimental del perfil. Distinguir en el MCU si el fallo proviene del intervalo de sondeo, de un error ADC/DMA o de la comprobación de propiedad y tiempo durante la copia. Repetir RADIO/A0, reanudación y STOP después del diagnóstico. |
 
@@ -21,6 +20,12 @@
 La revisión del 5 de diciembre fue local. Las corridas físicas previas y sus límites quedan en el [plan de revisión](V21_PLAN_REVISION.md) y el [informe de margen](V21_MARGEN_ACTUAL.md).
 
 ## Avance
+
+- Candidato privado ADC8/2,50 MS/s con sondeo DMA de 500 µs en vez de 1 ms. El intervalo máximo reportado fue 129.261 ciclos frente a 214.254 observados en una corrida anterior con el firmware instalado. Las corridas tuvieron duraciones distintas. La cola llegó a 40/40 y el MCU reportó un bloque descartado con CRC válido y `fatal=0`, antes de reproducir audio por A0. Se descartó incorporar este candidato. La pareja original se restauró y verificó con 401.408 muestras continuas a tasa segura. La interfaz muestra la tasa y la restricción de A0 a 20 kHz sin la etiqueta «Extreme».
+
+- Primera instalación simulada con el ZIP vigente de Zephyr 1.1.0 en el Q físico. Se respaldó la app y se detuvo y apartó el relay original. Preparar Q confirmó que V21 estaba ausente, recompiló y verificó el BSP, importó Scope y creó el relay. La nueva pareja coincide con el recibo y quedó activa. Se preservaron las otras diez apps de App Lab. La verificación final dio 401.408 muestras continuas en 10,02 s a 40 kS/s, con cero descartes, fallos fatales o errores de CRC y A0 en reposo. El Q ya tenía App Lab y el BSP 1.1.0.
+
+- Auditoría del BSP Zephyr 1.1.0. El ELF y el linker sitúan el heap LLEXT en `[0x200138D0, 0x200538D0)`. El último segmento RAM del ELF termina en `0x200538D0`. El DWARF del sketch instalado sitúa el tamaño de `Storage` en `0x5E060` bytes, con alineación de 32 bytes. Con base fija `0x20060000`, su fin es `0x200BE060`. Quedan 50.992 bytes entre el kernel y el inicio de la arena y 8.096 bytes entre el fin de la arena y el fin de SRAM. Se verificaron 11 hashes de Zephyr 1.1.0 en el Q. Preparar Q compila antes de exigir ese BSP, para que pueda descargarse si falta. El ZIP cambia solo en los metadatos del contrato; firmware y relay conservan sus hashes. Queda probar la primera instalación en una placa de fábrica.
 
 - Se construyó la wheel y se recompiló desde el archivo de fuentes distribuible. La wheel abrió fuera del repositorio con sus archivos en solo lectura, validó el ZIP integrado y pudo crear un diario en el directorio del usuario. Su comprobación de identidad también reconoció Scope y el relay activos en el Q conectado. El lanzador es `arduscopio-q`. Las rutas de ADB de macOS, Linux y Windows tienen pruebas locales simuladas. Falta validar Linux y Windows con una placa conectada.
 - Desde el repositorio, los diagnósticos, las capturas y los nuevos marcadores se guardan dentro del proyecto. El paquete instalado usa la carpeta de datos del usuario. Restablecer Q sigue reconociendo los marcadores anteriores y valida la pareja efectiva antes de actualizar el recibo por placa. El autodiagnóstico pasó 100 pruebas.

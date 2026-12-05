@@ -37,9 +37,24 @@ class V21CloneTest(unittest.TestCase):
 
     def test_distributed_zip_matches_v21(self):
         from monitor.v21.q_support.initial_package import package_payload
+        from monitor.v21.memory_contract import load_contract
 
-        _, _, sources, _ = package_payload(ROOT / 'scope-v21-install.zip')
+        contract, _, sources, _ = package_payload(ROOT / 'scope-v21-install.zip')
         self.assertIn(b'arduino:zephyr (1.1.0)', sources['sketch/sketch.yaml'])
+        self.assertEqual(contract['memory_contract'], load_contract())
+
+    def test_bsp_contract_checks_exact_files_and_hashes(self):
+        from monitor.v21.memory_contract import load_contract, verify_output
+
+        contract = load_contract()
+        self.assertLess(contract['kernel_image_end'], contract['begin'])
+        self.assertLess(contract['storage_end'], contract['end'])
+        rows = [f'{digest}  {name}' for name, digest in contract['bsp_files'].items()]
+        self.assertEqual(verify_output('\n'.join(rows), contract), contract['bsp_files'])
+        with self.assertRaises(RuntimeError):
+            verify_output('\n'.join(rows[1:]), contract)
+        with self.assertRaises(RuntimeError):
+            verify_output('\n'.join(['0' * 64 + rows[0][64:], *rows[1:]]), contract)
 
     def test_prepare_routes_installed_partial_and_initial_q(self):
         from monitor.v21.q_support import service
@@ -155,12 +170,14 @@ class V21CloneTest(unittest.TestCase):
 
                 board.compile.side_effect = compile_board
                 with (patch.object(initial_package, 'Board', return_value=board),
-                      patch.object(initial_package, 'verify_board'),
+                      patch.object(initial_package, 'verify_board',
+                                   side_effect=lambda _: board.compile.assert_called_once()) as verify,
                       patch.object(initial_package, 'ProductionBackend', return_value=relay)):
                     payload = ({}, {'identity': identity}, {'app.yaml': b'name: Scope V21'}, b'relay')
                     if error is None:
                         result = initial_package.install_initial(backend, payload)
                         self.assertEqual(result['identity'], identity)
+                        verify.assert_called_once_with(board)
                         board.create.assert_called_once()
                         board.start.assert_called_once_with(initial=True)
                         relay.start_new_relay.assert_called_once()
@@ -170,6 +187,7 @@ class V21CloneTest(unittest.TestCase):
                             initial_package.install_initial(backend, payload)
                         board.create.assert_not_called()
                         board.start.assert_not_called()
+                        verify.assert_not_called()
                     elif error == 'relay':
                         with self.assertRaisesRegex(RuntimeError, 'relay transferido'):
                             initial_package.install_initial(backend, payload)

@@ -6,7 +6,7 @@ from unittest.mock import MagicMock,patch
 from PyQt6 import QtCore,QtWidgets
 from monitor.v17.midi_process import MidiProcess
 from monitor.v17.app import SerialMonitorWindow
-from monitor.number_format import number
+from monitor.historico.v17.number_format import number
 
 
 class MidiProcessTests(unittest.TestCase):

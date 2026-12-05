@@ -13,8 +13,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from monitor.number_format import number, formats
-from monitor.locale_axis import LocaleAxis
+from monitor.historico.v12.number_format import number, formats
+from monitor.historico.v12.locale_axis import LocaleAxis
 from monitor.historico.v12.history import SampleHistory
 from monitor.historico.v12.spectrum import SpectralDisplay
 from monitor.historico.v12.receiver.unoq_usb import Connection, usb_devices

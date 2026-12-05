@@ -1,22 +1,20 @@
 # Sintetizador y modelos físicos
 
 [Proyecto](../README.md#synth--fm-ondas-y-modelos-físicos) ·
-[Controles](../monitor/historico/v15/README.md#generador-synth)
+[Controles](GUIA_FUNCIONES.md#synth)
 
 ## Ruta de audio
 
-MIDI o Play → voces Python → mezcla/filtro → ajuste de volumen y offset →
-códigos DAC12 → USB/ADB → relay → SPI → MCU → temporizador y DMA → A0.
-La salida es mono; hasta nueve notas se sintetizan simultáneamente.
-MIDI admite velocidad, pedal CC64, volumen CC7 y liberación CC120/123.
-Al exceder la polifonía se reciclan voces, priorizando notas liberadas.
+Teclado en pantalla o MIDI → síntesis y mezcla en el monitor → bloques PCM →
+relay → DAC A0. Elegir **Synth** prepara el generador. La salida es mono.
+El motor admite hasta 25 voces a 20 kHz y 20 a 40 kHz. MIDI admite velocidad,
+pedal CC64, volumen CC7 y liberación CC120/123. Al alcanzar el límite se
+reciclan voces, priorizando notas liberadas.
 
-La tasa inicial es 20 kHz; 40 kHz es experimental. Los bloques tienen 480
-muestras y se envían según créditos, con dos bloques en tránsito. La cola
-mínima es cinco bloques a 20 kHz (120 ms) y dieciséis a 40 kHz (192 ms).
-La cola de 20 kHz puede crecer ante falta de muestras. Son tiempos de audio
-pendiente, no una medición de latencia MIDI total. Bajar la carga del motor
-no elimina esa espera ni demuestra estabilidad del transporte.
+Los bloques son de 480 muestras. La reserva inicial es de cinco bloques a
+20 kHz y doce a 40 kHz. A 40 kHz, Piano Virtual puro usa ocho bloques.
+La reserva indica audio en cola. La latencia de tecla a A0 incluye además
+preparación, transferencia y conversión. [Validación física](V21_REVISION_LANZAMIENTO.md).
 
 ## FM y ondas clásicas
 
@@ -77,11 +75,6 @@ vectoriales y filtros. Las fases, pérdidas, envolventes y resonadores conservan
 estado entre bloques. El volumen se aplica antes de la compresión y del
 limitador de extremos; no se normaliza según la cantidad de teclas.
 
-Última revisión: 105 pruebas de la suite completa y una prueba adicional de afinación pasan. Una ejecución con nueve notas
-y 3 s de audio tomó 0,301/0,459 s para guitarra y 0,197/0,510 s para piano
-a 20/40 kHz. Excluye adquisición, interfaz y transporte. La estabilidad a
-40 kHz y el realismo por escucha requieren validación física.
-
 Las resonancias de caja siguen siendo sintéticas, sin respuesta medida
 de un instrumento real. Las tablas mecánicas del piano proceden de un Broadwood,
 con interpolaciones y aproximaciones propias; no identifican una caja real. El martillo usa una impedancia efectiva; no resuelve
@@ -92,12 +85,12 @@ siguen siendo importantes para el parecido sonoro.
 
 ## Fuentes y módulos
 
-- [Motor y voces](../monitor/historico/v15/fm_source.py).
-- [Panel de controles y MIDI](../monitor/historico/v15/fm_panel.py).
-- [Feedback y ADSR compilados](../monitor/historico/v15/fm_feedback.py).
-- [Guía de onda](../monitor/historico/v15/virtual_string.py).
-- [Piano, martillo, puente y caja](../monitor/historico/v15/virtual_instruments.py).
-- [Pruebas](../tests/v15).
+- [Motor y voces](../monitor/v21/synth/fm_source.py).
+- [Panel de controles y MIDI](../monitor/v21/synth/fm_panel.py).
+- [Feedback y ADSR compilados](../monitor/v21/synth/fm_feedback.py).
+- [Guía de onda](../monitor/v21/synth/virtual_string.py).
+- [Piano, martillo, puente y caja](../monitor/v21/synth/virtual_instruments.py).
+- [Pruebas](../tests/v21).
 
 Referencias: [modelado de caja](https://www.dsprelated.com/freebooks/pasp/Body_Modeling.html),
 [síntesis conmutada de piano](https://www.dsprelated.com/freebooks/pasp/Commuted_Piano_Synthesis.html),

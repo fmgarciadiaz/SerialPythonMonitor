@@ -1,6 +1,6 @@
 """FM generator controls and optional MIDI input; audio generation stays in the transport worker."""
 from PyQt6 import QtCore, QtGui, QtWidgets
-from monitor.number_format import number
+from monitor.historico.v16.number_format import number
 from monitor.historico.v16.fm_source import FMSource, FMParameters, PRESETS, SYNTH_PATCHES, MAX_VOICES
 from monitor.historico.v16.midi_process import MidiProcess
 

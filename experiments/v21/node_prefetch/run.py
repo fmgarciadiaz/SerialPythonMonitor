@@ -68,6 +68,13 @@ def main():
     loader=loader.replace('deadline = time.monotonic() + 45',f'deadline = time.monotonic() + {timeout}')
    p=Path(tmp)/'load.py';p.write_text(loader)
    b.run('push',str(p),folder+'/load.py',capture=True)
+   if not (sources/'sketch.ino').is_file():
+    # A header-only candidate keeps the verified installed sketch entry point.
+    original=b.local/'sketch/sketch.ino'
+    expected=backend.sha(baseline['app_root']+'/sketch/sketch.ino')
+    if hashlib.sha256(original.read_bytes()).hexdigest()!=expected:
+     raise RuntimeError('Installed sketch entry point differs from local source')
+    b.run('push',str(original),folder+'/candidate.ino',capture=True)
    for source in sources.iterdir():
     remote_name='candidate.ino' if source.name=='sketch.ino' else 'candidate.'+source.name
     b.run('push',str(source),folder+'/'+remote_name,capture=True)

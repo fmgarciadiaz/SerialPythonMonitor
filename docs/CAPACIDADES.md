@@ -1,35 +1,12 @@
-# Arduscopio Q · especificaciones y capacidades
+# Arduscopio Q V21 · capacidades
 
-[Presentación del proyecto](../README.md) · [Guía de funciones](GUIA_FUNCIONES.md) · [Índice técnico](README.md)
+[Presentación](../README.md) · [Guía de funciones](GUIA_FUNCIONES.md)
 
-## Entradas y salida
+- **Entradas.** A2/CH1 y A3/CH2, rango nominal de 0 a 3,3 V. Hay perfiles de uno y dos canales con resoluciones seleccionables de 8 a 16 bits. [Tasas, ciclos y condiciones](CONFIGURACION_ADQUISICION.md).
+- **Análisis.** V(t), FFT, Heatmap y Bode. La vista temporal ofrece trigger y captura SINGLE. Los cursores se ajustan a cada vista.
+- **Generador.** A0 usa un DAC de 12 bits. Ofrece ondas periódicas, pulso, Sweep y Chirp. El límite de frecuencia depende de la forma de onda. [Controles del generador](GUIA_FUNCIONES.md#generador).
+- **Audio.** Grabación CSV/WAV, reproducción WAV, sintetizador con MIDI y radio AM con salida por A0. [WAV](WAV_TASAS.md) · [Synth](SYNTH.md) · [Radio](GUIA_FUNCIONES.md#radio).
+- **Filtro.** Fuentes CH1, CH2 y RADIO, filtros de corte o rechazo y ecualizador de seis bandas. [Uso de Filtro](GUIA_FUNCIONES.md#filter).
 
-- Dos entradas analógicas, A2/CH1 y A3/CH2; rango nominal de 0 a 3,3 V.
-- Salida A0 mediante DAC de 12 bits; rango nominal de 0 a 3,3 V.
-- La resolución seleccionable depende del perfil. El modo de 16 bits usa
-  oversampling y no implica 16 bits de precisión efectiva.
-
-## Referencias de muestreo
-
-| Modo ADC8 | Tasa de referencia |
-|---|---:|
-| CH1 | 1,860465 MS/s |
-| Dual, por canal | 632,411 kS/s |
-
-La tasa de 2 MS/s en CH1 es **experimental**. Los ensayos observan menor margen
-de envío que a 1,860465 MS/s y no constituyen una calificación general ni una
-autorización para presentarla como estable. Consultá el [análisis de margen y
-límites](V20_MARGEN_ADC8_2M_20261104.md) y la [evidencia de tasas](V20_ESTABILIDAD_TASAS_20261103.md).
-
-Las tasas de muestreo no especifican el ancho de banda analógico ni la precisión
-medible. Los resultados dependen del modo, el transporte y la carga activa.
-
-## Funciones de señal y audio
-
-El generador ofrece seno, cuadrada, triángulo y rampa, además de modos Sweep,
-Chirp y Pulso. WAV registra A2/A3 en estéreo y permite reproducir audio mono por
-A0; Synth y Radio también pueden usar A0. Las tasas de DAC y combinaciones
-válidas se describen en sus documentos de ensayo, no se infieren de una prueba
-local aislada.
-
-[Perfiles de adquisición](CONFIGURACION_ADQUISICION.md) · [Generador](../monitor/v20/README.md) · [Ensayos WAV](WAV_TASAS.md) · [Synth](SYNTH.md)
+Las tasas del selector, el ancho de banda analógico y la precisión efectiva
+son parámetros distintos. [Evidencia física y límites](V21_REVISION_LANZAMIENTO.md).

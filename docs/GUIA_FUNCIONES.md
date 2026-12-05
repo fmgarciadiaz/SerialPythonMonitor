@@ -1,9 +1,9 @@
-# Guía de funciones
+# Guía de funciones de V21
 
 [Volver a la presentación](../README.md) · [Especificaciones y límites](CAPACIDADES.md) · [Índice técnico](README.md)
 
 Esta guía explica los controles en términos de uso. Las imágenes de la landing
-son demostraciones; consultá [validación y límites](VALIDACION_CIERRE.md) y los
+son demostraciones; consultá [revisión de lanzamiento](V21_REVISION_LANZAMIENTO.md) y los
 informes enlazados en el índice técnico para conocer evidencia y condiciones.
 
 <a id="vt"></a>
@@ -16,15 +16,16 @@ congela y SINGLE espera un evento. El trigger ayuda a que una forma repetitiva
 quede estable. Las mediciones automáticas incluyen máximos, mínimos, pico a
 pico, RMS, promedio y frecuencia estimada.
 
-[Controles y adquisición](../monitor/v20/README.md) · [Cableado y entradas](UNO_Q_TECNICO.md)
+[Controles y adquisición](../monitor/v21/README.md) · [Cableado y entradas](UNO_Q_TECNICO.md)
 
 <a id="fft"></a>
 
 ## FFT
 
 La vista espectral ayuda a reconocer frecuencias presentes en una señal.
-Spectrum muestra amplitud, Power presenta potencia, Distortion estima armónicos
-y Transfer compara canales. Tamaño de bloque, ventana y escala cambian la
+Spectre muestra amplitud, Power presenta potencia, Distort estima armónicos
+y Transfer compara canales. Radio permite recortar alrededor de las emisoras
+detectadas con el ancho de banda elegido. Tamaño de bloque, ventana y escala cambian la
 lectura; la resolución depende de la frecuencia de muestreo y del tamaño FFT.
 
 [Modos, unidades y límites](FFT_ANALISIS.md) · [Controles del monitor](MONITOR_TECNICO.md)
@@ -59,7 +60,7 @@ rampa; ajustá frecuencia, amplitud y offset dentro del rango del DAC. Sweep,
 Chirp y Pulso sirven para explorar la respuesta del circuito. Los máximos
 configurados y sus condiciones están en [capacidades](CAPACIDADES.md).
 
-[Controles y formatos](../monitor/v20/README.md) · [Especificaciones](CAPACIDADES.md)
+[Controles y formatos](../monitor/v21/README.md) · [Especificaciones](CAPACIDADES.md)
 
 <a id="wav"></a>
 
@@ -69,18 +70,19 @@ El monitor puede registrar CH1 y CH2 como audio estéreo y reproducir un archivo
 por A0 en mono. Para reproducirlo, elegí L, R o Mix y ajustá amplitud y offset.
 La reproducción usa el DAC del Q, no los parlantes de la computadora.
 
-[Uso del monitor](../monitor/v20/README.md) · [Tasas y ensayos](WAV_TASAS.md)
+[Uso del monitor](../monitor/v21/README.md) · [Tasas y ensayos](WAV_TASAS.md)
 
 <a id="synth"></a>
 
 ## Synth
 
-Synth genera audio por A0 y puede tocarse desde MIDI o desde Play. Los presets
-incluyen síntesis FM y modelos virtuales; los controles de timbre y envolvente
+Synth se arma al elegir el modo en el generador. Tocá el teclado en pantalla o
+seleccioná una entrada MIDI para enviar audio por A0. Los presets incluyen
+síntesis FM y modelos virtuales; los controles de timbre y envolvente
 permiten modificar el sonido. La continuidad física depende de la configuración
 de adquisición y transporte.
 
-[Controles](../monitor/v20/README.md) · [Motor y modelos](SYNTH.md)
+[Controles](../monitor/v21/README.md) · [Motor y modelos](SYNTH.md)
 
 <a id="radio"></a>
 
@@ -88,9 +90,11 @@ de adquisición y transporte.
 
 Radio procesa una entrada de CH1 para sintonizar y demodular AM. El panel ofrece
 búsqueda de emisoras, sintonía y ganancia manual o automática. Generador Radio
-puede enviar el audio demodulado a A0; las capturas de la landing son simuladas.
+puede enviar el audio demodulado a A0. Elegí RADIO o FILTER como fuente del
+generador. Los 20 o 40 kHz de salida corresponden al audio demodulado. Con
+2,50 MS/s de adquisición se usa A0 a 20 kHz.
 
-[Uso y controles](../monitor/v20/README.md) · [Antena y recepción](MONITOR_TECNICO.md)
+[Uso y controles](../monitor/v21/README.md) · [Antena y recepción](MONITOR_TECNICO.md)
 
 <a id="filter"></a>
 

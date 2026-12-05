@@ -1,4 +1,4 @@
-from monitor.number_format import number, formats
+from monitor.historico.v16.number_format import number, formats
 """Stepped sine sweep and synchronous two-channel transfer measurement."""
 import os
 os.environ["PYQTGRAPH_QT_LIB"] = "PyQt6"

@@ -18,8 +18,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from monitor.number_format import number, formats
-from monitor.locale_axis import LocaleAxis
+from monitor.historico.v13.number_format import number, formats
+from monitor.historico.v13.locale_axis import LocaleAxis
 from monitor.historico.v13.wav_source import seek_playback
 from monitor.historico.v13.qt_environment import prepare_platform_plugins
 prepare_platform_plugins()

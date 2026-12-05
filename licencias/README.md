@@ -12,4 +12,4 @@ proyecto como software bajo una licencia libre o de código abierto.
 No se utiliza una licencia shareware genérica con plazo de prueba, porque
 ese no es el modelo elegido por el autor.
 
-[Avisos y punto pendiente de PyQt](TERCEROS.md).
+[Avisos de PySide6 y otros componentes](TERCEROS.md).

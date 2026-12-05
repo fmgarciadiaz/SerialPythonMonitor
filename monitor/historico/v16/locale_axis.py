@@ -1,6 +1,6 @@
 """Localized numeric plot ticks without changing axis scaling."""
 import pyqtgraph as pg
-from monitor.number_format import number
+from monitor.historico.v16.number_format import number
 
 class LocaleAxis(pg.AxisItem):
     def tickStrings(self, values, scale, spacing):

@@ -25,8 +25,7 @@ conversiones sincronizadas por hardware.
 
 Las capturas y animaciones son demostraciones sintéticas; no acreditan
 validación física. [Arquitectura del sistema](docs/ARQUITECTURA.md) ·
-[Versiones, fuentes y respaldos](docs/VERSIONES.md) ·
-[Plan de trabajo](Plan%20de%20trabajo.md).
+[Guía de funciones](docs/GUIA_FUNCIONES.md).
 
 ## V(t) · osciloscopio
 
@@ -39,8 +38,8 @@ validación física. [Arquitectura del sistema](docs/ARQUITECTURA.md) ·
 
 Conectá la entrada de un circuito y observá su voltaje a lo largo del tiempo. Escalas, posición, trigger y captura SINGLE ayudan a detenerte en la forma de onda que querés estudiar.
 
-El selector ofrece hasta **2,50 MS/s en CH1 a 8 bits** en los perfiles de desarrollo. A esa tasa, Generador Radio admite salida de 20 kHz. La holgura sostenida sigue en evaluación.
-[Tasas y alcance de las pruebas](docs/V21_MARGEN_ACTUAL.md).
+El selector llega a **2,50 MS/s en CH1 a 8 bits**. A esa tasa, Generador Radio usa A0 a 20 kHz. Los límites en dual y con más bits dependen del perfil.
+[Tasas y alcance de las pruebas](docs/CONFIGURACION_ADQUISICION.md).
 
 [Controles y detalles de V(t)](docs/GUIA_FUNCIONES.md#vt).
 
@@ -192,7 +191,7 @@ desde la raíz del repositorio ejecutá:
 
 ```sh
 python -m pip install -r requirements.txt
-python -m monitor.v21 --gui
+python monitor/v21/app.py
 ```
 
 Si necesitás crear el entorno con Conda:
@@ -200,7 +199,7 @@ Si necesitás crear el entorno con Conda:
 ```sh
 conda env create -f monitor/v21/environment.yml
 conda activate Python_3_13_DataScience
-python -m monitor.v21 --gui
+python monitor/v21/app.py
 ```
 
 **Demo** permite recorrer la interfaz sin conectar una placa.
@@ -223,43 +222,23 @@ datos del usuario. Podés elegir otra ubicación con `ARDUSCOPIO_DATA_DIR`.
    contenedor de Linux.
 4. Cuando termine la preparación, pulsá **Conectar** para empezar a adquirir.
 
-El flujo de primera instalación se probó con el paquete anterior, en un Q con
-App Lab configurado y sin Scope instalado. El paquete actual se verificó en una
-migración. Sigue pendiente la prueba de primera instalación en un Q de fábrica.
-Las tasas más altas siguen en evaluación experimental.
-[Guía de conexión y preparación](monitor/v21/README.md) ·
-[Versiones y respaldos](docs/VERSIONES.md).
+Probamos el paquete actual en un Q con App Lab configurado, retirando primero
+Scope y su relay con respaldo. Preparar Q volvió a instalar la pareja y verificó
+la adquisición. Sigue pendiente la prueba en un Q con imagen de fábrica.
+[Guía de conexión y preparación](monitor/v21/README.md).
 
 Si el flujo se detiene y ya no permite conectar, consultá
 [cómo restablecer la pareja actual](monitor/v21/README.md).
 
-## Carpetas
+## Documentación
 
-| Carpeta | Contenido |
+| Buscás | Abrí |
 |---|---|
-| [monitor](monitor/README.md) | Aplicación Python y receptor del PC |
-| [arduino](arduino/README.md) | Sketch MCU, app MPU y relay de cada pareja |
-| [transport](transport/README.md) | Herramientas y contratos de transporte compartidos |
-| tools | Instalación, compilación y administración del Q |
-| [docs](docs/README.md) | Guías técnicas e historia |
-| [diagnosticos](diagnosticos/README.md) | Ensayos, informes y resultados físicos |
-| [capturas](capturas/README.md) | Grabaciones e inventario de limpieza |
-| audios | Archivos de audio para reproducción |
-| [respaldos](respaldos/README.md) | Copias de fuentes y aplicaciones del Q |
-| experimentos | Variantes aisladas y evidencia de desarrollo |
+| Cómo usar cada panel | [Guía de funciones](docs/GUIA_FUNCIONES.md) |
+| Cómo trabaja el monitor | [Monitor](monitor/README.md) · [Procesamiento y dibujo](docs/MONITOR_TECNICO.md) |
+| Qué se carga en el UNO Q | [Scope y relay](arduino/README.md) · [Cableado y memoria](docs/UNO_Q_TECNICO.md) |
+| Cómo viajan los datos | [Arquitectura](docs/ARQUITECTURA.md) · [Transporte](docs/TRANSPORTE_TECNICO.md) |
+| Cuáles son las tasas y qué se probó | [Perfiles de adquisición](docs/CONFIGURACION_ADQUISICION.md) · [Revisión de lanzamiento](docs/V21_REVISION_LANZAMIENTO.md) |
+| Dónde está cada componente | [Mapa del proyecto](docs/ORGANIZACION.md) · [Índice técnico](docs/README.md) |
 
-Las fuentes históricas se conservan en las carpetas `historico` de cada módulo.
-Los entornos locales y cachés no forman parte de las fuentes.
-
-## Documentación y validación
-
-[Índice técnico](docs/README.md) · [Plan de trabajo](Plan%20de%20trabajo.md) ·
-[Continuación](%23%20Continuar%20desde%20donde%20quedaste.md) ·
-[Validación y límites](docs/VALIDACION_CIERRE.md) · [Ensayos WAV](docs/WAV_TASAS.md) ·
-[Revisión de lanzamiento](docs/V21_REVISION_LANZAMIENTO.md).
-
-## Versiones y documentación
-
-[Versiones, respaldos pareados y fuentes archivadas](docs/VERSIONES.md) ·
-[Documentación técnica](docs/README.md) · [Historia del proyecto](docs/HISTORIA.md) ·
-[Plan de trabajo](Plan%20de%20trabajo.md).
+[Histórico de versiones y respaldos](docs/historico/README.md).

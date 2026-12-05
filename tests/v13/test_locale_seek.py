@@ -3,7 +3,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 import numpy as np
 from PyQt6.QtCore import QLocale
-from monitor.number_format import number
+from monitor.historico.v13.number_format import number
 from monitor.historico.v13.wav_source import seek_playback
 
 class LocaleSeekTests(unittest.TestCase):

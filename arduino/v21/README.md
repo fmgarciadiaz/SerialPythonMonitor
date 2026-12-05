@@ -1,35 +1,29 @@
-# Scope V21 — pareja de desarrollo
+# Scope V21 · firmware y relay del UNO Q
 
-Clon de `arduino/v20` para desarrollo independiente. Fuentes: `oscilloscope/` (app y firmware) y `relay/` (relay Linux); protocolo y puerto heredados. Identificadores: Scope V21, `scope-v21` y `serialmonitor-usb-stream-v21`.
+Scope V21 es la pareja del [monitor](../../monitor/v21/README.md). El perfil
+usa `arduino:zephyr:unoq` con Arduino Zephyr 1.1.0. La app de App Lab se llama
+**Scope V21** y el relay corre en el contenedor `serialmonitor-usb-stream-v21`.
 
-La pareja V21 está compilada e instalada con recibo propio, fuentes verificadas y pruebas físicas cortas de adquisición y audio. El recibo de V20 no acredita V21. V20 permanece intacta como respaldo estable. El manifiesto registra SHA-256 de las fuentes; las pruebas y sus límites están en [el estado de margen](../../docs/V21_MARGEN_ACTUAL.md).
+| Componente | Fuente |
+|---|---|
+| App Python de App Lab | [oscilloscope/python/main.py](oscilloscope/python/main.py) |
+| MCU STM32 | [sketch.ino](oscilloscope/sketch/sketch.ino) y los encabezados del [sketch](oscilloscope/sketch/) |
+| Relay Linux | [unoq_config_stream.c](relay/unoq_config_stream.c) y sus [encabezados](relay/) |
+| Perfil de compilación | [sketch.yaml](oscilloscope/sketch/sketch.yaml) |
+| Identidad y BSP | [manifiesto](manifest.json) y [contrato de placa](unoq.json) |
 
+El MCU toma CH1 y CH2 con disparo temporizado y DMA. El mismo MCU gobierna el
+DAC de A0. El relay atiende READY y SPI, valida los lotes SCP1 y expone
+el flujo al monitor por TCP a través de USB/ADB. La cola SRAM3 admite 40
+nodos en perfiles SPI40. Otras geometrías usan 16 o 4 según el perfil.
+La cola del DAC usa 22 slots y acepta bloques PCM de 480 muestras o PCM12
+empaquetado de hasta 640 muestras.
 
-### Audio experimental V21
+**Preparar Q** instala la app y el relay desde el [ZIP emparejado](../../scope-v21-install.zip).
+Primero reproduce el binario del ZIP y verifica el BSP auditado. **Conectar**
+comprueba la pareja activa y abre la adquisición. **Restablecer Q** recarga la
+misma pareja y verifica un perfil seguro.
 
-El firmware acepta PCM12 empaquetado (marcador 1, hasta 640 muestras) y bloques
-anteriores de 480 muestras (marcador 0). Ambos se publican en slots DAC de 640
-muestras, con 22 slots y descriptores de longitud real. La búsqueda directa del
-slot mantiene las comprobaciones de dirección, alineación y bytes pendientes.
-La cola de adquisición usa 40 slots en perfiles SPI40 y 4 en los demás; monitor y
-relay usan los mismos límites. No equivale a una garantía de holgura sostenida.
-
-En ADC8 CH1/67ticks (2,388MS/s), el empaquetador recibe sus buffers libres
-después de activar SPI/READY, para trabajar mientras transmite el DMA. El nodo
-ADC completo sigue retenido hasta EOT; protocolo, CRC y contador de margen no
-cambian. Los demás perfiles conservan la devolución anterior.
-
-Las optimizaciones de empaquetado SPI y lotes del relay también se aplican a
-ADC8 CH1/66ticks (2,424MS/s). Se validaron pruebas cortas RADIO/WAV/Synth;
-la holgura sostenida sigue pendiente. Ver docs/V21_MARGEN_ACTUAL.md.
-
-V21 incorpora experimentalmente ADC10 CH1 a1,429MS/s y ADC14 CH1 a1,026MS/s,
-con cola16 y relay por lotes. Ensayos cortos de RADIO, WAV, Synth y Scan US
-pasaron; la precisión analógica y la estabilidad sostenida siguen pendientes.
-
-### Rampa A0
-
-La pareja V21 usa una rampa de 16 ms por TIM6 y DMA a 40 kHz. En CH2 se
-midieron 9,40 ms de subida y 9,93 ms de bajada entre los umbrales del 10 %
-y el 90 %. La componente de 2 kHz de la transición bajó aproximadamente
-35 dB al subir y 37 dB al bajar. Queda pendiente la prueba de escucha.
+[Cableado y memoria](../../docs/UNO_Q_TECNICO.md) ·
+[Transporte](../../docs/TRANSPORTE_TECNICO.md) ·
+[Revisión de lanzamiento](../../docs/V21_REVISION_LANZAMIENTO.md).

@@ -1,5 +1,5 @@
-from monitor.number_format import number, formats
-from monitor.locale_axis import LocaleAxis
+from monitor.historico.v15.number_format import number, formats
+from monitor.historico.v15.locale_axis import LocaleAxis
 """Live one-sided spectra and bounded scrolling spectrograms."""
 import os
 os.environ["PYQTGRAPH_QT_LIB"] = "PyQt6"

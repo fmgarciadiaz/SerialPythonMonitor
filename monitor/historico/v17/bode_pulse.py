@@ -4,7 +4,7 @@ from collections import deque
 from dataclasses import replace
 import numpy as np
 from PyQt6 import QtWidgets, QtCore
-from monitor.number_format import number, formats
+from monitor.historico.v17.number_format import number, formats
 from monitor.v17.bode import BodeSweep
 from monitor.v17.bode_timing import pair_delay_us
 from monitor.v17.receiver.unoq_generator import GeneratorConfig
