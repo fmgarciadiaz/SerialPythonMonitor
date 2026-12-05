@@ -62,8 +62,12 @@ class ProcessingSettings:
 
 def same_audio_continuity(previous, current):
     """Level edits preserve audio only within an explicit structural epoch."""
+    previous_filter = previous.filter
+    if previous_filter.mode == current.filter.mode == 'equalizer':
+        previous_filter = replace(previous_filter, eq_gains=current.filter.eq_gains)
     return (previous.continuity_epoch == current.continuity_epoch
         and replace(previous, generation=current.generation,
+                    filter=previous_filter,
                     radio_gain=current.radio_gain, radio_offset=current.radio_offset) == current)
 
 

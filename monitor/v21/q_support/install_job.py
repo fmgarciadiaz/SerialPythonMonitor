@@ -13,6 +13,11 @@ relay = 'serialmonitor-usb-stream-v21'
 firmware = Path(app) / '.cache/sketch/sketch.ino.bin'
 baseline_sha, candidate_sha = sys.argv[2:4]
 sketch = Path(app) / 'sketch/sketch.ino'
+headers = json.loads((folder / 'headers.json').read_text())
+if (not isinstance(headers, list) or
+        any(not isinstance(name, str) or Path(name).name != name or not name.endswith('.h')
+            for name in headers) or len(set(headers)) != len(headers)):
+    raise ValueError('Invalid staged header list')
 
 
 def digest(path):
@@ -44,7 +49,7 @@ def restart(binary, expected, source):
             '-v', str(relay_source.parent)+':/relay', 'q-gcc',
             '/trial/'+chosen.name, '/relay/'+relay_source.name)
     sketch.write_bytes(source.read_bytes())
-    for name in ('wav_dma.h', 'wav.h', 'pcm_copy.h', 'current_index.h', 'wav_protocol.h', 'pcm12.h', 'high_rate_profile.h', 'acquisition_storage.h', 'wav_queue.h', 'native_profiles.h', 'acquisition.h','generator.h','generator_dma.h'):
+    for name in headers:
         candidate_file = folder / ('candidate.' + name)
         if not candidate_file.exists():
             continue
@@ -85,9 +90,11 @@ def main():
         source_backup = folder / 'baseline.ino'
         with source_backup.open('xb') as out:
             out.write(sketch.read_bytes())
-        for name in ('wav_dma.h', 'wav.h', 'pcm_copy.h', 'current_index.h', 'wav_protocol.h', 'pcm12.h', 'high_rate_profile.h', 'acquisition_storage.h', 'wav_queue.h', 'native_profiles.h', 'acquisition.h','generator.h','generator_dma.h'):
+        for name in headers:
             target = sketch.with_name(name)
-            if (folder / ('candidate.' + name)).exists() and target.exists():
+            if not (folder / ('candidate.' + name)).is_file():
+                raise RuntimeError('Missing staged header: '+name)
+            if target.exists():
                 with (folder / ('baseline.' + name)).open('xb') as out:
                     out.write(target.read_bytes())
         if (folder / 'candidate.relay').exists():

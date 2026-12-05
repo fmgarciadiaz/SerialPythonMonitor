@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arduscopio-q"
+version = "1.0.0"
+description = "Osciloscopio, generador y radio AM para Arduino UNO Q"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+license = {file = "LICENSE.md"}
+dynamic = ["dependencies"]
+
+[project.scripts]
+arduscopio-q = "monitor.v21.__main__:launch"
+
+[tool.setuptools]
+license-files = ["LICENSE.md", "licencias/TERCEROS.md"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["monitor/v21/requirements.txt"]}
+
+[tool.setuptools.packages.find]
+include = ["monitor", "monitor.v21", "monitor.v21.*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+"monitor.v21.q_support" = ["installed_pair.json"]

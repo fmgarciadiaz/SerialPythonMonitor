@@ -4,10 +4,12 @@ import json,time
 from pathlib import Path
 from threading import Lock
 
+from monitor.v21.paths import diagnostics_dir
+
 
 class SynthStartJournal:
     def __init__(self, folder=None):
-        folder=Path(folder) if folder is not None else Path(__file__).resolve().parents[3]/'diagnosticos/resultados_v21/synth_start'
+        folder=Path(folder) if folder is not None else diagnostics_dir() / 'synth_start'
         self.path=folder/('play_'+datetime.now().strftime('%Y%m%d_%H%M%S_%f')+'.jsonl')
         self.started=time.monotonic();self.lock=Lock();self.seen=set();self.count=0
 

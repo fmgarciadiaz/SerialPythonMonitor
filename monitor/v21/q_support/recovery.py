@@ -5,9 +5,9 @@ finish before releasing the board lock; an interrupted host reconciles the same
 job on retry. An uncertain launch blocks connection and another upload.
 """
 import argparse
-import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shlex
 import tempfile
@@ -16,7 +16,9 @@ import uuid
 
 from monitor.v21.q_support.board_owner import board_owner
 from monitor.v21.q_support.prepare import atomic_report
-from monitor.v21.q_support.working_pair import ROOT, RECEIPT, working_identity
+from monitor.v21.q_support.working_pair import (
+    ROOT, RECEIPT, board_key, previous_user_receipt_path, read_receipt, user_receipt_path, working_identity,
+)
 from monitor.v21.receiver.unoq_usb import adb
 
 RELAY = 'serialmonitor-usb-stream-v21'
@@ -27,13 +29,51 @@ class RemoteJobFailed(RuntimeError):
 
 
 def pending_path(serial):
-    key = hashlib.sha256(str(serial).encode()).hexdigest()[:20]
-    return Path(tempfile.gettempdir()) / f'serialmonitor-v21-recovery-{os.getuid()}-{key}.json'
+    key = board_key(serial)
+    path = user_receipt_path(serial).with_name('pending_recovery.json')
+    if hasattr(os, 'getuid'):
+        legacy = Path(tempfile.gettempdir()) / f'serialmonitor-v21-recovery-{os.getuid()}-{key}.json'
+        if legacy.exists():
+            return legacy
+    previous = previous_user_receipt_path(serial)
+    if previous is not None and previous.with_name(path.name).exists():
+        return previous.with_name(path.name)
+    return path
 
 
 def assert_no_pending(serial):
+    if install_pending_path(serial).exists():
+        raise RuntimeError('Instalación V21 pendiente; usar Restablecer Q antes de Conectar.')
     if pending_path(serial).exists():
         raise RuntimeError('Restablecimiento Q pendiente; usar Restablecer Q para reconciliarlo antes de Conectar.')
+
+
+def install_pending_path(serial):
+    legacy = RECEIPT.parent / f'pending_install_{board_key(serial)}.json'
+    if legacy.exists():
+        return legacy
+    previous = previous_user_receipt_path(serial)
+    if previous is not None and previous.with_name('pending_install.json').exists():
+        return previous.with_name('pending_install.json')
+    return user_receipt_path(serial).with_name('pending_install.json')
+
+
+def reconcile_install(backend):
+    """Publish the receipt selected by a terminal remote installation state."""
+    marker = install_pending_path(backend.serial)
+    pending = json.loads(marker.read_text())
+    folder = pending['folder']
+    if pending.get('serial') != backend.serial or not re.fullmatch(r'/tmp/v21-install\.[A-Za-z0-9]+', folder):
+        raise RuntimeError('Marcador de instalación V21 inválido.')
+    raw = backend.remote('cat', folder + '/status.json')
+    phase = json.loads(raw).get('phase')
+    if phase not in ('committed', 'restored'):
+        raise RuntimeError('Instalación V21 todavía en curso: '+str(phase))
+    receipt = pending['candidate' if phase == 'committed' else 'previous']
+    baseline = backend.preflight(receipt)
+    atomic_report(user_receipt_path(backend.serial), receipt)
+    marker.unlink()
+    return baseline
 
 
 # Runs entirely on Q. Persist terminal status even when upload fails. No shell
@@ -81,10 +121,13 @@ class RecoveryBackend:
     def sha(self, path):
         return self.remote('sha256sum', path).split()[0]
 
-    def preflight(self):
-        receipt = json.loads(RECEIPT.read_text())
+    def preflight(self, receipt=None):
+        if receipt is None:
+            if install_pending_path(self.serial).exists():
+                raise RuntimeError('Instalación V21 pendiente; usar Restablecer Q antes de operar la placa.')
+            receipt = read_receipt(self.serial)
         from monitor.v21.io.live_connection import accepted_identity
-        expected = dict(board_serial=self.serial, app=receipt['app'], **accepted_identity())
+        expected = dict(board_serial=self.serial, app=receipt['app'], **accepted_identity(receipt))
         app = self.inspect(expected['app'])
         relay = self.inspect(RELAY)
         running = self.remote('docker', 'ps', '--format', '{{.Names}}').splitlines()
@@ -225,8 +268,7 @@ print(json.dumps({p.relative_to(r).as_posix():hashlib.sha256(p.read_bytes()).hex
                 return subprocess.run([self.adb, '-s', self.serial, *args], check=True,
                                       text=True, stdout=subprocess.PIPE if capture else None,
                                       timeout=10)
-        board = QueryBoard(cfg)
-        board.serial = self.serial
+        board = QueryBoard(cfg, serial=self.serial)
         backend = ProductionBackend({}, board=board)
         with backend._receiver() as receiver:
             lifecycle = ReceiverLifecycle(receiver, identity)
@@ -249,6 +291,9 @@ def recover(serial, report_path, *, backend=None):
     marker = pending_path(serial)
     try:
         with board_owner(serial, 'Arduscopio Q: Restablecer Q'):
+            if install_pending_path(serial).exists():
+                reconcile_install(backend)
+                report['install_reconciled'] = True
             if marker.exists():
                 pending = json.loads(marker.read_text())
                 token = pending.get('token', '')

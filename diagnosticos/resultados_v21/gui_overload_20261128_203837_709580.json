@@ -1,0 +1,768 @@
+{
+  "error": "Entrega GUI atrasado: presupuesto excedido (muestras 1.60361e+06/1.6e+06); adquisici\u00f3n detenida sin descartar datos.",
+  "monotonic": 545822.539137143,
+  "bits": 8,
+  "rate": 2500000,
+  "pending_gui": 30,
+  "pending_gui_peak": 30,
+  "pending_dsp": 0,
+  "pending_dsp_peak": 4,
+  "retained_samples": 1550416,
+  "retained_seconds": 0.6201664000000005,
+  "retained_bytes": 43808960,
+  "retained_batches": 30,
+  "delivery_limits": {
+    "samples": 1600000,
+    "seconds": 1.0,
+    "bytes": 67108864,
+    "batches": 256
+  },
+  "delivery_peaks": {
+    "samples": 1550416,
+    "seconds": 0.6201664000000005,
+    "bytes": 43808960,
+    "batches": 30
+  },
+  "rf_pending_samples": 0,
+  "radio_enabled": true,
+  "limit_details": {
+    "scope": "Entrega GUI",
+    "current": {
+      "samples": 1550416,
+      "seconds": 0.6201664000000005,
+      "bytes": 43808960,
+      "batches": 30
+    },
+    "projected": {
+      "samples": 1603608,
+      "seconds": 0.6414432000000004,
+      "bytes": 45311968,
+      "batches": 31
+    },
+    "limits": {
+      "samples": 1600000,
+      "seconds": 1.0,
+      "bytes": 67108864,
+      "batches": 256
+    },
+    "exceeded": [
+      "samples"
+    ],
+    "peaks": {
+      "samples": 1550416,
+      "seconds": 0.6201664000000005,
+      "bytes": 43808960,
+      "batches": 30
+    },
+    "context": {
+      "bits": 8,
+      "channels": 1,
+      "actual_rate": 2500000.0
+    }
+  },
+  "gui_thread_stack_at_notification": [
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v21/app.py\", line 7483, in <module>\n    main()\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v21/app.py\", line 7476, in main\n    try:code=app.exec()\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v21/app.py\", line 3321, in _radio_bandwidth_changed\n    if hasattr(self,'spectral'):self.spectral.refresh_radio_overlay()\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v21/analysis/spectrum.py\", line 1163, in refresh_radio_overlay\n    plot.addItem(band, ignoreBounds=True)\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v21/scope/display_fps.py\", line 19, in add\n    result=_original(item,*args,**kwargs)\n",
+    "  File \"/Users/fmgarciadiaz/opt/anaconda3/envs/Python_3_13_DataScience/lib/python3.13/site-packages/pyqtgraph/graphicsItems/PlotItem/PlotItem.py\", line 621, in addItem\n    self.vb.addItem(item, *args, **vbargs)\n",
+    "  File \"/Users/fmgarciadiaz/opt/anaconda3/envs/Python_3_13_DataScience/lib/python3.13/site-packages/pyqtgraph/graphicsItems/ViewBox/ViewBox.py\", line 435, in addItem\n    item.setParentItem(self.childGroup)\n",
+    "  File \"/Users/fmgarciadiaz/opt/anaconda3/envs/Python_3_13_DataScience/lib/python3.13/site-packages/pyqtgraph/graphicsItems/GraphicsObject.py\", line 20, in itemChange\n    self.changeParent()\n",
+    "  File \"/Users/fmgarciadiaz/opt/anaconda3/envs/Python_3_13_DataScience/lib/python3.13/site-packages/pyqtgraph/graphicsItems/GraphicsItem.py\", line 394, in changeParent\n    self._updateView()\n",
+    "  File \"/Users/fmgarciadiaz/opt/anaconda3/envs/Python_3_13_DataScience/lib/python3.13/site-packages/pyqtgraph/graphicsItems/GraphicsItem.py\", line 452, in _updateView\n    self._replaceView(oldView)\n",
+    "  File \"/Users/fmgarciadiaz/opt/anaconda3/envs/Python_3_13_DataScience/lib/python3.13/site-packages/pyqtgraph/graphicsItems/GraphicsItem.py\", line 466, in _replaceView\n    child._updateView()\n",
+    "  File \"/Users/fmgarciadiaz/opt/anaconda3/envs/Python_3_13_DataScience/lib/python3.13/site-packages/pyqtgraph/graphicsItems/GraphicsItem.py\", line 445, in _updateView\n    view.sigRangeChanged.connect(self.viewRangeChanged)\n"
+  ],
+  "gui_thread_stack_at_failure": [
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v21/app.py\", line 7483, in <module>\n    main()\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v21/app.py\", line 7476, in main\n    try:code=app.exec()\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v21/app.py\", line 3321, in _radio_bandwidth_changed\n    if hasattr(self,'spectral'):self.spectral.refresh_radio_overlay()\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v21/analysis/spectrum.py\", line 1163, in refresh_radio_overlay\n    plot.addItem(band, ignoreBounds=True)\n",
+    "  File \"/Users/fmgarciadiaz/Documents/Development/Electronica/0Fergd/SerialPythonMonitor/monitor/v21/scope/display_fps.py\", line 19, in add\n    result=_original(item,*args,**kwargs)\n",
+    "  File \"/Users/fmgarciadiaz/opt/anaconda3/envs/Python_3_13_DataScience/lib/python3.13/site-packages/pyqtgraph/graphicsItems/PlotItem/PlotItem.py\", line 621, in addItem\n    self.vb.addItem(item, *args, **vbargs)\n",
+    "  File \"/Users/fmgarciadiaz/opt/anaconda3/envs/Python_3_13_DataScience/lib/python3.13/site-packages/pyqtgraph/graphicsItems/ViewBox/ViewBox.py\", line 435, in addItem\n    item.setParentItem(self.childGroup)\n",
+    "  File \"/Users/fmgarciadiaz/opt/anaconda3/envs/Python_3_13_DataScience/lib/python3.13/site-packages/pyqtgraph/graphicsItems/GraphicsObject.py\", line 20, in itemChange\n    self.changeParent()\n",
+    "  File \"/Users/fmgarciadiaz/opt/anaconda3/envs/Python_3_13_DataScience/lib/python3.13/site-packages/pyqtgraph/graphicsItems/GraphicsItem.py\", line 394, in changeParent\n    self._updateView()\n",
+    "  File \"/Users/fmgarciadiaz/opt/anaconda3/envs/Python_3_13_DataScience/lib/python3.13/site-packages/pyqtgraph/graphicsItems/GraphicsItem.py\", line 452, in _updateView\n    self._replaceView(oldView)\n",
+    "  File \"/Users/fmgarciadiaz/opt/anaconda3/envs/Python_3_13_DataScience/lib/python3.13/site-packages/pyqtgraph/graphicsItems/GraphicsItem.py\", line 466, in _replaceView\n    child._updateView()\n",
+    "  File \"/Users/fmgarciadiaz/opt/anaconda3/envs/Python_3_13_DataScience/lib/python3.13/site-packages/pyqtgraph/graphicsItems/GraphicsItem.py\", line 445, in _updateView\n    view.sigRangeChanged.connect(self.viewRangeChanged)\n"
+  ],
+  "time": "2026-11-28T20:38:37.709493",
+  "radio_playing": true,
+  "us": false,
+  "scan_pending": false,
+  "multiscan_active": false,
+  "scan_status": "RADIO 20 kHz \u00b7 382 muestras",
+  "a0_active": true,
+  "analysis_mode": 1,
+  "fft_mode": "Radio",
+  "fft_size": "8192",
+  "heatmap_size": "8192",
+  "filter_source": "OFF",
+  "gui_delay_max_ms": 734.9998169811442,
+  "window_visible": true,
+  "window_minimized": false,
+  "wav_path": "",
+  "wav_rate": 40000,
+  "wav_preparing": false,
+  "wav_active": true,
+  "wav_dialog_open": false,
+  "slow_gui_callbacks": [
+    [
+      "spectral.render",
+      545663.896606906,
+      29.663695953786373
+    ],
+    [
+      "spectral.render",
+      545664.812210154,
+      232.35872900113463
+    ],
+    [
+      "spectral.render",
+      545665.732647867,
+      29.98992206994444
+    ],
+    [
+      "spectral.render",
+      545668.274814592,
+      22.25699194241315
+    ],
+    [
+      "spectral.render",
+      545668.577543875,
+      20.765959983691573
+    ],
+    [
+      "spectral.render",
+      545668.688110614,
+      20.800473052076995
+    ],
+    [
+      "spectral.render",
+      545669.001935537,
+      20.250185974873602
+    ],
+    [
+      "spectral.render",
+      545670.72360895,
+      228.790046996437
+    ],
+    [
+      "spectral.render",
+      545672.210075843,
+      21.39623207040131
+    ],
+    [
+      "spectral.render",
+      545672.577465699,
+      20.475173951126635
+    ],
+    [
+      "spectral.render",
+      545672.825210145,
+      20.429231924936175
+    ],
+    [
+      "spectral.render",
+      545673.09122561,
+      24.780694977380335
+    ],
+    [
+      "spectral.render",
+      545674.914778779,
+      20.82633599638939
+    ],
+    [
+      "spectral.render",
+      545675.172429333,
+      24.164131958968937
+    ],
+    [
+      "spectral.render",
+      545675.394057766,
+      23.24531809426844
+    ],
+    [
+      "spectral.render",
+      545675.647814301,
+      26.24491206370294
+    ],
+    [
+      "spectral.render",
+      545676.348941486,
+      267.64827291481197
+    ],
+    [
+      "spectral.render",
+      545676.752577107,
+      20.21231409162283
+    ],
+    [
+      "spectral.render",
+      545677.075960222,
+      20.280900062061846
+    ],
+    [
+      "spectral.render",
+      545677.296434249,
+      20.448533934541047
+    ],
+    [
+      "spectral.render",
+      545678.608528346,
+      22.26913394406438
+    ],
+    [
+      "spectral.render",
+      545679.077270777,
+      31.728366971947253
+    ],
+    [
+      "spectral.render",
+      545679.51145484,
+      24.06761108431965
+    ],
+    [
+      "spectral.render",
+      545679.639950502,
+      20.9675949299708
+    ],
+    [
+      "spectral.render",
+      545680.124238676,
+      23.165876977145672
+    ],
+    [
+      "spectral.render",
+      545680.385696863,
+      20.761971012689173
+    ],
+    [
+      "spectral.render",
+      545680.663529733,
+      25.27817606460303
+    ],
+    [
+      "spectral.render",
+      545681.657483492,
+      26.44288190640509
+    ],
+    [
+      "spectral.render",
+      545681.785578117,
+      22.45340996887535
+    ],
+    [
+      "spectral.render",
+      545682.245026487,
+      21.32314397022128
+    ],
+    [
+      "spectral.render",
+      545683.187208873,
+      20.33933997154236
+    ],
+    [
+      "spectral.render",
+      545684.119182598,
+      23.343964014202356
+    ],
+    [
+      "spectral.render",
+      545684.841452379,
+      20.295192021876574
+    ],
+    [
+      "spectral.render",
+      545684.986568238,
+      26.6896509565413
+    ],
+    [
+      "spectral.render",
+      545686.816873061,
+      20.179908024147153
+    ],
+    [
+      "spectral.render",
+      545688.151509662,
+      247.42970790248364
+    ],
+    [
+      "spectral.render",
+      545689.4982383,
+      21.856285049580038
+    ],
+    [
+      "spectral.render",
+      545690.594728103,
+      23.356411955319345
+    ],
+    [
+      "spectral.render",
+      545691.245894628,
+      22.513980977237225
+    ],
+    [
+      "spectral.render",
+      545691.487607922,
+      20.516575081273913
+    ],
+    [
+      "spectral.render",
+      545692.238832766,
+      21.656084922142327
+    ],
+    [
+      "spectral.render",
+      545692.78102851,
+      20.172909018583596
+    ],
+    [
+      "spectral.render",
+      545692.991508995,
+      20.557838957756758
+    ],
+    [
+      "spectral.render",
+      545696.165942492,
+      24.113384075462818
+    ],
+    [
+      "spectral.render",
+      545696.747235913,
+      25.299833971075714
+    ],
+    [
+      "spectral.render",
+      545696.909908384,
+      22.035844041965902
+    ],
+    [
+      "spectral.render",
+      545697.070804675,
+      22.937403060495853
+    ],
+    [
+      "spectral.render",
+      545697.38966272,
+      22.464636946097016
+    ],
+    [
+      "spectral.render",
+      545704.043800633,
+      23.21310993283987
+    ],
+    [
+      "spectral.render",
+      545704.929908153,
+      21.583556081168354
+    ],
+    [
+      "spectral.render",
+      545706.560183723,
+      20.673117018304765
+    ],
+    [
+      "spectral.render",
+      545706.674726647,
+      21.46642899606377
+    ],
+    [
+      "spectral.render",
+      545706.769810457,
+      23.95918290130794
+    ],
+    [
+      "spectral.render",
+      545707.096559903,
+      21.678153076209128
+    ],
+    [
+      "spectral.render",
+      545707.418008008,
+      21.212760009802878
+    ],
+    [
+      "spectral.render",
+      545709.70958193,
+      20.07504308130592
+    ],
+    [
+      "spectral.render",
+      545710.447422425,
+      20.783556043170393
+    ],
+    [
+      "spectral.render",
+      545710.780617352,
+      21.467835060320795
+    ],
+    [
+      "spectral.render",
+      545711.41482378,
+      261.02888700552285
+    ],
+    [
+      "spectral.render",
+      545712.034799167,
+      21.547541953623295
+    ],
+    [
+      "spectral.render",
+      545712.859942375,
+      24.239948019385338
+    ],
+    [
+      "spectral.render",
+      545713.498042055,
+      25.580381974577904
+    ],
+    [
+      "spectral.render",
+      545715.083457664,
+      22.670504986308515
+    ],
+    [
+      "spectral.render",
+      545715.211645117,
+      22.350297076627612
+    ],
+    [
+      "spectral.render",
+      545717.001994759,
+      21.364073967561126
+    ],
+    [
+      "spectral.render",
+      545717.140354057,
+      24.52252502553165
+    ],
+    [
+      "spectral.render",
+      545720.447967882,
+      34.79833097662777
+    ],
+    [
+      "spectral.render",
+      545720.833278305,
+      20.576465060003102
+    ],
+    [
+      "spectral.render",
+      545721.412198302,
+      20.93928004615009
+    ],
+    [
+      "spectral.render",
+      545722.264859617,
+      21.337770973332226
+    ],
+    [
+      "spectral.render",
+      545722.780697573,
+      22.31048804242164
+    ],
+    [
+      "spectral.render",
+      545723.484544496,
+      20.298148971050978
+    ],
+    [
+      "spectral.render",
+      545723.634139058,
+      36.18231101427227
+    ],
+    [
+      "spectral.render",
+      545723.787520512,
+      22.913964930921793
+    ],
+    [
+      "spectral.render",
+      545724.430909679,
+      24.04809696599841
+    ],
+    [
+      "spectral.render",
+      545724.836966796,
+      25.756514980457723
+    ],
+    [
+      "spectral.render",
+      545725.566417223,
+      23.584421956911683
+    ],
+    [
+      "spectral.render",
+      545726.061608066,
+      25.937712052837014
+    ],
+    [
+      "spectral.render",
+      545726.811126125,
+      21.169955958612263
+    ],
+    [
+      "spectral.render",
+      545727.307296971,
+      21.919826045632362
+    ],
+    [
+      "spectral.render",
+      545727.541942339,
+      20.77279903460294
+    ],
+    [
+      "spectral.render",
+      545728.137663843,
+      20.115170977078378
+    ],
+    [
+      "spectral.render",
+      545728.582455991,
+      24.975243024528027
+    ],
+    [
+      "spectral.render",
+      545728.718972426,
+      24.06393305864185
+    ],
+    [
+      "spectral.render",
+      545731.309788646,
+      20.6277429824695
+    ],
+    [
+      "spectral.render",
+      545732.226675755,
+      24.09956604242325
+    ],
+    [
+      "spectral.render",
+      545732.502916766,
+      23.08642293792218
+    ],
+    [
+      "spectral.render",
+      545732.686579975,
+      28.44554407056421
+    ],
+    [
+      "spectral.render",
+      545733.728357249,
+      22.699314984492958
+    ],
+    [
+      "spectral.render",
+      545733.870181371,
+      22.806741995736957
+    ],
+    [
+      "spectral.render",
+      545734.018203472,
+      22.258657962083817
+    ],
+    [
+      "spectral.render",
+      545734.387396947,
+      21.75574505236
+    ],
+    [
+      "spectral.render",
+      545734.616109181,
+      20.360652008093894
+    ],
+    [
+      "spectral.render",
+      545735.636148792,
+      20.183385000564158
+    ],
+    [
+      "spectral.render",
+      545737.01134057,
+      23.32699508406222
+    ],
+    [
+      "spectral.render",
+      545737.478012946,
+      21.44044393207878
+    ],
+    [
+      "spectral.render",
+      545737.715123358,
+      21.07737702317536
+    ],
+    [
+      "spectral.render",
+      545738.368772078,
+      21.369270980358124
+    ],
+    [
+      "spectral.render",
+      545739.89952219,
+      242.5173749215901
+    ],
+    [
+      "spectral.render",
+      545740.357773916,
+      224.13373598828912
+    ],
+    [
+      "spectral.render",
+      545740.935963151,
+      20.401073968969285
+    ],
+    [
+      "spectral.render",
+      545741.162230452,
+      22.075688000768423
+    ],
+    [
+      "spectral.render",
+      545743.988010821,
+      21.70412801206112
+    ],
+    [
+      "spectral.render",
+      545744.37077701,
+      272.3734510364011
+    ],
+    [
+      "spectral.render",
+      545744.825884002,
+      227.8964000288397
+    ],
+    [
+      "spectral.render",
+      545745.262881091,
+      22.443738067522645
+    ],
+    [
+      "spectral.render",
+      545745.983986937,
+      21.690630936063826
+    ],
+    [
+      "spectral.render",
+      545746.115152944,
+      20.621557952836156
+    ],
+    [
+      "spectral.render",
+      545746.670603214,
+      21.056949044577777
+    ],
+    [
+      "spectral.render",
+      545748.46972591,
+      210.8392190421
+    ],
+    [
+      "spectral.render",
+      545749.791195168,
+      23.153068032115698
+    ],
+    [
+      "spectral.render",
+      545750.849941319,
+      242.27658298332244
+    ],
+    [
+      "spectral.render",
+      545751.81134942,
+      20.000466029159725
+    ],
+    [
+      "spectral.render",
+      545753.647862729,
+      23.231303901411593
+    ],
+    [
+      "spectral.render",
+      545766.080110168,
+      20.409664954058826
+    ],
+    [
+      "spectral.render",
+      545767.484043211,
+      22.303238976746798
+    ],
+    [
+      "spectral.render",
+      545768.695598097,
+      24.325364967808127
+    ],
+    [
+      "spectral.render",
+      545771.155566353,
+      23.969204048626125
+    ],
+    [
+      "spectral.render",
+      545771.481876388,
+      23.16954208072275
+    ],
+    [
+      "spectral.render",
+      545775.181118644,
+      20.071921055205166
+    ],
+    [
+      "spectral.render",
+      545776.671867431,
+      23.929669056087732
+    ],
+    [
+      "spectral.render",
+      545778.043494735,
+      22.26454101037234
+    ],
+    [
+      "spectral.render",
+      545780.390230262,
+      370.7766969455406
+    ],
+    [
+      "spectral.render",
+      545789.756228003,
+      375.65310299396515
+    ],
+    [
+      "spectral.render",
+      545792.712597557,
+      382.6692230068147
+    ],
+    [
+      "spectral.render",
+      545795.307230454,
+      21.120322053320706
+    ],
+    [
+      "spectral.render",
+      545811.440277524,
+      360.66329607274383
+    ],
+    [
+      "spectral.render",
+      545818.092900376,
+      21.828311029821634
+    ]
+  ],
+  "selected_columns": {
+    "CH1": true,
+    "CH2": false,
+    "FILTER": false,
+    "RADIO": true
+  },
+  "horizontal_samples": 562500,
+  "trigger_enabled": false,
+  "trigger_source": "CH1",
+  "detail": 100,
+  "trace_style": "R\u00e1pido",
+  "temporal_paint_ms": 4.2264949006494135,
+  "temporal_paint_max_ms": 78.25662801042199,
+  "temporal_prepare_ms": 1.703847968019545,
+  "render_interval_ms": 16
+}

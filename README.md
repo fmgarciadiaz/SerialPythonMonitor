@@ -1,4 +1,4 @@
-# Arduscopio Q · Osciloscopio, generador y radio AM · UNO Q
+# Arduscopio Q · Osciloscopio, generador y radio AM para UNO Q
 
 Uso gratuito **no comercial**, con cita **«Arduscopio Q, Fernando Garcia Diaz»**.
 Para uso comercial, contactar al autor. [Licencia](LICENSE.md) ·
@@ -138,7 +138,10 @@ Tocá desde el teclado en pantalla o conectá un controlador MIDI. Elegí un pre
 
 [Ver imagen estática](assets/monitor_radio_equ.png).
 
-Usá CH1 para recibir una señal AM, explorar la banda y sintonizar una portadora. Generador Radio puede llevar el audio demodulado a A0; las imágenes son simulaciones.
+Usá CH1 para recibir una señal AM, explorar la banda y sintonizar una portadora.
+Con **Recortar radios** podés ver las emisoras detectadas lado a lado en la FFT.
+Generador Radio lleva a A0 el audio demodulado, directo o filtrado, y muestra
+en sus barras LED cómo se distribuye la energía de graves a agudos.
 
 [Controles y detalles de Radio](docs/GUIA_FUNCIONES.md#radio).
 
@@ -151,7 +154,11 @@ Usá CH1 para recibir una señal AM, explorar la banda y sintonizar una portador
 
 [Ver imagen estática](assets/monitor_filter.png).
 
-Compará una entrada con su versión filtrada y elegí qué canal o audio procesar. FILTER puede alimentar también Generador Radio; en OFF no aplica procesamiento.
+Compará CH1, CH2 o el audio de RADIO con su versión filtrada. El **Ecualizador**
+ofrece seis faders de −12 a +12 dB, con frecuencias adaptadas a la fuente.
+También podés elegir un filtro de corte o un preset para atenuar el zumbido de
+50 o 60 Hz. Para escuchar el audio filtrado en A0, elegí **RADIO** como fuente
+de Filtro y **FILTER** como entrada de Generador Radio.
 
 [Controles y detalles de FILTER](docs/GUIA_FUNCIONES.md#filter).
 
@@ -171,7 +178,24 @@ comparten el rango nominal de 0 a 3,3 V.
 
 ## Empezar
 
-Se requiere Python 3.13 y Conda. Desde la raíz del repositorio:
+### Cómo instalar
+
+Cloná el repositorio y entrá en su carpeta:
+
+```sh
+git clone https://github.com/fmgarciadiaz/SerialPythonMonitor.git
+cd SerialPythonMonitor
+```
+
+Arduscopio Q usa Python 3.13. Si ya tenés tu entorno de Python 3.13 activado,
+desde la raíz del repositorio ejecutá:
+
+```sh
+python -m pip install -r requirements.txt
+python -m monitor.v21 --gui
+```
+
+Si necesitás crear el entorno con Conda:
 
 ```sh
 conda env create -f monitor/v21/environment.yml
@@ -179,14 +203,35 @@ conda activate Python_3_13_DataScience
 python -m monitor.v21 --gui
 ```
 
-La [pareja de trabajo](monitor/v21/README.md) integra monitor, firmware y relay, con las tasas más altas aún en evaluación experimental. Demo permite recorrer la interfaz sin conectar una placa. Para usar el UNO Q,
-consultá la [guía de conexión y preparación](monitor/v21/README.md) y la
-[documentación de versiones y respaldos](docs/VERSIONES.md). Las tasas y modos
-dependen de la configuración y de la evidencia disponible; las capturas de esta
-página son sintéticas.
+**Demo** permite recorrer la interfaz sin conectar una placa.
+
+Para instalar el monitor en tu entorno de Python 3.13, también podés ejecutar
+`python -m pip install .` y abrirlo con `arduscopio-q`. El paquete incluye
+el ZIP del UNO Q. Si abrís el monitor desde el repositorio, las capturas y los
+diagnósticos se guardan en el proyecto. El paquete instalado usa la carpeta de
+datos del usuario. Podés elegir otra ubicación con `ARDUSCOPIO_DATA_DIR`.
+
+#### Primera instalación en el UNO Q
+
+1. Usá el [ZIP emparejado de esta edición](scope-v21-install.zip), incluido junto
+   a este README. Contiene Scope y su relay. El perfil de Scope usa Arduino
+   Zephyr 1.1.0.
+2. Conectá el UNO Q por USB, con App Lab ya configurado y sin apps ni
+   adquisiciones activas.
+3. En Arduscopio Q, pulsá **Preparar Q**. El monitor verifica el paquete, importa
+   Scope, carga el firmware en el microcontrolador y configura el relay en su
+   contenedor de Linux.
+4. Cuando termine la preparación, pulsá **Conectar** para empezar a adquirir.
+
+El flujo de primera instalación se probó con el paquete anterior, en un Q con
+App Lab configurado y sin Scope instalado. El paquete actual se verificó en una
+migración. Sigue pendiente la prueba de primera instalación en un Q de fábrica.
+Las tasas más altas siguen en evaluación experimental.
+[Guía de conexión y preparación](monitor/v21/README.md) ·
+[Versiones y respaldos](docs/VERSIONES.md).
 
 Si el flujo se detiene y ya no permite conectar, consultá
-[cómo restablecer el Q](docs/V20_RESTABLECER_Q_20261105.md).
+[cómo restablecer la pareja actual](monitor/v21/README.md).
 
 ## Carpetas
 
@@ -211,7 +256,7 @@ Los entornos locales y cachés no forman parte de las fuentes.
 [Índice técnico](docs/README.md) · [Plan de trabajo](Plan%20de%20trabajo.md) ·
 [Continuación](%23%20Continuar%20desde%20donde%20quedaste.md) ·
 [Validación y límites](docs/VALIDACION_CIERRE.md) · [Ensayos WAV](docs/WAV_TASAS.md) ·
-[Plan de revisión V21](docs/V21_PLAN_REVISION.md).
+[Revisión de lanzamiento](docs/V21_REVISION_LANZAMIENTO.md).
 
 ## Versiones y documentación
 

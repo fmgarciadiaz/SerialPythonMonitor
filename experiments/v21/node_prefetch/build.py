@@ -35,9 +35,13 @@ def main():
     variants.add_argument('--extreme8', action='store_true')
     variants.add_argument('--extreme8-diagnostic', action='store_true')
     variants.add_argument('--acquisition-diagnostic', action='store_true')
+    parser.add_argument('--bypass-a0-ramp', action='store_true',
+                        help='Private A/B only: bypass PCM start/stop ramp.')
     variants.add_argument('--extreme8-priority', action='store_true')
     variants.add_argument('--extreme8-priority-clean', action='store_true')
     args = parser.parse_args()
+    if args.bypass_a0_ramp and not args.acquisition_diagnostic:
+        parser.error('--bypass-a0-ramp requires --acquisition-diagnostic')
     if args.output.exists():
         raise FileExistsError(args.output)
     board = Board(json.loads(Path('arduino/v21/unoq.json').read_text()))
@@ -46,6 +50,12 @@ def main():
     relay_root = Path('arduino/v21/relay')
     relay = {p.name: p.read_bytes() for p in relay_root.iterdir() if p.is_file()}
     changed, changed_relay = acquisition_diagnostic(original,relay) if args.acquisition_diagnostic else extreme8_priority_clean(original,relay) if args.extreme8_priority_clean else extreme8_priority(original,relay) if args.extreme8_priority else extreme8_diagnostic(original,relay) if args.extreme8_diagnostic else extreme8_candidate(original,relay) if args.extreme8 else faster_candidate(original,relay) if args.faster_10_12 else queue16_candidate(original,relay) if args.queue16_high else new_high_candidate(original,relay) if args.new_high else rate_candidate(original, relay) if args.rate2424 else (high_bits_candidate(original) if args.high_bits else transform(original), relay)
+    if args.bypass_a0_ramp:
+        for name, level in (('wav.h', b'0'), ('wav_dma.h', b'2048')):
+            call = b'generator_hw::stop_smooth(' + level + b')'
+            if changed[name].count(call) != 1:
+                raise RuntimeError('A0 ramp call changed: ' + name)
+            changed[name] = changed[name].replace(call, b'generator_hw::stop(' + level + b')')
     with tempfile.TemporaryDirectory(prefix='v21-prefetch-') as temporary:
         stage = Path(temporary) / 'app'
         for path in source_files(board.local):
@@ -88,6 +98,7 @@ def main():
         binary = args.output / 'sketch.ino.bin'
         metadata = dict(baseline=identity,
                         acquisition_diagnostic=args.acquisition_diagnostic,
+                        bypass_a0_ramp=args.bypass_a0_ramp,
                         deferred_scratch=args.deferred_scratch,
                         scratch_only=args.scratch_only,
                         rate2424=args.rate2424,

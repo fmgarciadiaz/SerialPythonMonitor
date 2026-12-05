@@ -77,8 +77,12 @@ def main():
     parser.add_argument('--hold-radio-seconds', type=float, default=0,
         help='Hold actual confirmed RADIO PLAYING for this many seconds before Stop')
     parser.add_argument('--fft-only',action='store_true',help='Raw RF FFT without RADIO playback or A0; requires --fft-size')
-    parser.add_argument('--fft-size',type=int,choices=(16384,32768,65536))
+    parser.add_argument('--fft-size',type=int,choices=(8192,16384,32768,65536))
+    parser.add_argument('--change-radio-bandwidth', action='store_true',
+                        help='Change AM bandwidth three times while A0 is playing.')
     parser.add_argument('--analysis-mode',choices=('vt','fft','heatmap','bode'))
+    parser.add_argument('--radio-with-analysis',action='store_true',
+        help='Exercise RADIO/A0 while the selected analysis view is active')
     parser.add_argument('--time-channels',choices=('CH1','CH1+CH2'),help='Explicit RF-only V(t) selection')
     parser.add_argument('--fft-view',choices=('Spectre','Power','Distort','Transfer','Radio'),default='Spectre')
     parser.add_argument('--bode-method',type=int,choices=(0,1,2),default=0)
@@ -89,6 +93,7 @@ def main():
     parser.add_argument('--fft-fixed-10',action='store_true',help='Diagnostic A/B only')
     parser.add_argument('--crop-radios',action='store_true')
     parser.add_argument('--restart-a0',action='store_true')
+    parser.add_argument('--restart-a0-count',type=int,choices=range(1,6),default=1)
     parser.add_argument('--scan-during-a0',action='store_true')
     parser.add_argument('--no-retune',action='store_true')
     parser.add_argument('--panel-only',action='store_true',help='RADIO and Scan without A0')
@@ -108,10 +113,16 @@ def main():
     if args.fm and args.voices > voice_limit(args.synth_rate):
         parser.error(f'Synth admite hasta {voice_limit(args.synth_rate)} voces a {args.synth_rate} Hz')
     if args.time_channels and args.analysis_mode!='vt':parser.error('--time-channels requires --analysis-mode vt')
+    if args.radio_with_analysis and (not args.analysis_mode or args.panel_only or args.fft_only or args.time_channels):
+        parser.error('--radio-with-analysis requires an analysis view and RADIO/A0')
+    radio_a0 = not (args.panel_only or args.fft_only or args.time_channels) and (
+        not args.analysis_mode or args.radio_with_analysis or args.restart_a0 or args.scan_during_a0)
     if args.scan and args.scan_during_a0:parser.error('Choose Scan before or during A0')
     if args.radio_time_view and (args.analysis_mode or args.fft_only):parser.error('RADIO time view cannot use analysis-only criteria')
     if args.panel_only and (args.restart_a0 or args.scan_during_a0):parser.error('Transitions require A0')
     if args.fft_only and not args.fft_size:parser.error('--fft-only requires --fft-size')
+    if args.change_radio_bandwidth and (args.fft_only or args.panel_only or args.hold_radio_seconds < 20):
+        parser.error('--change-radio-bandwidth requires at least 20 seconds of RADIO/A0')
     if (args.hide_at_seconds is None)!=(args.show_at_seconds is None) or (
             args.hide_at_seconds is not None and not 0<args.hide_at_seconds<args.show_at_seconds):
         parser.error('Hide/show times must be supplied together and ordered')
@@ -142,7 +153,7 @@ def main():
     evidence = dict(started=time.time(), stages=[], errors=[], paint_events=0,
         panel_only=args.panel_only,scan=dict(requested=False, completed=False, candidate_count=None), assertions={})
     from tools.radio_transition_scenario_v20 import RadioTransitions
-    transitions=RadioTransitions(args.restart_a0,args.scan_during_a0)
+    transitions=RadioTransitions(args.restart_a0_count if args.restart_a0 else 0,args.scan_during_a0)
     from tools.synth_transition_scenario_v20 import SynthTransition,preparation_snapshot,source_snapshot,configure_synth_rate
     synth_transition=SynthTransition(prepare_timeout=40.,hold_seconds=args.synth_hold,stop_timeout=10.)
     statuses = deque(maxlen=2048)
@@ -414,6 +425,8 @@ def main():
                 for row in evidence['stages'] if row.get('synth_source')),
             shutdown_confirmed=bool(window._shutdown_status and window._shutdown_status[0]),
             worker_released=window.serial_worker is None)
+        if args.change_radio_bandwidth:
+            evidence['assertions']['bandwidth_changes_completed'] = len(evidence.get('bandwidth_changes', [])) == 3
         if not (args.panel_only or args.fft_only or args.analysis_mode):
             playing=[s for s in evidence['stages'] if s['stage'] in ('radio_a0_playing_confirmed','radio_a0_resumed')]
             evidence['assertions']['radio_generator_panel_visible']=bool(playing) and all(
@@ -459,6 +472,14 @@ def main():
                 a0_remained_off=not state['a0'] and not window._wav_active,
                 shutdown_confirmed=bool(window._shutdown_status and window._shutdown_status[0]),
                 worker_released=window.serial_worker is None)
+            if radio_a0:
+                checks = evidence['assertions']
+                del checks['a0_remained_off']
+                if args.restart_a0 or args.scan_during_a0:
+                    checks['a0_transitions_completed']=transitions.complete
+                checks.update(radio_progress=state['radio_played'] > 0,
+                              radio_stop_confirmed=state['radio_stop_confirmed'],
+                              radio_hold_completed=held >= args.hold_radio_seconds)
             evidence['analysis_effective_seconds']=effective_seconds
         elif args.fft_only:
             evidence['assertions']=dict(
@@ -531,7 +552,7 @@ def main():
         hold_start=fft_metrics['first_completed_at'] if args.fft_only else state['radio_playing_at']
         end_at = max(args.duration, (hold_start or 0)+args.hold_radio_seconds+audio_tail)
         # Do not schedule the post-radio WAV/Synth tail before A0 can even start.
-        if (not (args.panel_only or args.fft_only or args.analysis_mode or args.time_channels)
+        if (radio_a0
                 and not state['stopped'] and state['radio_playing_at'] is None):
             end_at=max(end_at,elapsed+audio_tail+1)
         if args.fm:end_at=synth_transition.end_at(end_at,elapsed)
@@ -629,7 +650,7 @@ def main():
                     else:evidence['errors'].append('Recorte no disponible: Scan no detectó emisoras válidas')
                 record('radio_scan_completed')
                 evidence['stages'][-1]['candidate_count']=evidence['scan']['candidate_count']
-            if not args.fft_only and not args.panel_only and not args.time_channels and state['radio'] and not state['a0'] and elapsed>=7 and window._wav_capable and window._radio_scan_future is None and (not args.scan or evidence['scan']['completed']) and not (
+            if radio_a0 and state['radio'] and not state['a0'] and elapsed>=7 and window._wav_capable and window._radio_scan_future is None and (not args.scan or evidence['scan']['completed']) and not (
                     getattr(window,'_radio_multiscan',None) is not None and window._radio_multiscan.active
                     ) and window.applied_configuration.bits==args.bits and window.applied_configuration.rate==args.rate and not window.output_pending and not window._auto_apply_timer.isActive():
                 window.radio_output_panel.toggle()
@@ -640,6 +661,16 @@ def main():
                 state['retuned']=True
                 window.radio_frequency.setValue(args.frequency_khz+1); record('radio_retune')
             if state['a0'] and not state['stopped']:
+                if args.change_radio_bandwidth and state['radio_playing_at'] is not None:
+                    changes = evidence.setdefault('bandwidth_changes', [])
+                    held = elapsed - state['radio_playing_at']
+                    if len(changes) < 3 and held >= 5 * (len(changes) + 1):
+                        bandwidth = (15000, 8000, 12000)[len(changes)]
+                        before = time.perf_counter()
+                        window.radio_bandwidth.setCurrentIndex(window.radio_bandwidth.findData(bandwidth))
+                        changes.append(dict(elapsed=elapsed, bandwidth=bandwidth,
+                                            callback_ms=(time.perf_counter()-before)*1000))
+                        record('radio_bandwidth_changed')
                 action=transitions.action(elapsed,not window._wav_active and not window.output_pending)
                 if action=='stop':window.radio_output_panel.stop(reason='Ensayo STOP/reinicio');record('radio_restart_stop')
                 elif action=='start':window.radio_output_panel.toggle();record('radio_restart_play')

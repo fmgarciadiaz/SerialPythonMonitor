@@ -27,10 +27,14 @@ def main():
  parser.add_argument('--hold-seconds',type=int,default=6,choices=range(1,61))
  parser.add_argument('--all-audio',action='store_true')
  parser.add_argument('--scan-us',action='store_true')
+ parser.add_argument('--restart-a0',action='store_true')
+ parser.add_argument('--restart-a0-count',type=int,choices=range(1,6),default=1)
  parser.add_argument('--keep-visible',action='store_true')
+ parser.add_argument('--spectre-size',type=int,choices=(8192,16384,32768,65536))
  parser.add_argument('--bits',type=int,default=8)
  parser.add_argument('--rate',type=int)
  parser.add_argument('--frequency-khz',type=float,default=710)
+ parser.add_argument('--radio-bandwidth',type=int,choices=(6000,8000,10000,12000,15000,17000,20000),default=12000)
  parser.add_argument('--audio-rate',type=int,choices=(20000,40000),default=40000)
  args=parser.parse_args();output=args.output
  if output.exists():raise FileExistsError(output)
@@ -59,8 +63,8 @@ def main():
    old="'acquisition_storage.h')"
    if loader.count(old)!=2:raise RuntimeError('Private loader header list changed')
    loader=loader.replace(old,"'acquisition_storage.h', 'acquisition.h', 'node_leases.h', 'native_profiles.h')")
-   if args.all_audio or args.scan_us or args.hold_seconds>12:
-    timeout=max(90,args.hold_seconds+50)
+   if args.all_audio or args.scan_us or args.restart_a0 or args.hold_seconds>12:
+    timeout=max(90,args.hold_seconds+50+args.restart_a0_count*8)
     loader=loader.replace('deadline = time.monotonic() + 45',f'deadline = time.monotonic() + {timeout}')
    p=Path(tmp)/'load.py';p.write_text(loader)
    b.run('push',str(p),folder+'/load.py',capture=True)
@@ -87,12 +91,14 @@ def main():
    if metadata.get('extreme8'):env['V21_CANDIDATE_QUEUE']='40'
    extra=['--wav','--fm','--voices','1','--synth-profile','sustained-fm'] if args.all_audio else []
    if args.scan_us:extra+=['--scan-during-a0','--us']
+   if args.restart_a0:extra+=['--restart-a0','--restart-a0-count',str(args.restart_a0_count)]
    if args.keep_visible:extra+=['--keep-visible']
+   view=['--analysis-mode','fft','--radio-with-analysis','--fft-view','Spectre','--fft-size',str(args.spectre_size)] if args.spectre_size else ['--radio-time-view']
    probe='tools/v21_high_bits_probe.py' if metadata.get('high_bits') or metadata.get('new_high') else 'tools/v21_private_radio_probe.py'
    code=subprocess.run([os.sys.executable,probe,'--serial',b.serial,
        '--output',str(output),'--bits',str(args.bits),'--rate',str(args.rate or (2424242 if metadata.get('rate2424') else 2388059)),'--frequency-khz',str(args.frequency_khz),
-       '--audio-rate',str(args.audio_rate),'--radio-bandwidth','12000','--duration',str(args.hold_seconds+(40 if args.scan_us else 26 if args.all_audio else 12)),
-       '--hold-radio-seconds',str(args.hold_seconds),'--radio-time-view','--no-retune',*extra],env=env).returncode
+       '--audio-rate',str(args.audio_rate),'--radio-bandwidth',str(args.radio_bandwidth),'--duration',str(args.hold_seconds+(40 if args.scan_us else 26 if args.all_audio else 12)),
+       '--hold-radio-seconds',str(args.hold_seconds),'--no-retune',*view,*extra],env=env).returncode
    report.update(gui_returncode=code,identity=binding,remote=folder)
    if metadata.get('acquisition_diagnostic'):
     log_command=shlex.join(['docker','logs','--since',log_since,'--tail','80','serialmonitor-usb-stream-v21'])

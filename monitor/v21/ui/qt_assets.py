@@ -16,7 +16,7 @@ def add_source_items(combo, sources):
     combo.setProperty('compactSourceIcon', True)
     combo.setIconSize(QtCore.QSize(10, 10))
     for source in sources:
-        if source == 'OFF':
+        if source in ('OFF', 'Ninguno'):
             combo.addItem(source)
             continue
         symbol = 'bnc' if source in ('CH1', 'CH2') else 'radio' if source == 'RADIO' else 'digital'

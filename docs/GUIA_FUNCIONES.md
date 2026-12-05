@@ -96,8 +96,15 @@ puede enviar el audio demodulado a A0; las capturas de la landing son simuladas.
 
 ## FILTER
 
-FILTER procesa CH1, CH2 o la señal de Radio. La vista permite comparar la señal
-original con la filtrada; elegí una fuente y un preset según la interferencia o
-banda que quieras atenuar. En OFF el procesamiento queda desactivado.
+FILTER procesa CH1, CH2 o el audio demodulado de RADIO. Elegí una fuente y activá
+la traza FILTER para comparar la señal original con la procesada. **Ecualizador**
+es el modo inicial. Sus seis bandas ajustan de −12 a +12 dB y se adaptan a la
+frecuencia de muestreo de la fuente. Con todas en 0 dB, FILTER entrega la señal
+sin cambios. Elegí un preset para configurar un filtro de corte o rechazo.
+**OFF** desactiva el procesamiento.
 
-[Controles y fuente de entrada](../monitor/v20/README.md) · [Arquitectura del monitor](MONITOR_TECNICO.md)
+En Generador Radio, **IN → FILTER** usa el audio filtrado si la fuente del
+panel Filtro es **RADIO**. Las barras LED muestran el espectro del audio y los
+seis faders del panel Filtro controlan su ecualización.
+
+[Controles y fuente de entrada](../monitor/v21/README.md) · [Arquitectura del monitor](MONITOR_TECNICO.md)

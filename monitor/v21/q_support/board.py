@@ -7,14 +7,14 @@ import json
 import os
 from pathlib import Path
 import shlex
-import shutil
 import subprocess
 import sys
 import tempfile
 import uuid
 import zipfile
 
-ROOT = Path(__file__).resolve().parents[3]
+from monitor.v21.paths import RESOURCE_ROOT as ROOT, data_dir
+from monitor.v21.receiver.unoq_usb import adb_path
 CONFIG = ROOT / 'arduino' / 'v21' / 'unoq.json'
 
 
@@ -36,14 +36,10 @@ def source_files(folder):
 
 
 class Board:
-    def __init__(self, config):
+    def __init__(self, config, *, serial=None):
         self.config = config
-        bundled = Path.home() / 'Library/Arduino15/packages/arduino/tools/adb'
-        candidates = sorted(bundled.glob('*/adb')) if bundled.exists() else []
-        self.adb = os.environ.get('UNOQ_ADB') or shutil.which('adb') or (str(candidates[-1]) if candidates else None)
-        if not self.adb:
-            raise RuntimeError('No se encontró ADB. Definí UNOQ_ADB con la ruta del ejecutable.')
-        self.serial = os.environ.get('UNOQ_SERIAL', config['serial'])
+        self.adb = adb_path()
+        self.serial = serial if serial is not None else os.environ.get('UNOQ_SERIAL', config['serial'])
         self.remote = config['remote_app']
         self.local = ROOT / config['local_app']
 
@@ -105,7 +101,7 @@ class Board:
         print('Python validado y sketch compilado. No se cargó firmware.')
 
     def backup(self):
-        folder = ROOT / 'respaldos' / 'unoq'
+        folder = data_dir() / 'respaldos' / 'unoq'
         folder.mkdir(parents=True, exist_ok=True)
         name = 'osciloscopio_' + datetime.now().strftime('%Y%m%d_%H%M%S_%f') + '.zip'
         temporary = '/tmp/' + name
@@ -119,6 +115,9 @@ class Board:
 
     def stop(self):
         self.cli('app', 'stop', self.remote)
+        self._prepare_bootloader()
+
+    def _prepare_bootloader(self):
         boot = self.config.get('ready_boot')
         if boot:
             # PG13/MPU70 primero habilita el loader y luego pasa a READY SPI.
@@ -129,11 +128,14 @@ class Board:
             finally:
                 self.shell('gpioset', '-c', boot['chip'], '-t0', f"{boot['reset_line']}=1")
 
-    def start(self):
+    def start(self, *, initial=False):
         from monitor.v21.memory_contract import verify_board
         verify_board(self) # Fail before reset/upload if the audited memory map changed.
         if self.config.get('ready_boot'):
-            self.stop()
+            if initial:
+                self._prepare_bootloader()
+            else:
+                self.stop()
         self.cli('app', 'start', self.remote)
 
     def deploy(self):

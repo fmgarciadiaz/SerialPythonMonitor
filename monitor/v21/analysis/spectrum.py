@@ -17,7 +17,7 @@ from monitor.v21.ui.status_widgets import StatusLabel
 from monitor.v21.ui.segmented_selector import SegmentedSelector
 import pyqtgraph as pg
 if pg.Qt.QT_LIB != "PySide6":
-    raise RuntimeError("V19 requiere pyqtgraph con PySide6; iniciar en un proceso Qt separado.")
+    raise RuntimeError("Arduscopio Q requiere pyqtgraph con PySide6; iniciar en un proceso Qt separado.")
 from monitor.v21.analysis.bode import BodeSweep
 from monitor.v21.analysis.bode_pulse import BodePanels
 from monitor.v21.analysis import spectral_analysis as analysis
@@ -68,6 +68,7 @@ class RadioTuneDrag(QtCore.QObject):
             for i,plot in enumerate(d.plots):
                 if i not in d.attached or d.channels[i].currentText()!='CH1' or not plot.getViewBox().sceneBoundingRect().contains(point):continue
                 self.clear();self.plot=plot
+                self._press_position = event.position()
                 line=pg.InfiniteLine(angle=90,movable=False,pen=pg.mkPen('#ffbd66',width=2))
                 band=pg.LinearRegionItem(movable=False,brush=pg.mkBrush(255,189,102,35),pen=pg.mkPen(None))
                 line.setZValue(100);band.setZValue(90)
@@ -78,7 +79,12 @@ class RadioTuneDrag(QtCore.QObject):
             if kind==QtCore.QEvent.Type.MouseMove:
                 self.preview(point);return True
             if kind==QtCore.QEvent.Type.MouseButtonRelease and event.button()==QtCore.Qt.MouseButton.LeftButton:
-                self.preview(point);frequency=self.frequency;self.clear()
+                self.preview(point);frequency=self.frequency
+                index = d.plots.index(self.plot)
+                click = (event.position()-self._press_position).manhattanLength() < QtWidgets.QApplication.startDragDistance()
+                self.clear()
+                if click:
+                    d._select_scale_plot(index, toggle=True)
                 d._tune_radio_fft_frequency(frequency);return True
         return False
 
@@ -216,7 +222,8 @@ class SpectralDisplay:
         self.power_annotations = []
         for row in range(2):
             plot = self.widget.addPlot(row=2*row+1, col=0, axisItems={
-                'bottom':FrequencyAxis('bottom'), 'left':FrequencyAxis('left')})
+                'bottom':FrequencyAxis('bottom'), 'left':FrequencyAxis('left')},
+                enableMenu=False)
             plot.showGrid(x=True, y=True, alpha=.2)
             plot.getViewBox().sigXRangeChanged.connect(lambda *args,index=row:self._redraw_fft_trace(index))
             plot.getViewBox().sigResized.connect(lambda *args,index=row:self._redraw_fft_trace(index))
@@ -380,7 +387,9 @@ class SpectralDisplay:
         self.scale = SegmentedSelector(); self.scale.addItems(['dBV', 'V pico'])
         self.channels = []
         for index in range(2):
-            combo = GeneratorComboBox(); combo.addItems(['Ninguno', 'CH1', 'CH2', 'FILTER', 'RADIO']); combo.setCurrentIndex(index + 1)
+            combo = GeneratorComboBox()
+            add_source_items(combo, ('Ninguno', 'CH1', 'CH2', 'FILTER', 'RADIO'))
+            combo.setCurrentIndex(index + 1)
             self.channels.append(combo)
         self.seconds = QtWidgets.QSpinBox(); self.seconds.setRange(2, 60); self.seconds.setValue(10); self.seconds.setSuffix(' s')
         self.remove_dc = QtWidgets.QCheckBox('Quitar DC'); self.remove_dc.setChecked(True)
@@ -409,7 +418,8 @@ class SpectralDisplay:
         self.transfer_reference = GeneratorComboBox()
         self.transfer_response = GeneratorComboBox()
         for combo,default in ((self.transfer_reference,'CH1'),(self.transfer_response,'CH2')):
-            combo.addItems(['CH1','CH2','FILTER','RADIO']);combo.setCurrentText(default)
+            add_source_items(combo, ('CH1', 'CH2', 'FILTER', 'RADIO'))
+            combo.setCurrentText(default)
             combo.currentIndexChanged.connect(self._transfer_pair_changed)
         grid.addRow('Referencia X',self.transfer_reference)
         grid.addRow('Respuesta Y',self.transfer_response)
@@ -417,6 +427,7 @@ class SpectralDisplay:
         self.header_widgets = []
         self.header_labels = []
         self.header_attached = set()
+        self._active_scale_plot = {1: 0, 2: 0}
         for index, combo in enumerate(self.channels):
             # Embed the existing selector in the graphics layout: it stays
             # reachable even when its trace is set to Ninguno.
@@ -441,7 +452,9 @@ class SpectralDisplay:
             self.plot_headers.append(proxy);self.header_labels.append(label)
             control.currentIndexChanged.connect(self.reset)
             control.currentIndexChanged.connect(lambda: self.configure_plots())
+            control.activated.connect(lambda _, i=index: self._select_scale_plot(i))
         self.widget.scene().changed.connect(self._position_headers)
+        self.widget.scene().sigMouseClicked.connect(self._scale_plot_clicked)
         self.widget.scene().sigMouseClicked.connect(self._radio_fft_clicked)
         self.radio_tune_drag=RadioTuneDrag(self)
         self.size.currentIndexChanged.connect(self.reset)
@@ -458,7 +471,7 @@ class SpectralDisplay:
         tick_layout.addStretch()
         grid.addRow(tick_row)
         self.lock_axes = QtWidgets.QCheckBox('Compartir escala')
-        self.lock_axes.toggled.connect(self.reset)
+        self.lock_axes.toggled.connect(self._scale_share_changed)
         grid.addRow(self.lock_axes)
         grid.addRow(self.radio_crop)
         self.info = StatusLabel(''); self.info.setWordWrap(True)
@@ -748,18 +761,76 @@ class SpectralDisplay:
         self.buttons.button(3).setToolTip(self.bode_actions[method].text())
         self.set_mode(3)
 
-    def view_settings(self):
+    def _shares_view(self):
+        return self.mode in (1, 2) and (self._active_scale_plot[self.mode] is None or
+            (self.lock_axes.isChecked() and (self.mode == 2 or self._fft_kind() != 'Transfer')))
+
+    def view_settings(self, index=None, *, shared=None):
         key=(self.mode,self._fft_kind(),self.scale.currentIndex(),
              self.spectrum_view.currentIndex(),self.transfer_view.currentIndex(),
              self.power_scale.currentIndex(),self.log_frequency.isChecked(),
              self.bode.log_frequency.isChecked(),self.bode.tabs.currentIndex())
+        if self.mode == 2:
+            key = (2, self.scale.currentIndex(), self.log_frequency.isChecked())
+        if self.mode in (1, 2):
+            if shared is None:
+                shared = self._shares_view()
+            key += ('shared' if shared else self._active_scale_plot[self.mode] if index is None else index,)
         if not hasattr(self,'_view_settings'):self._view_settings={}
         settings=self._view_settings.setdefault(key,dict(h_scale=1.,h_pos=0.,v_scale=1.,v_pos=0.))
-        if self.mode==1:
-            settings['h_scale']=min(1.,settings['h_scale'])
-            limit=max(0.,(1-settings['h_scale'])/2)
-            settings['h_pos']=max(-limit,min(limit,settings['h_pos']))
+        bounded_axes = ('h', 'v') if self.mode == 2 else ('h',) if self.mode == 1 else ()
+        for axis in bounded_axes:
+            scale, position = axis+'_scale', axis+'_pos'
+            settings[scale] = min(1., settings[scale])
+            limit = max(0., (1-settings[scale])/2)
+            settings[position] = max(-limit, min(limit, settings[position]))
         return settings
+
+    def _scale_share_changed(self, enabled):
+        if enabled and self._shares_view() and self._active_scale_plot[self.mode] is not None:
+            self.view_settings(shared=True).update(self.view_settings(shared=False))
+        if self.mode == 2:
+            for index, axis in self._view_base_ranges:
+                self._apply_view_range(index, axis)
+            self.owner._sync_analysis_controls()
+        else:
+            self.reset()
+            self.configure_plots()
+
+    def _select_scale_plot(self, index, *, toggle=False):
+        if self.mode not in (1, 2) or index not in self.attached:
+            return
+        was_shared = self._shares_view()
+        if toggle and index == self._active_scale_plot[self.mode]:
+            if not was_shared:
+                self.view_settings(shared=True).update(self.view_settings(shared=False))
+            self._active_scale_plot[self.mode] = None
+        else:
+            self._active_scale_plot[self.mode] = index
+        if was_shared != self._shares_view():
+            for plot_index, axis in self._view_base_ranges:
+                self._apply_view_range(plot_index, axis)
+        self._update_scale_selection()
+        self.owner._sync_analysis_controls()
+
+    def _update_scale_selection(self):
+        if (self.mode in (1, 2) and self._active_scale_plot[self.mode] is not None
+                and self._active_scale_plot[self.mode] not in self.attached):
+            self._active_scale_plot[self.mode] = min(self.attached, default=0)
+        for index, plot in enumerate(self.plots):
+            selected = self.mode in (1, 2) and index == self._active_scale_plot[self.mode] and index in self.attached
+            plot.getViewBox().setBorder(pg.mkPen('#527b9e') if selected else None)
+            style = 'QComboBox { border: 1px solid #527b9e; }' if selected else ''
+            if self.channels[index].styleSheet() != style:
+                self.channels[index].setStyleSheet(style)
+
+    def _scale_plot_clicked(self, event):
+        if self.mode not in (1, 2) or event.button() != QtCore.Qt.MouseButton.LeftButton:
+            return
+        for index in self.attached:
+            if self.plots[index].sceneBoundingRect().contains(event.scenePos()):
+                self._select_scale_plot(index, toggle=True)
+                return
 
     def _set_view_range(self,index,axis,low,high,padding=0):
         if not np.isfinite([low,high]).all() or high<=low:return
@@ -772,20 +843,21 @@ class SpectralDisplay:
 
     def _apply_view_range(self,index,axis):
         low,high=self._view_base_ranges[index,axis]
-        params=self.view_settings();prefix='h' if axis=='x' else 'v'
+        params=self.view_settings(index);prefix='h' if axis=='x' else 'v'
         span=high-low;center=(low+high)/2+span*params[prefix+'_pos']
         half=span*params[prefix+'_scale']/2
         plot=self.plots[index]
         plot.disableAutoRange(axis=pg.ViewBox.XAxis if axis=='x' else pg.ViewBox.YAxis)
         setter=plot.setXRange if axis=='x' else plot.setYRange
-        if self.mode==1 and axis=='x':
+        if self.mode==2 or (self.mode==1 and axis=='x'):
             setter(max(low,center-half),min(high,center+half),padding=0)
         else:setter(center-half,center+half,padding=0)
 
     def change_view(self,**changes):
         self.view_settings().update(changes)
         for (index,axis) in list(getattr(self,'_view_base_ranges',{})):
-            self._apply_view_range(index,axis)
+            if self.mode not in (1, 2) or self._shares_view() or index == self._active_scale_plot[self.mode]:
+                self._apply_view_range(index,axis)
 
     def reset_view(self):
         self.view_settings().update(h_scale=1.,h_pos=0.,v_scale=1.,v_pos=0.)
@@ -963,6 +1035,7 @@ class SpectralDisplay:
             self.plots[1].setXLink(self.plots[0]); self.plots[1].setYLink(self.plots[0])
 
         self.refresh_radio_overlay()
+        self._update_scale_selection()
         self._position_headers()
         if hasattr(self.owner,'_sync_analysis_controls'):self.owner._sync_analysis_controls()
 
@@ -1042,15 +1115,32 @@ class SpectralDisplay:
 
     def refresh_radio_overlay(self):
         """RF carriers and channel sidebands; never mix these with demodulated audio."""
-        for plot, item in self.radio_overlay_items:
-            plot.removeItem(item)
-        self.radio_overlay_items.clear()
-        available=bool(self.radio_crop_columns())
-        self.radio_crop.setEnabled(available and any(c.currentText()=='CH1' for c in self.channels))
-        if (not available or not any(c.currentText()=='CH1' for c in self.channels)) and self.radio_crop.isChecked():
+        available = bool(self.radio_crop_columns())
+        has_rf = any(c.currentText() == 'CH1' for c in self.channels)
+        self.radio_crop.setEnabled(available and has_rf)
+        if (not available or not has_rf) and self.radio_crop.isChecked():
             self.radio_crop.setChecked(False)
             return
+        previous = {}
+        for plot, item in self.radio_overlay_items:
+            previous.setdefault((plot, type(item)), deque()).append(item)
+        self.radio_overlay_items.clear()
+
+        def overlay(plot, kind):
+            unused = previous.get((plot, kind))
+            item = unused.popleft() if unused else kind(movable=False)
+            if not item.parentItem():
+                plot.addItem(item, ignoreBounds=True)
+            self.radio_overlay_items.append((plot, item))
+            return item
+
+        def clear_unused():
+            for (plot, _), items in previous.items():
+                for item in items:
+                    plot.removeItem(item)
+
         if not self.radio_fft_view or self.mode != 1 or self._fft_kind() != 'Spectre':
+            clear_unused()
             return
         owner = self.owner
         from monitor.v21.radio.tuning import rf_frequency
@@ -1073,11 +1163,17 @@ class SpectralDisplay:
                 self.header_labels[i].setText('· FFT Radio · emisoras detectadas / CH1')
                 for column in layout:
                     tuned=abs(column.carrier-selected)<=tolerance
-                    band=pg.LinearRegionItem((column.left,column.left+1),movable=False,
-                        brush=pg.mkBrush(0,229,255,18) if tuned else pg.mkBrush(255,255,255,8),pen=pg.mkPen('#46515a'))
-                    band.setZValue(-5);plot.addItem(band,ignoreBounds=True);self.radio_overlay_items.append((plot,band))
-                    line=pg.InfiniteLine(column.center,angle=90,movable=False,pen=pg.mkPen('#00e5ff' if tuned else '#89949c'))
-                    plot.addItem(line,ignoreBounds=True);self.radio_overlay_items.append((plot,line))
+                    band = overlay(plot, pg.LinearRegionItem)
+                    band.setRegion((column.left, column.left+1))
+                    band.setBrush(pg.mkBrush(0,229,255,18) if tuned else pg.mkBrush(255,255,255,8))
+                    for edge in band.lines:
+                        edge.setPen(pg.mkPen('#46515a'))
+                    band.setZValue(-5)
+                    line = overlay(plot, pg.InfiniteLine)
+                    line.setAngle(90)
+                    line.setValue(column.center)
+                    line.setPen(pg.mkPen('#00e5ff' if tuned else '#89949c'))
+                    line.setZValue(5)
                 continue
             self.header_labels[i].setText('· FFT Radio · alias / CH1' if us else '· FFT Radio · RF / CH1')
             for frequency, tuned in frequencies:
@@ -1086,17 +1182,18 @@ class SpectralDisplay:
                     continue
                 color = (0, 229, 255) if tuned else (255, 255, 255)
                 for low, high in ((frequency-half_width, frequency), (frequency, frequency+half_width)):
-                    band = pg.LinearRegionItem((position(max(1, low)), position(min(nyquist, high))),
-                        movable=False, brush=pg.mkBrush(*color, 22 if tuned else 10),
-                        pen=pg.mkPen(None))
+                    band = overlay(plot, pg.LinearRegionItem)
+                    band.setRegion((position(max(1, low)), position(min(nyquist, high))))
+                    band.setBrush(pg.mkBrush(*color, 22 if tuned else 10))
+                    for edge in band.lines:
+                        edge.setPen(pg.mkPen(None))
                     band.setZValue(-5)
-                    plot.addItem(band, ignoreBounds=True)
-                    self.radio_overlay_items.append((plot, band))
-                line = pg.InfiniteLine(position(frequency), angle=90, movable=False,
-                    pen=pg.mkPen(*color, 190 if tuned else 90, width=1.5 if tuned else 1))
+                line = overlay(plot, pg.InfiniteLine)
+                line.setAngle(90)
+                line.setValue(position(frequency))
+                line.setPen(pg.mkPen(*color, 190 if tuned else 90, width=1.5 if tuned else 1))
                 line.setZValue(5)
-                plot.addItem(line, ignoreBounds=True)
-                self.radio_overlay_items.append((plot, line))
+        clear_unused()
 
     def stable_range(self, key, arrays):
         values = np.concatenate([np.asarray(a)[np.isfinite(a)] for a in arrays if a is not None])
@@ -1550,9 +1647,10 @@ class SpectralDisplay:
             return
         if self.mode == 0 or (single_owner is None and not self.owner.is_running):
             return
-        if single_owner is None and int(self.size.currentText())>=16384:
-            worker=getattr(self.owner,'serial_worker',None)
-            if worker is not None and getattr(worker,'pending_batches',0)>1:
+        if single_owner is None:
+            worker = getattr(self.owner, 'serial_worker', None)
+            optional_render = self.mode == 2 or self.radio_fft_view or int(self.size.currentText()) >= 16384
+            if optional_render and worker is not None and getattr(worker, 'pending_batches', 0) > 1:
                 # Coalesce visual analysis only. The bounded DSP/GUI queue
                 # keeps every acquired batch; explicit SINGLE still renders.
                 self.deferred_live_timer_calls+=1
@@ -1640,10 +1738,9 @@ class SpectralDisplay:
                 self.images[i].clear();self._heatmap_states.pop(i,None)
                 reports.append(f'{channel} · esperando {n} muestras');continue
             fs=nominal
-            if clock is not None and len(clock)>=n:
+            if fs<=0 and clock is not None and len(clock)>=n:
                 dt=np.diff(clock[-n:]);step=float(np.mean(dt))
                 if step<=0 or np.any(dt<=0) or np.any(abs(dt-step)>max(1.1,step*.25)):
-                    self.images[i].clear();self._heatmap_states.pop(i,None)
                     reports.append(f'{channel} · discontinuidad temporal');continue
                 fs=1e6/step
             if fs<=0:continue
@@ -1657,13 +1754,16 @@ class SpectralDisplay:
             else:first=state['last']
             overlap=(0,.5,.75)[self.overlap.currentIndex()]
             hop=max(int(n*(1-overlap)),int(np.ceil(fs*self.seconds.value()/512)),int(np.ceil(fs/30)))
+            count=min(512,int(np.ceil(self.seconds.value()*fs/hop)))
             if state['frames']:
                 if end-first<hop:continue
                 first+=hop
             oldest=end-len(source.sample_numbers)
-            minimum=max(oldest+n,end-15*hop)
+            minimum=max(oldest+n,end-(count-1)*hop)
             if first<minimum:first+=int(np.ceil((minimum-first)/hop))*hop
-            for block_end in range(first,end+1,hop):
+            # Recover missed columns progressively while their samples remain
+            # available. Only jump past history outside the displayed window.
+            for block_end in range(first,min(end+1, first+16*hop),hop):
                 start=block_end-oldest-n
                 values=history.window(start,start+n)
                 valid=np.all(np.isfinite(values))
@@ -1679,7 +1779,10 @@ class SpectralDisplay:
                     # representation of every bin for up to 512 frames.
                     spectrum=spectrum.astype(np.float32)
                 state['frames'].append((block_end,spectrum));state['last']=block_end
-            count=min(512,int(np.ceil(self.seconds.value()*fs/hop)))
+            if not state['frames']:
+                continue
+            first_visible=max(state['frames'][0][0],state['last']-(count-1)*hop)
+            count=1+(state['last']-first_visible)//hop
             raster=np.full((n//2+1,count),np.nan,dtype=np.float32)
             for frame_end,values in state['frames']:
                 col=count-1-round((state['last']-frame_end)/hop)

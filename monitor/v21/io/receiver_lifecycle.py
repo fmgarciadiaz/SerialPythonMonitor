@@ -9,14 +9,15 @@ from monitor.v21.io.device_snapshot import DeviceIdentity, DeviceSnapshot, Obser
 from monitor.v21.receiver.unoq_switch import Mode, Phase
 from monitor.v21.receiver.unoq_wav import State
 
+from monitor.v21.paths import diagnostics_dir
+
 
 class ReceiverLifecycle:
     def __init__(self, receiver, identity, snapshot_dir=None, *, journal_path=None):
         self.receiver = receiver
         self.identity = DeviceIdentity(**identity)
         self.snapshot = None
-        self.snapshot_dir = (Path(snapshot_dir) if snapshot_dir is not None else
-            Path(__file__).resolve().parents[3] / 'diagnosticos/resultados_v20/sessions')
+        self.snapshot_dir = Path(snapshot_dir) if snapshot_dir is not None else diagnostics_dir() / 'sessions'
         self.path = Path(journal_path) if journal_path is not None else None
 
     @staticmethod
@@ -26,8 +27,7 @@ class ReceiverLifecycle:
         Creating a file in a cloud-managed project can wait for metadata I/O.
         No hardware state is claimed until capture writes the actual baseline.
         """
-        folder=(Path(snapshot_dir) if snapshot_dir is not None else
-            Path(__file__).resolve().parents[3] / 'diagnosticos/resultados_v20/sessions')
+        folder = Path(snapshot_dir) if snapshot_dir is not None else diagnostics_dir() / 'sessions'
         folder.mkdir(parents=True,exist_ok=True)
         stamp=datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S_%f')
         path=folder/f'session_{stamp}.json'

@@ -22,6 +22,8 @@ from datetime import datetime
 from typing import Dict, List, Optional, TextIO, Tuple
 
 import numpy as np
+from monitor.v21.paths import captures_dir, diagnostics_dir, preparation_logs_dir
+
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -633,15 +635,15 @@ class QPreparationThread(QtCore.QThread):
     def run(self):
         import subprocess
         from datetime import datetime
-        folder = ROOT / 'diagnosticos' / 'resultados_autoload_v21'
-        folder.mkdir(parents=True, exist_ok=True)
+        folder = preparation_logs_dir()
         log = folder / (('restablecer_q_' if self.recovery else 'preparar_q_') + datetime.now().strftime('%Y%m%d_%H%M%S_%f') + '.log')
         try:
+            folder.mkdir(parents=True, exist_ok=True)
             with log.open('w') as output, log.open('r') as reader:
                 process = subprocess.Popen([sys.executable, '-m', ('monitor.v21.q_support.recovery' if self.recovery else 'monitor.v21.q_support.service'),
                                             '--serial', self.serial, '--report', str(log.with_suffix('.json'))],
                                            cwd=ROOT, stdout=output, stderr=subprocess.STDOUT,
-                                           text=True, start_new_session=True)
+                                           text=True, start_new_session=os.name != 'nt')
                 deadline = time.monotonic() + self.TIMEOUT_SECONDS
                 last_error = ''
                 stage = 'Recargando misma pareja' if self.recovery else 'Preparando Q'
@@ -1561,7 +1563,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         self._fps_timer.timeout.connect(self._update_display_fps)
         self._fps_timer.start()
 
-        self.setWindowTitle('Arduscopio Q')
+        self.setWindowTitle('Arduscopio Q 1.0')
         self.setWindowIcon(QtGui.QIcon(asset('scope_app.svg')))
         self.baud_input.setText('—')
         self.baud_input.setReadOnly(True)
@@ -2116,7 +2118,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         destination_layout.addWidget(QtWidgets.QLabel('DETALLE / FPS'), 0, 0)
         destination_layout.addLayout(detail_row, 0, 1, 1, 3)
         self.prepare_q_button = QtWidgets.QPushButton('Preparar Q')
-        self.prepare_q_button.setToolTip('Preparar Arduscopio Q: preparar Scope V21 solo cuando exista recibo de aceptación física; V18 permanece independiente.')
+        self.prepare_q_button.setToolTip('Instalar Scope y su relay desde el paquete incluido, o restablecer la pareja ya instalada.')
         self.prepare_q_button.setEnabled(True)
         self.prepare_q_button.clicked.connect(self.prepare_q)
         destination_layout.addWidget(self.prepare_q_button, 1, 3)
@@ -2318,7 +2320,8 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         self._build_generator_panel(generator_layout)
 
         # 2. Pantalla de Osciloscopio (PyQtGraph)
-        self.plot_widget = TemporalPlotWidget(axisItems={'bottom': LocaleAxis('bottom'), 'left': LocaleAxis('left')})
+        self.plot_widget = TemporalPlotWidget(axisItems={'bottom': LocaleAxis('bottom'), 'left': LocaleAxis('left')},
+                                              enableMenu=False)
         for name in ('bottom','left'):self.plot_widget.getAxis(name).cache_static_paint=True
         self.plot_widget.paint_observer=self._note_temporal_paint
         self.temporal_single_marker = pg.TextItem('SINGLE', color='#ff9f43', anchor=(1,0), fill=pg.mkBrush('#24201b'))
@@ -2328,7 +2331,6 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         def position_single(view, ranges, *args):
             self.temporal_single_marker.setPos(ranges[0][1], ranges[1][1])
         self.plot_widget.getViewBox().sigRangeChanged.connect(position_single)
-        self.plot_widget.setMenuEnabled(False)
         self.plot_widget.setMouseEnabled(x=True, y=True)
         self.plot_widget.showGrid(x=True, y=True, alpha=0.35)
         self.plot_widget.setTitle("Arduscopio Q - CH1 [A2] / CH2 [A3]")
@@ -2470,6 +2472,8 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         self.filter_source.setProperty('centerInWholeBox', True)
         self.filter_mode = GeneratorComboBox()
         for label,key in [('Low pass','lowpass'),('Band pass','bandpass'),('High pass','highpass'),('Band reject','bandstop'),('Directo','bypass')]:self.filter_mode.addItem(QtGui.QIcon(asset(f'filter_{key}.svg')),label,key)
+        self.filter_mode.addItem(QtGui.QIcon(asset('filter_equalizer.svg')), 'Ecualizador', 'equalizer')
+        self.filter_mode.setCurrentIndex(self.filter_mode.findData('equalizer'))
         from monitor.v21.dsp.filter_presets import FILTER_PRESETS
         self.filter_preset=GeneratorComboBox();self.filter_preset.addItem('Manual',None)
         for key,(label,config) in FILTER_PRESETS.items():self.filter_preset.addItem(label,key)
@@ -2981,6 +2985,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         self.columns_layout.setAlignment(QtCore.Qt.AlignmentFlag.AlignTop)
         # The preset has descriptive names; give it a full row and keep Low/High paired.
         filter_columns=[filter_columns[1]]+[column for i,column in enumerate(filter_columns) if i!=1]
+        self.filter_standard_cards = []
         for index,column in enumerate(filter_columns):
             column.setParent(None)
             card=QtWidgets.QFrame()
@@ -2991,6 +2996,13 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                 column.setSizeConstraint(QtWidgets.QLayout.SizeConstraint.SetMinimumSize)
                 card.setMinimumHeight(column.sizeHint().height()+2)
             self.columns_layout.addWidget(card,0,0,1,2) if index==0 else self.columns_layout.addWidget(card,1+(index-1)//2,(index-1)%2)
+            if index >= 3:
+                self.filter_standard_cards.append(card)
+        from monitor.v21.ui.filter_equalizer import FilterEqualizer
+        self.filter_equalizer = FilterEqualizer(self.columns_panel)
+        self.filter_equalizer.changed.connect(self._apply_filter_equalizer)
+        self.columns_layout.addWidget(self.filter_equalizer, 2, 0, 2, 2)
+        self._filter_changed()
         old_layout_holder.deleteLater()
         self.columns_panel.setTitle('');trig_group.setTitle('')
         trig_group.setStyleSheet('QGroupBox {background:#21252f;border:none;border-radius:0;margin-top:0;padding-top:0;}')
@@ -3733,6 +3745,16 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         try:self._filter_changed()
         finally:self._applying_filter_preset=False
 
+    def _apply_filter_equalizer(self):
+        if self.filter_mode.currentData() == 'equalizer':
+            config = replace(self.filter_config, eq_gains=self.filter_equalizer.gains())
+            if config == self.filter_config:
+                return
+            self.filter_config = config
+            self.spectral.bode.cancel('Ecualizador modificado')
+            # Apply from the next batch without flushing acquisition or repeating a scan.
+            self._reset_processing_settings(levels_only=True)
+
     def _filter_changed(self,*args):
         if hasattr(self,'filter_preset') and not getattr(self,'_applying_filter_preset',False) and not getattr(getattr(self,'_radio_multiscan',None),'active',False):
             with QtCore.QSignalBlocker(self.filter_preset):self.filter_preset.setCurrentIndex(0)
@@ -3747,8 +3769,22 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             self.filter_upper.setMaximum(rate*.49)
             self.filter_upper.setMinimum(self.filter_cut.value()+1 if mode in ('bandpass','bandstop') else 1)
         cutoff=self.filter_upper.value() if mode=='lowpass' else self.filter_cut.value()
-        self.filter_config=FilterConfig(self.filter_source.currentText(),mode,self.filter_design.currentData(),cutoff,self.filter_upper.value(),self.filter_order.value())
-        active=self.filter_config.source!='OFF'
+        equalizer = getattr(self, 'filter_equalizer', None)
+        eq_mode = mode == 'equalizer'
+        active = self.filter_source.currentText() != 'OFF'
+        eq_config = {}
+        if equalizer is not None:
+            equalizer.apply_timer.stop()
+            equalizer.set_rate(rate)
+            equalizer.setEnabled(active)
+            equalizer.setVisible(eq_mode)
+            for card in self.filter_standard_cards:
+                card.setVisible(not eq_mode)
+            if eq_mode:
+                eq_config['eq_gains'] = equalizer.gains()
+        self.filter_config = FilterConfig(
+            self.filter_source.currentText(), mode, self.filter_design.currentData(),
+            cutoff, self.filter_upper.value(), self.filter_order.value(), **eq_config)
         self.filter_mode.setEnabled(active)
         self.filter_design.setEnabled(active and mode!='bypass')
         for control,enabled in ((self.filter_cut,mode in ('highpass','bandpass','bandstop')),(self.filter_upper,mode in ('lowpass','bandpass','bandstop'))):
@@ -4246,7 +4282,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
 
     def _play_wav(self):
         if self._wav_preparing or self._wav_active or not self.wav_path or not self.serial_worker or not self._wav_capable:
-            self.generator_status.setText('Elegir un WAV válido.' if not self.wav_path else 'Conectar el Q con V19 para reproducir WAV.' if not self.serial_worker else 'WAV: esperando confirmación de V19; reconectar el Q.')
+            self.generator_status.setText('Elegir un WAV válido.' if not self.wav_path else 'Conectar Scope V21 para reproducir WAV.' if not self.serial_worker else 'WAV: esperando confirmación de Scope V21; reconectar el Q.')
             return
         if self.spectral.bode.active:
             self.generator_status.setText('Detener Bode antes de reproducir WAV.')
@@ -4255,7 +4291,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             self.generator_status.setText('Esperar la confirmación de adquisición antes de reproducir WAV.')
             return
         if self.applied_configuration.rate > 100000:
-            self.generator_status.setText('Wav: usar muestreo de adquisición hasta 100 kHz; 125 kHz queda pendiente de validación conjunta en V19.')
+            self.generator_status.setText('WAV: seleccionar una tasa de adquisición de hasta 100 kHz.')
             return
         self._auto_apply_timer.stop()
         self._wav_preparing = True
@@ -5402,23 +5438,29 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         if self._analysis_view_active():
             view=self.spectral.view_settings()
             self.dial_h_scale.setRange(0,1000)
-            fft=self.spectral.mode==1
-            self.dial_h_scale.setValue(round((math.log10(view['h_scale'])+2)*1000/(2 if fft else 3)))
-            self.lbl_h_scale.setRange(.01,1 if fft else 10);self.lbl_h_scale.setDecimals(2)
+            bounded_h=self.spectral.mode in (1,2)
+            heatmap=self.spectral.mode==2
+            self.dial_h_scale.setValue(round((math.log10(view['h_scale'])+2)*1000/(2 if bounded_h else 3)))
+            self.lbl_h_scale.setRange(.01,1 if bounded_h else 10);self.lbl_h_scale.setDecimals(2)
             self.lbl_h_scale.setSingleStep(.01);self.lbl_h_scale.setSuffix(' ×')
             self.lbl_h_scale.setValue(view['h_scale'])
-            limit=math.floor(max(0.,(1-view['h_scale'])/2)*1000+1e-9) if fft else 1000
+            limit=math.floor(max(0.,(1-view['h_scale'])/2)*1000+1e-9) if bounded_h else 1000
             self.dial_h_pos.setRange(-limit,limit);self.dial_h_pos.setValue(round(view['h_pos']*1000))
             self.lbl_h_pos.setText(f'{view["h_pos"]*100:+.1f} %')
-            self.dial_v_scale.setRange(1,1000);self.dial_v_scale.setValue(round(view['v_scale']*100))
-            self.lbl_v_scale.setRange(.01,10);self.lbl_v_scale.setDecimals(2);self.lbl_v_scale.setSuffix(' ×')
+            self.dial_v_scale.setRange(1,100 if heatmap else 1000);self.dial_v_scale.setValue(round(view['v_scale']*100))
+            self.lbl_v_scale.setRange(.01,1 if heatmap else 10);self.lbl_v_scale.setDecimals(2);self.lbl_v_scale.setSuffix(' ×')
             self.lbl_v_scale.setValue(view['v_scale'])
-            self.dial_v_pos.setRange(-1000,1000);self.dial_v_pos.setValue(round(view['v_pos']*1000))
+            limit=math.floor(max(0.,(1-view['v_scale'])/2)*1000+1e-9) if heatmap else 1000
+            self.dial_v_pos.setRange(-limit,limit);self.dial_v_pos.setValue(round(view['v_pos']*1000))
             self.lbl_v_pos.setText(f'{view["v_pos"]*100:+.1f} %')
             self.vertical_scale_title.setText('ESCALA');self.vertical_position_title.setText('POSICIÓN')
             axes=('frecuencia / amplitud, PSD, fase o transferencia','tiempo / frecuencia','frecuencia / ganancia y fase')[self.spectral.mode-1]
-            self.dial_h_scale.setToolTip('Ancho relativo del eje horizontal de los gráficos activos: '+axes)
-            self.dial_v_scale.setToolTip('Altura relativa del eje vertical; conserva las unidades propias de cada gráfico.')
+            if self.spectral.mode in (1, 2):
+                self.dial_h_scale.setToolTip('Ancho del gráfico seleccionado. Sin selección o con Compartir escala, ajusta ambos.')
+                self.dial_v_scale.setToolTip('Altura del gráfico seleccionado. Sin selección o con Compartir escala, ajusta ambos.')
+            else:
+                self.dial_h_scale.setToolTip('Ancho relativo del eje horizontal de los gráficos activos: '+axes)
+                self.dial_v_scale.setToolTip('Altura relativa del eje vertical en las unidades de cada gráfico.')
             self.dial_h_pos.setToolTip('Desplazamiento horizontal como porcentaje del rango completo.')
             self.dial_v_pos.setToolTip('Desplazamiento vertical como porcentaje del rango completo.')
         else:
@@ -5446,7 +5488,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
 
     def _on_h_scale_dial(self, position):
         if self._analysis_view_active():
-            self.spectral.change_view(h_scale=10**(-2+(2 if self.spectral.mode==1 else 3)*position/1000));self._sync_analysis_controls();return
+            self.spectral.change_view(h_scale=10**(-2+(2 if self.spectral.mode in (1,2) else 3)*position/1000));self._sync_analysis_controls();return
         minimum, maximum = self._horizontal_sample_limits()
         self.on_h_scale_changed(round(minimum*(maximum/minimum)**(position/1000)))
 
@@ -5721,7 +5763,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             """)
 
     def _create_log_filename(self):
-        folder = ROOT/'capturas/v19'
+        folder = captures_dir()
         folder.mkdir(parents=True, exist_ok=True)
         rate = f'{self.applied_configuration.rate / 1000:g}kHz'
         stem = datetime.now().strftime('log_%Y%m%d_%H%M%S') + f'_{self.applied_configuration.bits}bit_{rate}'
@@ -6373,7 +6415,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             temporal_prepare_ms=getattr(self,'_temporal_prepare_ms',0.),
             render_interval_ms=self.render_timer.interval())
         kind='gui_overload_' if 'atrasad' in message.lower() else 'connection_failure_'
-        path=ROOT/'diagnosticos/resultados_v21'/(kind+datetime.now().strftime('%Y%m%d_%H%M%S_%f')+'.json')
+        path=diagnostics_dir()/(kind+datetime.now().strftime('%Y%m%d_%H%M%S_%f')+'.json')
         try:
             path.parent.mkdir(parents=True,exist_ok=True)
             path.write_text(json.dumps(snapshot,indent=2)+'\n')
@@ -6697,6 +6739,12 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                 self._accept_processed_radio(result)
                 self.dsp_timings=result['timings']
             else:
+                # Auto gain can advance the generation while compatible audio
+                # is queued. Keep the meter fed without restoring old plot data.
+                panel=self.radio_output_panel
+                if (result['audio'] is not None and panel.isVisible()
+                        and same_audio_continuity(result['settings'],self._processing_settings())):
+                    panel.observe_audio(result)
                 # Preserve raw acquisition/recording; obsolete derived data cannot
                 # repopulate a timeline after controls or acquisition reset it.
                 columns.pop('FILTER',None)

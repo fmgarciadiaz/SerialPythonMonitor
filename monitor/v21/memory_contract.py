@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 import shlex
 
-ROOT=Path(__file__).resolve().parents[2]
+from monitor.v21.paths import RESOURCE_ROOT as ROOT
 BSP_ROOT='/home/arduino/.arduino15/internal/arduino_zephyr_1.0.0_280fc2760e675f10/'
 BSP_FILES=frozenset(BSP_ROOT+suffix for suffix in (
     'firmwares/zephyr-arduino_uno_q_stm32u585xx.config',

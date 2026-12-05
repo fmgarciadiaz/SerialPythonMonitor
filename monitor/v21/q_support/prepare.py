@@ -17,7 +17,7 @@ import re
 import signal
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[3]
+from monitor.v21.paths import RESOURCE_ROOT as ROOT, diagnostics_dir
 APP = '/home/arduino/ArduinoApps/scope-v21'
 NAME = 'Scope V21'
 CONTAINER = 'serialmonitor-usb-stream-v21'
@@ -335,7 +335,7 @@ def main(argv=None):
     parser.add_argument('--run', action='store_true')
     parser.add_argument('--acceptance', type=Path)
     parser.add_argument('--remove-source', action='append', default=[])
-    parser.add_argument('--report', type=Path, default=ROOT / 'diagnosticos/resultados_v20/prepare_q_review.json')
+    parser.add_argument('--report', type=Path, default=diagnostics_dir() / 'prepare_q_review.json')
     args = parser.parse_args(argv)
     if not args.run:
         print(json.dumps(plan(), indent=2, ensure_ascii=False))

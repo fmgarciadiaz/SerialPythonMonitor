@@ -4,6 +4,7 @@ import json,logging
 import math,time
 import numpy as np
 from PySide6 import QtCore,QtWidgets
+from monitor.v21.paths import diagnostics_dir
 from monitor.v21.ui.qt_assets import add_source_items
 from monitor.v21.radio.output import RadioDacSource,HighRateRadioDacSource,acquisition_error
 from monitor.v21.radio.am import radio_input_supported,radio_tuning_max
@@ -21,7 +22,6 @@ def radio_poll_interval(source,config,input_rate,input_source):
 def record_stop(owner,source,reason,status=None):
     """Keep the cause across UI resets without blocking acquisition or hiding faults."""
     from datetime import datetime
-    from pathlib import Path
     try:
         config=owner.applied_configuration
         entry=dict(time=datetime.now().astimezone().isoformat(),reason=reason,
@@ -30,7 +30,7 @@ def record_stop(owner,source,reason,status=None):
             entry['dac']={name:int(getattr(status,name)) for name in
                           ('state','reason','played','accepted','free_blocks','queue_slots')
                           if hasattr(status,name)}
-        path=Path(__file__).resolve().parents[3]/'diagnosticos/resultados_v21/radio_a0_stops.jsonl'
+        path=diagnostics_dir() / 'radio_a0_stops.jsonl'
         path.parent.mkdir(parents=True,exist_ok=True)
         with path.open('a',encoding='utf-8') as stream:stream.write(json.dumps(entry,ensure_ascii=False)+'\n')
     except (OSError,AttributeError,TypeError,ValueError):
@@ -105,7 +105,7 @@ class RadioOutputPanel(QtWidgets.QWidget):
         self._refresh_generator_status()
 
     def observe_audio(self,result):
-        """Accumulate a bounded audio peak; no FFT, timer or full-buffer copy."""
+        """Feed the visual meters from the selected audio, independently of A0."""
         filtered=self.input_source.currentText()=='FILTER'
         audio=result.get('audio_filter' if filtered else 'audio')
         if audio is None or not len(audio):return
@@ -113,6 +113,8 @@ class RadioOutputPanel(QtWidgets.QWidget):
         offset=result.get('audio_filter_offset',0.) if filtered else settings.radio_offset
         if offset is None or not math.isfinite(offset):return
         if self.isVisible():
+            if not self.animation_timer.isActive():
+                self._sync_animation()
             filter_key = getattr(settings, 'filter', None) if filtered else None
             self.audio_spectrum.feed(audio, (result.get('radio_key'), filtered, filter_key),
                                      settings.audio_rate, offset)
@@ -148,7 +150,8 @@ class RadioOutputPanel(QtWidgets.QWidget):
     def sync(self):
         owner=self.owner
         input_name=self.input_source.currentText()
-        self.frequency.setText(f'{input_name} · {owner.radio_frequency.value():g} kHz → A0')
+        tuning = f'{owner.radio_frequency.value():.1f}'.replace('.', ',')
+        self.frequency.setText(f'{input_name} · {tuning} kHz → A0')
         if self.source is not None and self.source.error:
             error=self.source.error;self.stop(reason=error);self.state.setText(error)
         elif self.source is not None and not self.source.played:

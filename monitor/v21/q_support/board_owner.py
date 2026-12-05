@@ -4,22 +4,32 @@ Keep this context in the process that owns board I/O. A coordinator-only
 context does not protect a surviving spawn child after coordinator death.
 """
 from contextlib import contextmanager
-import fcntl
 import hashlib
 import os
 from pathlib import Path
 import tempfile
 
 
+if os.name == 'nt':
+    import msvcrt
+else:
+    import fcntl
+
+
 @contextmanager
-def board_owner(serial, purpose='monitor V19'):
+def board_owner(serial, purpose='monitor V21'):
     key = hashlib.sha256(str(serial).encode()).hexdigest()[:20]
-    path = Path(tempfile.gettempdir()) / f'serialmonitor-q-{os.getuid()}-{key}.lock'
+    uid = os.getuid() if hasattr(os, 'getuid') else 'user'
+    path = Path(tempfile.gettempdir()) / f'serialmonitor-q-{uid}-{key}.lock'
     # Keep the inode after releasing: unlinking permits two independent locks.
     with path.open('a+', encoding='utf-8') as lock:
         try:
-            fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
+            if os.name == 'nt':
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
             lock.seek(0)
             owner = lock.read(200).strip()
             raise RuntimeError(f'Q ocupado por otra sesión ({owner or "adquisición activa"}). '
@@ -31,4 +41,8 @@ def board_owner(serial, purpose='monitor V19'):
             lock.flush()
             yield
         finally:
-            fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+            if os.name == 'nt':
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_UN)

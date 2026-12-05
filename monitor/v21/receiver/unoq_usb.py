@@ -5,6 +5,8 @@ import shutil
 import socket
 import struct
 import subprocess
+import sys
+import re
 import time
 import zlib
 
@@ -88,13 +90,28 @@ class Decoder:
 
 
 def adb_path():
-    override = os.environ.get('UNOQ_ADB') or shutil.which('adb')
+    override = os.environ.get('UNOQ_ADB')
     if override:
-        return override
-    candidates = sorted((Path.home()/'Library/Arduino15/packages/arduino/tools/adb').glob('*/adb'))
+        override = str(Path(override).expanduser())
+        found = shutil.which(override)
+        if found:
+            return found
+        raise RuntimeError('UNOQ_ADB no apunta a un ejecutable válido.')
+    executable = 'adb.exe' if sys.platform == 'win32' else 'adb'
+    found = shutil.which(executable)
+    if found:
+        return found
+    if sys.platform == 'darwin':
+        directory = Path.home() / 'Library' / 'Arduino15'
+    elif sys.platform == 'win32':
+        directory = Path(os.environ.get('LOCALAPPDATA') or Path.home() / 'AppData' / 'Local') / 'Arduino15'
+    else:
+        directory = Path.home() / '.arduino15'
+    bundled = directory / 'packages' / 'arduino' / 'tools' / 'adb'
+    candidates = [p for p in bundled.glob('*/' + executable) if shutil.which(str(p))]
     if candidates:
-        return str(candidates[-1])
-    raise RuntimeError('No se encontró ADB. Instalar las herramientas del UNO Q o definir UNOQ_ADB.')
+        return str(max(candidates, key=lambda p: tuple(map(int, re.findall(r'\d+', p.parent.name)))))
+    raise RuntimeError('No se encontró ADB. Instalá las herramientas del UNO Q o configurá UNOQ_ADB.')
 
 
 def adb(*args):

@@ -2,7 +2,16 @@
 
 Pareja instalada: Scope V21 (`scope-v21-main-1`) y relay `serialmonitor-usb-stream-v21`. Ejecutar `python -m monitor.v21 --gui` con Python 3.13.
 
-El 16/11 se verificaron dos ciclos de conexión, adquisición ADC14 dual a 40 kS/s y desconexión. Informe: `diagnosticos/resultados_v21/normal_reconnect_20261116/report.json`. Esto no califica todavía todos los modos ni tasas. Preparar y Restablecer Q recargan la misma pareja V21 instalada, verifican identidad y fuentes, y comprueban diez segundos de adquisición en perfil seguro. No actualizan el firmware a fuentes nuevas sin validación. La prueba física de recuperación está en `diagnosticos/resultados_v21/recovery_20261116.json`.
+El 16/11 se verificaron dos ciclos de conexión, adquisición ADC14 dual a 40 kS/s y desconexión. Informe: `diagnosticos/resultados_v21/normal_reconnect_20261116/report.json`. Esto no califica todavía todos los modos ni tasas. Si V21 ya está instalada, Preparar y Restablecer Q recargan esa misma pareja, verifican identidad y fuentes, y comprueban diez segundos de adquisición en perfil seguro. No actualizan el firmware a fuentes nuevas sin validación. La prueba física de recuperación está en `diagnosticos/resultados_v21/recovery_20261116.json`.
+
+Para la primera instalación, usá el [ZIP emparejado](../../scope-v21-install.zip)
+incluido junto al README raíz y pulsá **Preparar Q**. El paquete fija el core
+de Scope a Arduino Zephyr 1.1.0. También
+podés indicar su ruta con `ARDUSCOPIO_V21_INSTALL_PACKAGE`. El Q debe estar
+libre de adquisiciones y apps activas. Se comprueban el paquete y la compilación
+antes de importar Scope V21. La ruta pasó un ensayo con el paquete 1.0.0 en
+un Q con App Lab preparado y sin Scope V21. El paquete 1.1.0 pasó la verificación
+de identidad, migración y recuperación en ese Q.
 
 
 ## Organización del monitor
@@ -31,6 +40,18 @@ El comando ejecuta cada módulo de pruebas en un proceso separado, con PySide6
 y Qt en modo offscreen por defecto. Así se aíslan los objetos Qt de cada módulo,
 especialmente en entornos donde también está instalado PyQt6. Las pruebas
 pueden usar TCP local y no requieren conectar el UNO Q.
+
+El paquete instalable incluye el lanzador `arduscopio-q` y los recursos para
+Preparar Q. Para ejecutar `--self-test` usá el repositorio con `tests/v21`.
+El monitor busca ADB en `UNOQ_ADB`, en el PATH y en la carpeta Arduino15 de
+macOS, Linux o Windows. La conexión física se verificó en macOS.
+
+Desde el repositorio, los diagnósticos van a `diagnosticos/resultados_v21`, los
+logs de Preparar Q a `diagnosticos/resultados_autoload_v21`, las capturas a
+`capturas/v19` y el estado por placa a `.local/q`. El paquete instalado usa la
+carpeta de datos del usuario. Se puede definir otra con `ARDUSCOPIO_DATA_DIR`.
+Restablecer Q sigue reconociendo los marcadores pendientes de la ubicación
+anterior y guarda el recibo reconciliado por placa.
 
 ## Conjunto experimental integrado
 

@@ -9,16 +9,16 @@ import re
 import shlex
 import socket
 import time
-from pathlib import Path
 
 from monitor.v21.q_support.board_owner import board_owner
 from monitor.v21.io.adb_tunnel import AdbTunnel
 from monitor.v21.receiver.unoq_usb import adb
 
 
-def accepted_identity():
-    path=Path(__file__).resolve().parents[1]/'q_support/installed_pair.json'
-    receipt=json.loads(path.read_text())
+def accepted_identity(receipt=None):
+    if receipt is None:
+        from monitor.v21.q_support.working_pair import read_receipt
+        receipt=read_receipt()
     if receipt.get('version')!=21 or receipt.get('app')!='scope-v21-main-1':
         raise RuntimeError('Identidad instalada V21 inválida')
     expected=receipt['identity']
@@ -31,7 +31,6 @@ def installed_identity(serial, runner=adb, *, expected_app='scope-v21-main-1', r
     if not recovery_internal:
         from monitor.v21.q_support.recovery import assert_no_pending
         assert_no_pending(serial)
-    working=None
     check_default=require_accepted and expected_app=='scope-v21-main-1'
     def remote(*args):
         return runner('-s', serial, 'shell', shlex.join(args))
@@ -43,7 +42,7 @@ def installed_identity(serial, runner=adb, *, expected_app='scope-v21-main-1', r
     info = json.loads(remote('docker', 'inspect', app))[0]
     root = info['Config']['Labels']['com.docker.compose.project.working_dir']
     if (not root.startswith('/home/arduino/ArduinoApps/') or not root.endswith('/.cache')
-            or working is not None and root!='/home/arduino/ArduinoApps/'+expected_app.removesuffix('-main-1')+'/.cache'):
+            or (check_default and root!='/home/arduino/ArduinoApps/'+expected_app.removesuffix('-main-1')+'/.cache')):
         raise RuntimeError('No se pudo identificar el firmware instalado.')
     firmware = remote('sha256sum', root + '/sketch/sketch.ino.bin').split()[0]
     relay_info = json.loads(remote('docker', 'inspect', 'serialmonitor-usb-stream-v21'))[0]
@@ -54,7 +53,8 @@ def installed_identity(serial, runner=adb, *, expected_app='scope-v21-main-1', r
     if any(not re.fullmatch('[0-9a-f]{64}', value) for value in (firmware, relay)):
         raise RuntimeError('Identidad SHA256 inválida.')
     if check_default:
-        expected=working if working is not None else accepted_identity()
+        from monitor.v21.q_support.working_pair import read_receipt
+        expected=accepted_identity(read_receipt(serial))
         if firmware!=expected['firmware_sha256'] or relay!=expected['relay_sha256']:
             raise RuntimeError('La pareja V21 instalada difiere del recibo local; comprobar la identidad antes de conectar.')
     return dict(board_serial=serial, app=app, firmware_sha256=firmware, relay_sha256=relay)

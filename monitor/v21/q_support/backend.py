@@ -17,6 +17,8 @@ import uuid
 
 from monitor.v21.q_support import prepare as contract
 
+from monitor.v21.paths import data_dir
+
 ROOT = contract.ROOT
 APP = contract.APP
 CONTAINER = contract.CONTAINER
@@ -74,7 +76,7 @@ class ProductionBackend:
         self.helper = '/tmp/v20-production-archive-' + self.token + '.py'
         self.stage = '/tmp/v20-production-build-' + self.token
         self.export = '/tmp/v20-production-export-' + self.token + '.zip'
-        self.local = ROOT / 'respaldos/parejas' / ('v20_production_' + self.token)
+        self.local = data_dir() / 'respaldos/parejas' / ('v20_production_' + self.token)
         self.saved_relay = CONTAINER + '-saved-' + self.token[:10]
         self.new_relay = '/home/arduino/.cache/serialmonitor/v21-relay-' + self.token
         self.original_sources = None

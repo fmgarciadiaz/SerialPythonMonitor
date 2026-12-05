@@ -10,7 +10,7 @@ class ScopeCursorTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.app=QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
     def setUp(self):
-        with patch('monitor.v21.io.port_discovery.PortDiscovery.start'):
+        with patch.object(SerialMonitorWindow, 'refresh_ports'):
             self.w = SerialMonitorWindow()
         self.w.show();self.app.processEvents();self.c=self.w.scope_cursors
         self.w.current_fs_hz=100000;self.w.x_axis_time_mode=True
