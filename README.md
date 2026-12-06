@@ -220,13 +220,6 @@ Tocá desde el teclado en pantalla o conectá un controlador MIDI. Elegí un pre
 
 [Ver imagen estática](assets/monitor_radio_710.png).
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/monitor_radio_equ.png">
-  <img src="assets/monitor_radio_equ.gif" alt="Arduscopio Q · indicadores de audio del Generador Radio, demostración">
-</picture>
-
-[Ver imagen estática](assets/monitor_radio_equ.png).
-
 Conectá una antena a **CH1 (A2)** a través de su etapa de entrada y usá
 **Scan** para buscar emisoras AM. En **FFT → Radio**, activá **Recortar radios**
 para ver las emisoras detectadas y sus bandas laterales lado a lado. Hacé clic
