@@ -9,6 +9,29 @@ recupera el audio por software.
 
 ## Amplificador de antena
 
+### Foto del montaje
+
+![Montaje en protoboard con diez referencias numeradas](../assets/antena_am_referencias.png)
+
+| Marca | Componente visible |
+| --- | --- |
+| 1 | Módulo de alimentación para protoboard |
+| 2 | Integrado DIP-8 superior |
+| 3 | Integrado DIP-8 inferior |
+| 4 | Potenciómetro |
+| 5 | Capacitor electrolítico de la protoboard derecha |
+| 6 | Capacitores cerámicos amarillos, marcados como grupo |
+| 7 | Resistencia axial, marcada como ejemplo del grupo |
+| 8 | Componente axial negro de dos terminales |
+| 9 | Bornera azul de dos tornillos |
+| 10 | Arduino UNO Q |
+
+Las marcas identifican los componentes por su aspecto y ubicación. La foto
+no permite confirmar las inscripciones de los DIP-8 ni asignar con certeza
+los valores y conexiones de todos los pasivos. [Foto sin marcas](../assets/antena_am.png).
+
+### Componentes y conexiones
+
 El esquema usa una ganancia nominal de **2×** con los valores indicados.
 
 | Cantidad | Componente | Uso |
