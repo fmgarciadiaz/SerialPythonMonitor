@@ -40,6 +40,13 @@ def _equalizer_sos(rate, gains):
             b = np.array([1+alpha*amplitude, -2*c, 1-alpha*amplitude])
             a = np.array([1+alpha/amplitude, -2*c, 1-alpha/amplitude])
         sections.append(np.r_[b, a] / a[0])
+        if index == 0:
+            # Cancel the bass shelf's DC gain well below the first band.
+            # This preserves the input bias without taking away the bass boost.
+            pole = np.tan(np.pi * frequency / (16 * rate))
+            zero = pole / amplitude**2
+            sections.append(np.array([1 + zero, zero - 1, 0.,
+                                      1 + pole, pole - 1, 0.]) / (1 + pole))
     return np.asarray(sections) if sections else None
 
 @dataclass(frozen=True)
@@ -103,5 +110,9 @@ class DigitalFilter:
         if indices is not None:self.previous_index=int(indices[-1])
         if timestamps is not None:self.previous_time=float(timestamps[-1])
         return output
+    def dc_gain(self):
+        return 1. if self.sos is None else float(np.prod(self.sos[:, :3].sum(axis=1) /
+                                                          self.sos[:, 3:].sum(axis=1)))
+
     def _filter(self,values):
         output,self.state=sosfilt(self.sos,values,zi=self.state);return output

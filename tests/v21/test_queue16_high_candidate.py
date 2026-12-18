@@ -22,18 +22,30 @@ int main() {
     for (unsigned pairs: {5568U,5952U,7488U}) {
         assert(store.bind(true,16,pairs));
         for(unsigned i=0;i<16;++i) {
-            auto &n=store.at(i,16);
+            auto &n=store.at(i,16,true);
             assert(n.single_samples && !n.samples);
             n.single_samples[0].ch1=uint16_t(i+1);
             n.single_samples[pairs-1].ch1=uint16_t(100+i);
         }
         for(unsigned i=0;i<16;++i) {
-            auto &n=store.at(i,16);
+            auto &n=store.at(i,16,true);
             assert(n.single_samples[0].ch1==i+1);
             assert(n.single_samples[pairs-1].ch1==100+i);
         }
     }
-    assert(!store.bind(false,16,5952));
+    assert(store.bind(false,16,4176));
+    for(unsigned i=0;i<16;++i) {
+        auto &n=store.at(i,16,false);
+        assert(n.samples && !n.single_samples);
+        n.samples[0].ch1=uint16_t(i+1);
+        n.samples[4175].ch2=uint16_t(100+i);
+    }
+    for(unsigned i=0;i<16;++i) {
+        auto &n=store.at(i,16,false);
+        assert(n.samples[0].ch1==i+1);
+        assert(n.samples[4175].ch2==100+i);
+    }
+    assert(!store.bind(false,40,4176));
     assert(!store.bind(true,16,8193));
     assert(store.bind(true,40,3488));
     assert(store.bind(false,4,4176));
@@ -41,6 +53,8 @@ int main() {
     assert(scope_queue_capacity(14,1,156,5952)==16);
     assert(scope_queue_capacity(10,1,116,5568)==4);
     assert(scope_queue_capacity(8,1,66,3488)==40);
+    assert(scope_queue_capacity(8,2,200,3888)==16);
+    assert(scope_queue_capacity(16,2,2099,3456)==4);
 }
 '''
 

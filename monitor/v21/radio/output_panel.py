@@ -11,7 +11,11 @@ from monitor.v21.radio.am import radio_input_supported,radio_tuning_max
 from monitor.v21.radio.tuning import tuning_bounds,alias_frequency
 
 def radio_poll_interval(source,config,input_rate,input_source):
-    from monitor.v21.receiver.unoq_acquisition import experimental_adc8
+    from monitor.v21.receiver.unoq_acquisition import experimental_adc8, extreme_adc8
+    if input_rate == 20000 and input_source == 'RADIO' and extreme_adc8(config):
+        # The 20 kHz queue has enough reserve to refresh status less often.
+        # Leave the pacing and credits for actual PCM blocks intact.
+        return .08
     if experimental_adc8(config) and input_rate==40000 and input_source=='RADIO':
         # At 72 ticks, 80 ms underruns A0; 40 ms passed the 120 s combined trial.
         # Keep the previously tested slower query cadence for other profiles.
@@ -212,6 +216,9 @@ class RadioOutputPanel(QtWidgets.QWidget):
             self.state.setText('Seleccionar RADIO como fuente de FILTER');return
         source_type=HighRateRadioDacSource if owner.applied_configuration.bits==14 and owner.applied_configuration.rate==851063 else RadioDacSource
         source=source_type(self.volume.value()/100,input_source=self.input_source.currentText(),rate=dac_rate,input_rate=rate)
+        if extreme_adc8(owner.applied_configuration) and rate == 20000 and source.input_source == 'RADIO':
+            # 16 PCM12 blocks at 20 kHz give the DAC room for delayed refills.
+            source.target_blocks = 16
         # Exact combined trial: 127 s ADC8/2M + DAC40k passed with fewer
         # redundant QUERY frames. Keep other profiles at their existing cadence.
         source.poll_interval=radio_poll_interval(source,owner.applied_configuration,rate,self.input_source.currentText())

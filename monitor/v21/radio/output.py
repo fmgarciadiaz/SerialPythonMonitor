@@ -1,5 +1,6 @@
 """Bounded live RADIO audio source for the existing 20/40 kHz A0 DAC stream."""
 from collections import deque
+from dataclasses import replace
 from threading import Lock
 import time
 import numpy as np
@@ -153,7 +154,12 @@ class RadioDacSource:
             if offset is None:
                 with self._lock:self.error='Radio A0: FILTER sin referencia de nivel'
                 return
-            if key is not None:key=(*key,settings.filter)
+            if key is not None:
+                filter_config = settings.filter
+                if filter_config.mode == 'equalizer':
+                    # A gain edit is continuous; retain already queued audio.
+                    filter_config = replace(filter_config, eq_gains=())
+                key = (*key, filter_config)
         if audio is None or key is None:return
         values = np.asarray(audio, dtype=float) - offset
         with self._lock:

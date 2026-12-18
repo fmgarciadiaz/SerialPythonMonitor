@@ -61,6 +61,10 @@ def restore_cpu_viewport(owner):
     old.removeEventFilter(fps);old.removeEventFilter(owner.scope_cursors)
     plot.setViewport(QtWidgets.QWidget())
     current=plot.viewport();fps.views[current]=state
+    # Swapping the viewport can leave PyQtGraph's scene at its previous size
+    # until the enclosing window is resized, especially on the first frame.
+    plot.resizeEvent(None)
+    current.update()
     current.installEventFilter(fps);current.installEventFilter(owner.scope_cursors)
     current.setMouseTracking(True)
     for name in ('bottom','left'):
@@ -143,7 +147,7 @@ class SceneRaster(TemporalRaster):
                     o.auto_gap_cut,o.x_axis_time_mode,ctx[-1],o.trace_mode=='Escalón')
                 if prepared is not None:self.incremental_frames=getattr(self,'incremental_frames',0)+1
             if prepared is None:
-                prepared=prepare_trace(x,o._radio_display_values(channel,y),xmin,xmax,ctx[4],
+                prepared=prepare_trace(x,y,xmin,xmax,ctx[4],
                     o.auto_gap_cut,o.x_axis_time_mode,ctx[-1],o.trace_mode=='Escalón')
             if prepared is None:
                 self.gpu_item.hide();self.fallback_frames+=1
@@ -151,7 +155,9 @@ class SceneRaster(TemporalRaster):
             x,y=prepared
             traces.append((x,y,o.channel_colors[channel]))
         if self.worker is not None:self.worker.close();self.worker=None
-        for item in o.line_items.values():item.setData([],[])
+        for curve in o.line_items.values():
+            if curve.xData is not None and len(curve.xData):
+                curve.setData([], [])
         self.item.hide();self.active=True
         # A live GPU frame needs a full immutable cursor snapshot only while a
         # cursor is enabled. STOP retains the existing capture behavior.

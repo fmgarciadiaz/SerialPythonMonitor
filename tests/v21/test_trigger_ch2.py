@@ -5,6 +5,8 @@ from unittest.mock import patch
 import numpy as np
 from PySide6 import QtWidgets
 from monitor.v21.app import SerialMonitorWindow
+from monitor.v21.radio.stream import RadioTimeline
+from monitor.v21.receiver.unoq_acquisition import Configuration
 
 
 class TriggerCh2Tests(unittest.TestCase):
@@ -83,6 +85,106 @@ class TriggerCh2Tests(unittest.TestCase):
         self.assertIn('Auto', w.trigger_status_label.text())
         self.assertFalse(w.trigger_t_marker.isVisible())
         self.assertEqual(w._last_display_frame[0][0], 0)
+
+    def test_mixed_lag_fills_the_window_even_when_lag_is_longer(self):
+        self.signal(20000)
+        w = self.w
+        w.trigger_checkbox.setChecked(False)
+        w.applied_configuration = Configuration(8, 40000)
+        w.h_scale = 400
+        w.radio_stream = RadioTimeline(20000)
+        w.radio_stream.append(np.full(10000, 1.65), None)
+        w.chk_trace_lag.setChecked(True)
+        channels = ['CH2', 'RADIO']
+        _, _, key, sign = w._trace_lag_context(channels)
+        for delay in (-150_000, 150_000):
+            with self.subTest(delay=delay):
+                w._fixed_trace_lags[key] = sign * delay
+                w._render_mixed_temporal(channels, {'RADIO'})
+                x, _, _ = w._visible_display_frame
+                for channel in channels:
+                    self.assertLessEqual(abs(x[channel][0]), 50)
+                    self.assertGreaterEqual(x[channel][-1], 9950)
+
+    def test_radio_head_stays_put_when_ch2_is_toggled(self):
+        self.signal(20000)
+        w = self.w
+        w.trigger_checkbox.setChecked(False)
+        w.applied_configuration = Configuration(8, 40000)
+        w.h_scale = 4000
+        w.radio_stream = RadioTimeline(20000)
+        w.radio_stream.append(np.arange(10000, dtype=float), None)
+        w.chk_trace_lag.setChecked(True)
+        key = w._trace_lag_key(('CH2', 'RADIO'))
+        w._fixed_trace_lags[key] = -150_000.
+        w._render_mixed_temporal(['RADIO'], {'RADIO'})
+        reference = w._last_display_frame
+        for channels in (['RADIO', 'CH2'], ['CH1', 'CH2', 'RADIO'], ['RADIO']):
+            w._render_mixed_temporal(channels, {'RADIO'})
+            x, y, _ = w._last_display_frame
+            np.testing.assert_array_equal(x['RADIO'], reference[0]['RADIO'])
+            np.testing.assert_array_equal(y['RADIO'], reference[1]['RADIO'])
+
+    def test_radio_with_partial_history_draws_from_the_live_edge(self):
+        self.signal(20000)
+        w = self.w
+        w.trigger_checkbox.setChecked(False)
+        w.applied_configuration = Configuration(8, 40000)
+        w.h_scale = 4000
+        w.radio_stream = RadioTimeline(20000)
+        w.radio_stream.append(np.ones(500), None, first_time_us=200_000.)
+        w._render_mixed_temporal(['RADIO'], {'RADIO'})
+        x = w._last_display_frame[0]['RADIO']
+        self.assertGreater(x[0], 70_000.)
+        self.assertAlmostEqual(x[-1], 100_000.)
+        w.radio_stream.append(np.ones(500), None, first_time_us=225_000.)
+        w._render_mixed_temporal(['RADIO'], {'RADIO'})
+        x = w._last_display_frame[0]['RADIO']
+        self.assertLess(x[0], 60_000.)
+        self.assertAlmostEqual(x[-1], 100_000.)
+
+    def test_temporal_scale_stays_in_seconds_through_channel_changes(self):
+        self.signal(80000)
+        w = self.w
+        w.trigger_checkbox.setChecked(False)
+        w.applied_configuration = Configuration(8, 40000)
+        w.on_h_scale_changed(50000)
+        w.radio_stream = RadioTimeline(20000)
+        w.radio_stream.append(np.full(40000, 1.65), None, first_time_us=13.)
+        for channels in (['RADIO'], ['CH2', 'RADIO'], ['CH1', 'CH2', 'RADIO'], ['CH1', 'CH2'], ['RADIO']):
+            with self.subTest(channels=channels):
+                w.selected_columns = dict.fromkeys(channels, True)
+                w.render_frame(force=True)
+                axis = w.plot_widget.getAxis('bottom')
+                xmin, xmax = w.plot_widget.getViewBox().viewRange()[0]
+                self.assertEqual(axis.labelUnits, 's')
+                self.assertAlmostEqual(xmin, 0.)
+                self.assertAlmostEqual(xmax, 1_250_000.)
+                if 'RADIO' in channels:
+                    xs, _, _ = w._last_display_frame
+                    self.assertLessEqual(xs['RADIO'][0], 0.)
+                    self.assertGreaterEqual(xs['RADIO'][-1], xmax - 50)
+
+    def test_single_channel_ignores_stale_ch2_selection(self):
+        w = self.w
+        w.applied_configuration = Configuration(8, 2500000)
+        w.trigger_checkbox.setChecked(False)
+        w.selected_columns = {'CH2': True, 'RADIO': True}
+        with patch.object(w, '_render_mixed_temporal') as render:
+            w.render_frame(force=True)
+        render.assert_called_once_with(['RADIO'], {'RADIO'})
+
+    def test_dense_missing_run_remains_a_small_gap(self):
+        x = np.arange(300000, dtype=float)
+        y = np.full(x.shape, np.nan)
+        _, empty = self.w._reduce_trace_for_display(x, y, 0., x[-1], 300)
+        self.assertEqual(len(empty), 0)
+        y[:2000] = 1.
+        y[-2000:] = 2.
+        _, reduced = self.w._reduce_trace_for_display(x, y, 0., x[-1], 300)
+        self.assertLess(len(reduced), 50)
+        self.assertTrue(np.isnan(reduced).any())
+        self.assertEqual((reduced[0], reduced[-1]), (1., 2.))
 
     def test_hidden_trigger_channel_still_selects_the_mixed_timebase(self):
         self.signal(20000)

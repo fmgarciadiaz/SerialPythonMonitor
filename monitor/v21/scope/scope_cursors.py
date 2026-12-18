@@ -220,10 +220,7 @@ class ScopeCursors(QtWidgets.QWidget):
     def update_frame(self,x,ys,channels):
         if not any(s.enabled for s in self.states) or not self.temporal():return
         self.frame=(x,ys,tuple(channels))
-        audio=bool(channels) and all(self.owner._is_audio_channel(c) for c in channels)
-        rate=(getattr(getattr(self.owner,'radio_stream',None),'rate',0) if audio else
-              getattr(self.owner,'current_fs_hz',0))
-        factor=1. if self.owner.x_axis_time_mode else (1e6/rate if rate>0 else 0.)
+        factor = 1. if self.owner.x_axis_time_mode else self.owner._horizontal_dt_us()
         if factor>0 and self.us_per_x>0 and factor!=self.us_per_x:
             for state in self.states:state.x*=self.us_per_x/factor
         self.us_per_x=factor
@@ -278,10 +275,7 @@ class ScopeCursors(QtWidgets.QWidget):
         if not len(positions) or len(values)!=len(positions) or x<positions[0] or x>positions[-1]:return x,float('nan')
         j=int(np.searchsorted(positions,x));j=min(j,len(positions)-1)
         if j and abs(positions[j-1]-x)<abs(positions[j]-x):j-=1
-        value=float(values[j])
-        # Match the displayed RADIO volume, using one sample rather than copying a frame.
-        value=float(self.owner._radio_display_values(channel,np.array([value]))[0])
-        return float(positions[j]),value
+        return float(positions[j]), float(values[j])
 
     def spectral_sample(self,i,x,y):
         spectral=self.owner.spectral;plot=self.target(i)

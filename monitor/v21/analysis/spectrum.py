@@ -2,6 +2,7 @@ from monitor.v21.ui.number_format import number, formats, measured_frequency
 from monitor.v21.ui.locale_axis import LocaleAxis
 from monitor.v21.radio.fft_crop import columns as radio_columns, crop_arrays, frequency_at
 from monitor.v21.analysis.fft_cadence import live_interval
+from monitor.v21.scope.temporal_paint import set_one_shot_fit
 """Live one-sided spectra and bounded scrolling spectrograms."""
 from monitor.v21.ui.qt_assets import add_source_items, asset
 import os
@@ -89,8 +90,11 @@ class RadioTuneDrag(QtCore.QObject):
         return False
 
 
-def _fit_distortion_batch(signals, fs, options):
-    return {name: analysis.distortion(data,fs[name] if isinstance(fs,dict) else fs,**options) for name,data in signals.items()}
+def _fit_distortion_batch(signals, fs, options, sizes):
+    return {name: analysis.distortion(data,fs[name] if isinstance(fs,dict) else fs,
+                                      n=sizes.get(name, options['n']),
+                                      **{k:v for k,v in options.items() if k!='n'})
+            for name,data in signals.items()}
 
 
 WINDOWS = {'Hann': np.hanning, 'Hamming': np.hamming,
@@ -214,6 +218,7 @@ class SpectralDisplay:
         stack.addWidget(self.widget)
         self.plots, self.curves, self.images, self.bars = [], [], [], []
         self.attached = {0, 1}
+        self._one_shot_axes = set()
         self.fft_fills = []
         self.single_markers = []
         self.summary_labels = []
@@ -225,6 +230,7 @@ class SpectralDisplay:
                 'bottom':FrequencyAxis('bottom'), 'left':FrequencyAxis('left')},
                 enableMenu=False)
             plot.showGrid(x=True, y=True, alpha=.2)
+            set_one_shot_fit(plot, lambda *_args, index=row: self._fit_plot_once(index))
             plot.getViewBox().sigXRangeChanged.connect(lambda *args,index=row:self._redraw_fft_trace(index))
             plot.getViewBox().sigResized.connect(lambda *args,index=row:self._redraw_fft_trace(index))
             points = plot.plot(pen=None,symbol='o',symbolSize=6,symbolBrush='#ff9f43',symbolPen=None)
@@ -349,21 +355,32 @@ class SpectralDisplay:
         grid.setContentsMargins(0, 0, 0, 0)
         grid.setVerticalSpacing(6)
         self.size = GeneratorComboBox(); self.size.addItems(['256','512','1024','2048','4096','8192','16384','32768','65536']); self.size.setCurrentText('2048')
+        self.fft_duration = GeneratorComboBox()
+        self.fft_duration.addItem('Muestras fijas', None)
+        for duration in (2, 5, 10, 25, 50, 100, 200, 500):
+            self.fft_duration.addItem(f'{duration} ms', duration)
+        self.fft_duration.setCurrentIndex(self.fft_duration.findData(25))
+        self.fft_duration.setToolTip('Duración objetivo por fuente. Se aproxima a una potencia de dos.')
+        self.heatmap_duration = GeneratorComboBox()
+        for i in range(self.fft_duration.count()):
+            self.heatmap_duration.addItem(self.fft_duration.itemText(i), self.fft_duration.itemData(i))
+        self.heatmap_duration.setCurrentIndex(self.fft_duration.currentIndex())
+        self.heatmap_duration.currentIndexChanged.connect(self.fft_duration.setCurrentIndex)
+        self.fft_duration.currentIndexChanged.connect(self._fft_duration_changed)
+        for control in (self.fft_duration, self.heatmap_duration):
+            control.setSizeAdjustPolicy(QtWidgets.QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+            control.setMinimumContentsLength(21)
+            for index in range(1, control.count()):
+                control.setItemData(index, f'{control.itemData(index)} ms', control.closed_label_role)
         self.fft_mode = GeneratorComboBox()
         for name, icon in (('Spectre','spectrum'), ('Power','power'), ('Distort','distortion'), ('Transfer','transfer'), ('Radio','spectrum')):
             self.fft_mode.addItem(QtGui.QIcon(asset(f'fft_{icon}.svg')), name)
         self.fft_mode.setIconSize(QtCore.QSize(18,18))
         self.fft_mode.setToolTip('Spectre: magnitud y fase. Power: densidad y bandas. Distort: armónicos. Transfer: respuesta Y / referencia X.')
-        self.heatmap_size = GeneratorComboBox(); self.heatmap_size.addItems(['256','512','1024','2048','4096','8192','16384','32768','65536']); self.heatmap_size.setCurrentText('2048')
-        for control in (self.size,self.heatmap_size):
-            control.setProperty('centerInWholeBox',True)
-            control.setProperty('groupThousands',True)
-            control.setItemDelegate(SampleCountDelegate(control))
-        def sync_size(source, target):
-            target.blockSignals(True); target.setCurrentText(source.currentText()); target.blockSignals(False)
-            self.reset()
-        self.heatmap_size.currentIndexChanged.connect(lambda: sync_size(self.heatmap_size, self.size))
-        self.size.currentIndexChanged.connect(lambda: sync_size(self.size, self.heatmap_size))
+        self.size.setProperty('centerInWholeBox',True)
+        self.size.setProperty('groupThousands',True)
+        self.size.setItemDelegate(SampleCountDelegate(self.size))
+        self.size.currentIndexChanged.connect(self._fft_fixed_size_changed)
         self.averages = SegmentedSelector(); self.averages.addItems(['1', '2', '4', '8', '16']); self.averages.setCurrentText('4')
         self.spectrum_view = SegmentedSelector(); self.spectrum_view.addItems(['Magnitud', 'Fase'])
         self.power_scale = SegmentedSelector(); self.power_scale.addItems(['dB re 1 V²/Hz', 'V²/Hz'])
@@ -393,10 +410,10 @@ class SpectralDisplay:
             self.channels.append(combo)
         self.seconds = QtWidgets.QSpinBox(); self.seconds.setRange(2, 60); self.seconds.setValue(10); self.seconds.setSuffix(' s')
         self.remove_dc = QtWidgets.QCheckBox('Quitar DC'); self.remove_dc.setChecked(True)
-        self.fft_option_controls = [self.size, self.averages, self.spectrum_view, self.power_scale,
+        self.fft_option_controls = [self.fft_duration, self.size, self.averages, self.spectrum_view, self.power_scale,
             self.band_low, self.band_high, self.signal_low, self.signal_high, self.fundamental, self.harmonics, self.transfer_view]
         # Shared controls always precede mode-specific parameters.
-        for label, control in [('Muestras',self.size), ('Promedios', self.averages),
+        for label, control in [('Ventana FFT',self.fft_duration), ('Muestras',self.size), ('Promedios', self.averages),
             ('Ventana',self.window), ('Solapamiento',self.overlap), ('Escala',self.scale),
             ('Escala',self.power_scale),
             ('Vista',self.spectrum_view),
@@ -454,14 +471,19 @@ class SpectralDisplay:
             control.currentIndexChanged.connect(lambda: self.configure_plots())
             control.activated.connect(lambda _, i=index: self._select_scale_plot(i))
         self.widget.scene().changed.connect(self._position_headers)
+        self.widget.sigDeviceRangeChanged.connect(self._position_headers)
         self.widget.scene().sigMouseClicked.connect(self._scale_plot_clicked)
         self.widget.scene().sigMouseClicked.connect(self._radio_fft_clicked)
         self.radio_tune_drag=RadioTuneDrag(self)
-        self.size.currentIndexChanged.connect(self.reset)
         self.remove_dc.toggled.connect(self.reset)
         self.log_frequency = QtWidgets.QCheckBox('Freq en log')
         self.log_frequency.toggled.connect(self.reset)
         self.log_frequency.toggled.connect(self.configure_plots)
+        self.lock_axes = SegmentedSelector()
+        self.lock_axes.addItems(('No', 'X', 'Y', 'X e Y'))
+        self.lock_axes.currentIndexChanged.connect(self._scale_share_changed)
+        self._scale_share_mask = 0
+        grid.addRow('Misma escala', self.lock_axes)
         tick_row = QtWidgets.QWidget()
         tick_layout = QtWidgets.QHBoxLayout(tick_row)
         tick_layout.setContentsMargins(0,0,0,0)
@@ -470,9 +492,6 @@ class SpectralDisplay:
         tick_layout.addWidget(self.log_frequency)
         tick_layout.addStretch()
         grid.addRow(tick_row)
-        self.lock_axes = QtWidgets.QCheckBox('Compartir escala')
-        self.lock_axes.toggled.connect(self._scale_share_changed)
-        grid.addRow(self.lock_axes)
         grid.addRow(self.radio_crop)
         self.info = StatusLabel(''); self.info.setWordWrap(True)
         self.info.setStyleSheet('color:#aeb8c8; background:transparent; border:none; margin-top:10px;')
@@ -493,7 +512,7 @@ class SpectralDisplay:
         for title,icon in zip(('Tono','Pulso','Sweep'),('analysis_tone','mode_pulse','mode_sweep')):
             self.bode_method_combo.addItem(QtGui.QIcon(asset(f'{icon}.svg')),title)
         self.bode_method_combo.currentIndexChanged.connect(self.select_bode)
-        for control in (owner.btn_xaxis_toggle,self.fft_mode,self.heatmap_size,self.bode_method_combo):
+        for control in (owner.btn_xaxis_toggle,self.fft_mode,self.heatmap_duration,self.bode_method_combo):
             control.setFixedHeight(28); control.setMinimumWidth(0)
             control.setSizePolicy(QtWidgets.QSizePolicy.Policy.Ignored,QtWidgets.QSizePolicy.Policy.Fixed)
             self.secondary_stack.addWidget(control)
@@ -519,6 +538,7 @@ class SpectralDisplay:
         if clear_snapshot: self._single_snapshot = None
 
     def reset(self, *args):
+        self._one_shot_axes.clear()
         self._fft_render_costs.clear()
         self._fft_trace_cache = {}
         self._fft_log_axes.clear()
@@ -739,18 +759,84 @@ class SpectralDisplay:
         kind = self._fft_kind()
         for control in (self.transfer_reference,self.transfer_response):
             self.settings_form.setRowVisible(control,self.mode == 1 and kind == 'Transfer')
-        shown = {self.size, self.averages}
+        fixed = self.fft_duration.currentData() is None
+        shown = {self.fft_duration, self.averages}
+        if fixed:shown.add(self.size)
         if kind == 'Spectre': shown.add(self.spectrum_view)
         if kind == 'Power': shown.update((self.power_scale,self.band_low,self.band_high))
         if kind == 'Distort': shown.update((self.fundamental,self.harmonics,self.band_low,self.band_high))
         if kind == 'Transfer': shown.add(self.transfer_view)
         for control in self.fft_option_controls:
-            self.settings_form.setRowVisible(control, self.mode == 1 and control in shown)
+            self.settings_form.setRowVisible(control, (self.mode == 1 and control in shown)
+                or (self.mode == 2 and fixed and control == self.size))
         for control in (self.scale,self.lock_axes):
             self.settings_form.setRowVisible(control, self.mode == 2 or (self.mode == 1 and kind != 'Transfer' and (control != self.scale or kind in ('Spectre','Distort'))))
         self.settings_form.setRowVisible(self.seconds, self.mode == 2)
         self.settings_form.setRowVisible(self.metrics, False)
         self.settings_form.setRowVisible(self.radio_crop,self.mode==1 and self.radio_fft_view)
+
+    def _fft_fixed_size_changed(self, _):
+        if self.fft_duration.currentIndex() != 0:
+            self.fft_duration.setCurrentIndex(0)
+        else:
+            self.reset()
+
+    def _fft_duration_changed(self, index):
+        with QtCore.QSignalBlocker(self.heatmap_duration):
+            self.heatmap_duration.setCurrentIndex(index)
+        self.reset()
+        self._configure_fft_options()
+
+    def _fft_sample_count(self, rate):
+        duration = self.fft_duration.currentData()
+        if duration is None or rate <= 0:
+            return int(self.size.currentText())
+        return self._rounded_fft_count(rate, duration)
+
+    @staticmethod
+    def _rounded_fft_count(rate, duration):
+        target = rate*duration/1000
+        return 2**max(8, min(16, int(np.floor(np.log2(target)+.5))))
+
+    def _update_fft_duration_labels(self):
+        if self.mode not in (1, 2):
+            return
+        configuration = getattr(self.owner, 'applied_configuration', None)
+        rf = configuration.actual_rate if configuration is not None else getattr(self.owner,'current_fs_hz',0)
+        stream = getattr(self.owner,'radio_stream',None)
+        output_rate = getattr(self.owner,'radio_output_rate',None)
+        audio = stream.rate if stream is not None else (output_rate.currentData() if output_rate else 0)
+        filter_source = getattr(self.owner,'filter_source',None)
+        audio_names = {'RADIO'}
+        if filter_source is not None and filter_source.currentText() == 'RADIO':
+            audio_names.add('FILTER')
+        names = self.transfer_pair() if self.mode == 1 and self._fft_kind() == 'Transfer' else tuple(c.currentText() for c in self.channels)
+        rates = tuple((name, 0 if name == 'Ninguno' else audio if name in audio_names else rf)
+                      for name in names)
+        if rates == getattr(self,'_duration_label_rates',None):
+            return
+        self._duration_label_rates = rates
+        for control in (self.fft_duration, self.heatmap_duration):
+            for i in range(1,control.count()):
+                duration = control.itemData(i)
+                counts = tuple(self._rounded_fft_count(rate, duration) if rate > 0 else None
+                               for _, rate in rates)
+                details = ' · '.join(f'{name}: {number(count, formats.n__0f)}'
+                                     for (name, _), count in zip(rates, counts) if count)
+                short_counts = []
+                for count in counts:
+                    if count is None:
+                        short_counts.append('–')
+                    elif count < 1000:
+                        short_counts.append(str(count))
+                    else:
+                        short_counts.append(f'{count / 1000:.0f}k')
+                short = '/'.join(short_counts) if any(counts) else ''
+                control.setItemText(i, f'{duration} ms' + (f' · {details}' if details else ''))
+                control.setItemData(i, f'{duration} ms' + (f' {short}' if short else ''), control.closed_label_role)
+
+    def _fft_window_label(self, count, rate):
+        return f'{number(count, formats.n__0f)} muestras · {number(1000*count/rate, formats.n_2f)} ms'
 
     def select_bode(self, method):
         self.bode.tabs.setCurrentIndex(method)
@@ -761,11 +847,15 @@ class SpectralDisplay:
         self.buttons.button(3).setToolTip(self.bode_actions[method].text())
         self.set_mode(3)
 
-    def _shares_view(self):
-        return self.mode in (1, 2) and (self._active_scale_plot[self.mode] is None or
-            (self.lock_axes.isChecked() and (self.mode == 2 or self._fft_kind() != 'Transfer')))
+    def _links_axis(self, axis):
+        return (self.mode in (1, 2) and (self.mode == 2 or self._fft_kind() != 'Transfer')
+                and bool(self._scale_share_mask & (1 if axis == 'x' else 2)))
 
-    def view_settings(self, index=None, *, shared=None):
+    def _shares_view(self, axis):
+        return self.mode in (1, 2) and (
+            self._active_scale_plot[self.mode] is None or self._links_axis(axis))
+
+    def _stored_view(self, plot=None):
         key=(self.mode,self._fft_kind(),self.scale.currentIndex(),
              self.spectrum_view.currentIndex(),self.transfer_view.currentIndex(),
              self.power_scale.currentIndex(),self.log_frequency.isChecked(),
@@ -773,9 +863,7 @@ class SpectralDisplay:
         if self.mode == 2:
             key = (2, self.scale.currentIndex(), self.log_frequency.isChecked())
         if self.mode in (1, 2):
-            if shared is None:
-                shared = self._shares_view()
-            key += ('shared' if shared else self._active_scale_plot[self.mode] if index is None else index,)
+            key += (plot,)
         if not hasattr(self,'_view_settings'):self._view_settings={}
         settings=self._view_settings.setdefault(key,dict(h_scale=1.,h_pos=0.,v_scale=1.,v_pos=0.))
         bounded_axes = ('h', 'v') if self.mode == 2 else ('h',) if self.mode == 1 else ()
@@ -786,9 +874,29 @@ class SpectralDisplay:
             settings[position] = max(-limit, min(limit, settings[position]))
         return settings
 
-    def _scale_share_changed(self, enabled):
-        if enabled and self._shares_view() and self._active_scale_plot[self.mode] is not None:
-            self.view_settings(shared=True).update(self.view_settings(shared=False))
+    def _axis_settings(self, axis, index=None):
+        if self.mode not in (1, 2) or self._shares_view(axis):
+            return self._stored_view()
+        return self._stored_view(self._active_scale_plot[self.mode] if index is None else index)
+
+    def view_settings(self):
+        horizontal = self._axis_settings('x')
+        vertical = self._axis_settings('y')
+        return dict(h_scale=horizontal['h_scale'], h_pos=horizontal['h_pos'],
+                    v_scale=vertical['v_scale'], v_pos=vertical['v_pos'])
+
+    def _scale_share_changed(self, mask):
+        previous = self._scale_share_mask
+        self._scale_share_mask = mask
+        if self.mode not in (1, 2):
+            return
+        index = self._active_scale_plot[self.mode]
+        if index is not None:
+            for axis, prefix, bit in (('x', 'h', 1), ('y', 'v', 2)):
+                if self._links_axis(axis) and not previous & bit:
+                    private, shared = self._stored_view(index), self._stored_view()
+                    for suffix in ('_scale', '_pos'):
+                        shared[prefix+suffix] = private[prefix+suffix]
         if self.mode == 2:
             for index, axis in self._view_base_ranges:
                 self._apply_view_range(index, axis)
@@ -800,14 +908,17 @@ class SpectralDisplay:
     def _select_scale_plot(self, index, *, toggle=False):
         if self.mode not in (1, 2) or index not in self.attached:
             return
-        was_shared = self._shares_view()
-        if toggle and index == self._active_scale_plot[self.mode]:
-            if not was_shared:
-                self.view_settings(shared=True).update(self.view_settings(shared=False))
+        previous = self._active_scale_plot[self.mode]
+        if toggle and index == previous:
+            for axis, prefix in (('x', 'h'), ('y', 'v')):
+                if not self._shares_view(axis):
+                    private, shared = self._stored_view(index), self._stored_view()
+                    for suffix in ('_scale', '_pos'):
+                        shared[prefix+suffix] = private[prefix+suffix]
             self._active_scale_plot[self.mode] = None
         else:
             self._active_scale_plot[self.mode] = index
-        if was_shared != self._shares_view():
+        if (previous is None) != (self._active_scale_plot[self.mode] is None):
             for plot_index, axis in self._view_base_ranges:
                 self._apply_view_range(plot_index, axis)
         self._update_scale_selection()
@@ -832,18 +943,49 @@ class SpectralDisplay:
                 self._select_scale_plot(index, toggle=True)
                 return
 
+    def _fit_plot_once(self, index):
+        view = self.plots[index].getViewBox()
+        bounds = view.childrenBoundingRect()
+        if bounds is None:
+            return
+        view.disableAutoRange()
+        view.setRange(bounds)
+        for axis in ('x', 'y'):
+            indices = self.attached if self._links_axis(axis) else (index,)
+            self._one_shot_axes.update((plot_index, axis) for plot_index in indices)
+
     def _set_view_range(self,index,axis,low,high,padding=0):
         if not np.isfinite([low,high]).all() or high<=low:return
         if not hasattr(self,'_view_base_ranges'):self._view_base_ranges={}
         # Store unmodified bounds, so repeated frames never compound zoom/pan.
         span=high-low
         low-=span*padding;high+=span*padding
+        changed = self._view_base_ranges.get((index, axis)) != (low, high)
         self._view_base_ranges[index,axis]=(low,high)
         self._apply_view_range(index,axis)
+        if changed and axis == 'x' and self._common_fft_x_bounds() is not None:
+            self._apply_view_range(1-index, axis)
+
+    def _common_fft_x_bounds(self):
+        if (self.mode != 1 or not self._links_axis('x') or self.attached != {0, 1}
+                or self.radio_crop.isChecked()):
+            return None
+        first = self._view_base_ranges.get((0, 'x'))
+        second = self._view_base_ranges.get((1, 'x'))
+        if first is None or second is None:
+            return None
+        low, high = max(first[0], second[0]), min(first[1], second[1])
+        return (low, high) if high > low else None
 
     def _apply_view_range(self,index,axis):
+        if (index, axis) in self._one_shot_axes:
+            return
         low,high=self._view_base_ranges[index,axis]
-        params=self.view_settings(index);prefix='h' if axis=='x' else 'v'
+        if axis == 'x':
+            common = self._common_fft_x_bounds()
+            if common is not None:
+                low, high = common
+        params=self._axis_settings(axis,index);prefix='h' if axis=='x' else 'v'
         span=high-low;center=(low+high)/2+span*params[prefix+'_pos']
         half=span*params[prefix+'_scale']/2
         plot=self.plots[index]
@@ -854,14 +996,18 @@ class SpectralDisplay:
         else:setter(center-half,center+half,padding=0)
 
     def change_view(self,**changes):
-        self.view_settings().update(changes)
+        for key, value in changes.items():
+            axis = 'x' if key.startswith('h_') else 'y'
+            self._axis_settings(axis)[key] = value
+            indices = self.attached if self.mode not in (1, 2) or self._shares_view(axis) else (
+                self._active_scale_plot[self.mode],)
+            self._one_shot_axes.difference_update((index, axis) for index in indices)
         for (index,axis) in list(getattr(self,'_view_base_ranges',{})):
-            if self.mode not in (1, 2) or self._shares_view() or index == self._active_scale_plot[self.mode]:
+            if self.mode not in (1, 2) or self._shares_view(axis) or index == self._active_scale_plot[self.mode]:
                 self._apply_view_range(index,axis)
 
     def reset_view(self):
-        self.view_settings().update(h_scale=1.,h_pos=0.,v_scale=1.,v_pos=0.)
-        self.change_view()
+        self.change_view(h_scale=1.,h_pos=0.,v_scale=1.,v_pos=0.)
 
     def refresh_bode_view(self):
         if self.mode!=3:return
@@ -897,7 +1043,7 @@ class SpectralDisplay:
         self.mode_combo.blockSignals(True)
         self.mode_combo.setCurrentIndex(selected_mode)
         self.mode_combo.blockSignals(False)
-        self.secondary_label.setText(('Eje horizontal','Modo FFT','Muestras','Método')[mode])
+        self.secondary_label.setText(('Eje horizontal','Modo FFT','Ventana FFT','Método')[mode])
         self.secondary_stack.setCurrentIndex(mode)
         self.stack.setCurrentIndex(0 if mode == 0 else 1)
         self.settings.setEnabled(mode in (1,2))
@@ -932,8 +1078,12 @@ class SpectralDisplay:
         equal=self.mode==1 and self.radio_fft_view and len(self.attached)==2
         grid=self.widget.ci.layout
         margins=grid.getContentsMargins()
-        available=grid.geometry().height()-margins[1]-margins[3]
-        available-=sum(self.plot_headers[i].geometry().height() for i in self.header_attached)
+        if equal and not self.widget.isVisible():
+            # The spectral page starts hidden in V(t). Its viewport has not
+            # been laid out yet, so leave the rows free to grow.
+            equal = False
+        available = self.widget.viewport().height() - margins[1] - margins[3]
+        available -= sum(self.plot_headers[i].minimumHeight() for i in self.header_attached)
         available-=grid.verticalSpacing()*(1+len(self.header_attached))
         height=max(0,available/2) if equal else 0
         key=(equal,height)
@@ -1031,9 +1181,11 @@ class SpectralDisplay:
         if filter_source is not None and filter_source.currentText()=='RADIO':audio_names.add('FILTER')
         mixed_domains=bool({c.currentText() for c in self.channels}&audio_names) and bool(
             {c.currentText() for c in self.channels}-audio_names-{'Ninguno'})
-        if self.mode == 1 and kind != 'Transfer' and self.lock_axes.isChecked() and self.attached == {0, 1} and not mixed_domains and not self.radio_crop.isChecked():
-            self.plots[1].setXLink(self.plots[0]); self.plots[1].setYLink(self.plots[0])
+        if self.mode == 1 and kind != 'Transfer' and self.attached == {0, 1} and not self.radio_crop.isChecked():
+            if self._links_axis('x'):self.plots[1].setXLink(self.plots[0])
+            if self._links_axis('y') and not mixed_domains:self.plots[1].setYLink(self.plots[0])
 
+        self._update_fft_duration_labels()
         self.refresh_radio_overlay()
         self._update_scale_selection()
         self._position_headers()
@@ -1219,7 +1371,6 @@ class SpectralDisplay:
     def capture_single(self, trigger_index):
         from types import SimpleNamespace
         from monitor.v21.history import SampleHistory
-        n = int(self.size.currentText())
         channels = {control.currentText() for control in self.channels} - {'Ninguno'}
         if self.mode == 1 and self._fft_kind() == 'Transfer': channels = set(self.transfer_pair())
         if self.mode == 1 and not channels and self.owner.active_meas_channel in ('CH1','CH2','FILTER','RADIO'):
@@ -1233,6 +1384,7 @@ class SpectralDisplay:
                 self.info.setText('SINGLE: seleccionar canales de la misma FS y activar RADIO.')
                 return False
             owner = stream.analysis_owner(self.owner)
+        n = self._fft_sample_count(owner.current_fs_hz)
         total = len(owner.sample_numbers)
         first = max(0, trigger_index - n + 1)
         last = min(trigger_index, total - n)
@@ -1286,8 +1438,8 @@ class SpectralDisplay:
             self._distortion_executor.shutdown(wait=False,cancel_futures=True)
             self._distortion_executor = None
 
-    def _live_distortion(self, signals, fs, options, single):
-        if single: return _fit_distortion_batch(signals,fs,options)
+    def _live_distortion(self, signals, fs, options, single, sizes):
+        if single: return _fit_distortion_batch(signals,fs,options,sizes)
         future = self._distortion_future
         if future is not None and future.done():
             try: fitted = future.result()
@@ -1302,7 +1454,7 @@ class SpectralDisplay:
             self._distortion_job_generation = self._distortion_generation
             self._distortion_submitted = now
             self._distortion_future = self._distortion_executor.submit(
-                _fit_distortion_batch,{name:np.array(data[-options['n']:],copy=True) for name,data in signals.items()},fs,options)
+                _fit_distortion_batch,{name:np.array(data[-sizes.get(name, options['n']):],copy=True) for name,data in signals.items()},fs,options,sizes)
         return self._distortion_cache
 
     def _render_fft_analysis(self, owner, fs, n, single=False, domains=None):
@@ -1322,7 +1474,7 @@ class SpectralDisplay:
             self.averages.currentText(),overlap,self.channels[0].currentText(),self.channels[1].currentText(),
             self.scale.currentIndex(),self.power_scale.currentIndex(),self.spectrum_view.currentIndex(),
             self.transfer_view.currentIndex(),self.transfer_pair(),self.band_low.value(),self.band_high.value(),
-            self.signal_low.value(),self.signal_high.value(),self.fundamental.value(),self.harmonics.value(),self.log_frequency.isChecked(),self.lock_axes.isChecked(),domain_key)
+            self.signal_low.value(),self.signal_high.value(),self.fundamental.value(),self.harmonics.value(),self.log_frequency.isChecked(),self._scale_share_mask,domain_key)
         if context != self.context:
             self.reset(); self.context = context; self.configure_plots()
         times = owner.series.get('Tiempo (us)')
@@ -1348,12 +1500,15 @@ class SpectralDisplay:
         value_cache={}
         analysis_cache={}
         rates={name:rate for name,(_,rate) in domains.items()} if domains else {}
+        sizes={name:self._fft_sample_count(rate) for name,rate in rates.items()}
         def values(name):
             if name not in value_cache:
                 source,rate=domains.get(name,(None,fs)) if domains else (owner,fs)
                 history = source.series.get(name) if source is not None else None
-                needed=(min(len(source.sample_numbers),n+(maximum-1)*hop) if domains else count) if source is not None else 0
-                data=history[-needed:] if history is not None and needed>=n and len(history)==len(source.sample_numbers) else None
+                size = sizes.get(name,n)
+                channel_hop = max(1,round(size*(1-overlap)))
+                needed=(min(len(source.sample_numbers),size+(maximum-1)*channel_hop) if domains else count) if source is not None else 0
+                data=history[-needed:] if history is not None and needed>=size and len(history)==len(source.sample_numbers) else None
                 if domains and data is not None:
                     clock=source.series.get('Tiempo (us)')
                     if clock is not None and len(clock)==len(history):
@@ -1367,7 +1522,7 @@ class SpectralDisplay:
                                 self._distortion_generation+=1;self._distortion_cache={}
                                 self._distortion_submitted=-float('inf')
                             data=data[int(gaps[-1])+1:]
-                    if len(data)<n:data=None
+                    if len(data)<size:data=None
                 value_cache[name]=data if data is not None and np.all(np.isfinite(data)) else None
             return value_cache[name]
         arrays = [None]*max(2,len(channels)); reports = []; results = []; extra = []; summaries = ['']*max(2,len(channels))
@@ -1378,7 +1533,7 @@ class SpectralDisplay:
                 signals = {name:data for name in set(channels) if name != 'Ninguno' and (data := values(name)) is not None}
                 options=dict(n=n,window=self.window.currentText(),low=self.band_low.value(),high=self.band_high.value())
                 if kind == 'Distort':options.update(fundamental=self.fundamental.value(),harmonics=self.harmonics.value())
-                distortion_results = self._live_distortion(signals,rates or fs,options,single)
+                distortion_results = self._live_distortion(signals,rates or fs,options,single,sizes)
             if kind == 'Transfer':
                 reference,response=self.transfer_pair()
                 x,y = values(reference),values(response)
@@ -1404,7 +1559,7 @@ class SpectralDisplay:
                     data = values(name) if name != 'Ninguno' else None
                     if data is None:
                         results.append(None); continue
-                    if name not in analysis_cache:analysis_cache[name]=analysis.analyze(data,channel_fs,**kwargs)
+                    if name not in analysis_cache:analysis_cache[name]=analysis.analyze(data,channel_fs,**dict(kwargs,n=sizes.get(name,n)))
                     result = analysis_cache[name]; results.append(result); segments = result.segments
                     self.statistics_by_channel[name] = result
                     if kind == 'Power':
@@ -1443,18 +1598,18 @@ class SpectralDisplay:
         self.analysis_result = results; self.fft_frequencies = frequency
         self.frames.append((end,arrays)); self.last_end = end
         detail = ' · ajuste del último bloque' if kind == 'Distort' else ''
-        self.info.setText(f'Fs {number(fs, formats.n__0f)} Hz · Δf {number(fs/n, formats.n_2f)} Hz\n{kind} · {segments}/{maximum} segmentos reales · ventana {number(n/fs*1000, formats.n_1f)} ms'+detail)
+        self.info.setText(f'Fs {number(fs, formats.n__0f)} Hz · Δf {number(fs/n, formats.n_2f)} Hz\n{kind} · {segments}/{maximum} segmentos reales · {self._fft_window_label(n,fs)}'+detail)
         if domains:
-            self.info.setText('\n'.join(f'{name} · Fs {number(rates[name],formats.n__0f)} Hz · Δf {number(rates[name]/n,formats.n_2f)} Hz'
+            self.info.setText('\n'.join(f'{name} · {self._fft_window_label(sizes[name],rates[name])} · Δf {number(rates[name]/sizes[name],formats.n_2f)} Hz'
                 + (' · esperando muestras' if values(name) is None else '') for name in channels[:2] if name!='Ninguno'))
         self.metrics.setText('\n'.join(reports)); self.metrics.setToolTip('\n'.join(extra))
         self.refresh_measurement_panel()
         for label,summary in zip(self.summary_labels,summaries): label.setText(summary)
         panel_rates=[rates.get(name,fs) for name in channels[:2]] if domains else fs
-        panel_frequencies=[result.frequencies if result is not None else np.fft.rfftfreq(n,1/panel_rates[i])
+        panel_frequencies=[result.frequencies if result is not None else np.fft.rfftfreq(sizes.get(channels[i],n),1/panel_rates[i])
                            for i,result in enumerate(results[:2])] if domains else frequency
         self._draw_fft_arrays(owner,panel_rates,arrays[:2],panel_frequencies,kind)
-        if kind == 'Distort': self._draw_harmonics(n)
+        if kind == 'Distort': self._draw_harmonics(n,sizes)
         elif kind in ('Spectre','Power'): self._draw_spectral_annotations(kind,panel_rates)
 
     def _color_annotations(self, index, channel):
@@ -1512,7 +1667,7 @@ class SpectralDisplay:
                 caption.setToolTip('La línea discontinua indica el piso medio de ruido de la banda, excluyendo los picos.')
                 caption.setPos(xr[1],yr[1]);caption.show()
 
-    def _draw_harmonics(self, n):
+    def _draw_harmonics(self, n, sizes):
         log = self.log_frequency.isChecked()
         for i, control in enumerate(self.channels):
             self._color_annotations(i,control.currentText())
@@ -1523,7 +1678,7 @@ class SpectralDisplay:
             points = self.harmonic_points[i]
             if fit is None or not fit['valid']:
                 points.setData([],[]);continue
-            threshold = max(fit['fundamental_power']*1e-12,25*fit['noise_power']/n)
+            threshold = max(fit['fundamental_power']*1e-12,25*fit['noise_power']/sizes.get(control.currentText(),n))
             harmonics = [h for h in fit['harmonics'] if h['order']==1 or h['power'] > threshold]
             frequencies = [h['frequency'] for h in harmonics]
             peaks = [h['rms']*np.sqrt(2) for h in harmonics]
@@ -1597,7 +1752,7 @@ class SpectralDisplay:
             self._radio_fft_last_frame=(owner,fs,arrays,frequency,kind)
             self._radio_fft_frame_key=(self.owner.applied_configuration,tuple(c.currentText() for c in self.channels),self.spectrum_view.currentIndex(),self.scale.currentIndex(),self.size.currentText(),self.window.currentText())
         log = self.log_frequency.isChecked()
-        share = self.lock_axes.isChecked() and kind != 'Transfer' and not self.radio_crop.isChecked()
+        share = self._links_axis('y') and kind != 'Transfer' and not self.radio_crop.isChecked()
         selected = [a[1:] if log else a for a in arrays if a is not None]
         shared = self.stable_range('shared',selected) if share and selected else None
         for i,values in enumerate(arrays):
@@ -1641,23 +1796,13 @@ class SpectralDisplay:
 
     def render(self, single_owner=None):
         self._sync_available_channels()
+        self._update_fft_duration_labels()
         self._sync_power_band_default()
         if self.mode == 3:
             self.bode.tick()
             return
         if self.mode == 0 or (single_owner is None and not self.owner.is_running):
             return
-        if single_owner is None:
-            worker = getattr(self.owner, 'serial_worker', None)
-            optional_render = self.mode == 2 or self.radio_fft_view or int(self.size.currentText()) >= 16384
-            if optional_render and worker is not None and getattr(worker, 'pending_batches', 0) > 1:
-                # Coalesce visual analysis only. The bounded DSP/GUI queue
-                # keeps every acquired batch; explicit SINGLE still renders.
-                self.deferred_live_timer_calls+=1
-                if self.mode==1:
-                    self._fft_render_costs.clear()
-                    self._fft_resume_pending=True
-                return
         if single_owner is None: self._single_snapshot = None
         owner = single_owner or self.owner
         domains=None
@@ -1669,7 +1814,7 @@ class SpectralDisplay:
             if chosen & audio_names:
                 if chosen-audio_names:
                     if self.mode==1 and self._fft_kind()=='Transfer':
-                        self.reset();self.info.setText('Seleccionar canales de la misma FS para Transfer o Heatmap.');return
+                        self.reset();self.info.setText('Seleccionar canales de la misma FS para Transfer.');return
                     stream=getattr(self.owner,'radio_stream',None)
                     audio_owner=stream.analysis_owner(self.owner) if stream is not None else None
                     domains={name:(audio_owner,stream.rate if stream is not None else 40000)
@@ -1679,12 +1824,26 @@ class SpectralDisplay:
                 if stream is None and not domains:
                     self.reset();self.info.setText('RADIO sin muestras de audio.');return
                 if not domains:owner=stream.analysis_owner(self.owner)
+        nominal = domains['CH1'][1] if domains else owner.current_fs_hz
+        n = self._fft_sample_count(nominal)
+        fft_size = max(self._fft_sample_count(domains[name][1]) for name in chosen) if domains else n
+        if single_owner is None:
+            worker = getattr(self.owner, 'serial_worker', None)
+            optional_render = self.mode == 2 or self.radio_fft_view or fft_size >= 16384
+            if optional_render and worker is not None and getattr(worker, 'pending_batches', 0) > 1:
+                # Coalesce visual analysis only. The bounded DSP/GUI queue
+                # keeps every acquired batch; explicit SINGLE still renders.
+                self.deferred_live_timer_calls+=1
+                if self.mode==1:
+                    self._fft_render_costs.clear()
+                    self._fft_resume_pending=True
+                return
         # Bound painting separately: FFT 30 Hz, heavier heatmap 20 Hz.
         # Advance the scheduled phase rather than rounding every update up
         # to the next 16-ms timer tick (which turns 20 Hz into ~15.6 Hz).
         if single_owner is None:
             now = time.monotonic()
-            interval=live_interval(self.mode,int(self.size.currentText()),
+            interval=live_interval(self.mode,fft_size,
                 getattr(self.owner,'serial_worker',None) is not None,self._fft_render_costs,
                 audio_active=getattr(self.owner,'_wav_active',False))
             if self.mode==1 and self._fft_resume_pending:
@@ -1697,7 +1856,6 @@ class SpectralDisplay:
                 self.last_fast_render = now if elapsed >= 2*interval else self.last_fast_render+interval
             if self.mode==1:self._last_fft_started=now
         frame_started=time.perf_counter()
-        n = int(self.size.currentText())
         if self.mode==2:
             self._render_heatmaps(owner,n,domains)
             return
@@ -1724,7 +1882,7 @@ class SpectralDisplay:
                     self._fft_render_costs.append(time.perf_counter()-frame_started)
             return
 
-    def _render_heatmaps(self,owner,n,domains=None):
+    def _render_heatmaps(self,owner,base_n,domains=None):
         """Each panel owns its clock and bounded history, including RF + audio."""
         reports=[]
         if not hasattr(self,'_heatmap_states'):self._heatmap_states={}
@@ -1733,6 +1891,7 @@ class SpectralDisplay:
             source,nominal=(domains[channel] if domains else (owner,owner.current_fs_hz)) if channel!='Ninguno' else (None,0)
             if source is None or channel=='Ninguno':
                 self.images[i].clear();self._heatmap_states.pop(i,None);continue
+            n = self._fft_sample_count(nominal) if domains else base_n
             history=source.series.get(channel);clock=source.series.get('Tiempo (us)')
             if history is None or len(source.sample_numbers)<n or len(history)!=len(source.sample_numbers):
                 self.images[i].clear();self._heatmap_states.pop(i,None)
@@ -1744,7 +1903,7 @@ class SpectralDisplay:
                     reports.append(f'{channel} · discontinuidad temporal');continue
                 fs=1e6/step
             if fs<=0:continue
-            reports.append(f'{channel} · Fs {number(fs,formats.n__0f)} Hz · Δf {number(fs/n,formats.n_2f)} Hz')
+            reports.append(f'{channel} · {self._fft_window_label(n,fs)} · Δf {number(fs/n,formats.n_2f)} Hz')
             context=(channel,id(history),n,round(fs,1),self.window.currentText(),self.remove_dc.isChecked(),self.scale.currentIndex(),self.seconds.value(),self.overlap.currentIndex(),self.log_frequency.isChecked())
             state=self._heatmap_states.get(i)
             end=source.sample_counter

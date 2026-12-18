@@ -15,8 +15,27 @@ def balanced_visual_interval(paint_ms,prepare_ms):
     return min(500,max(34,math.ceil((paint_ms+prepare_ms)/.60)))
 
 
+def set_one_shot_fit(plot, fit=None):
+    """Use the built-in A button without enabling continuous auto-range."""
+    button = plot.autoBtn
+    button.clicked.disconnect(plot.autoBtnClicked)
+    if fit is None:
+        view = plot.getViewBox()
+
+        def fit():
+            view.disableAutoRange()
+            view.autoRange()
+    button.clicked.connect(fit)
+    button.setToolTip('Ajustar escala una vez')
+
+
 class TemporalPlotWidget(pg.PlotWidget):
     paint_observer=None
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        set_one_shot_fit(self.plotItem)
+
     def paintEvent(self,event):
         began=time.perf_counter()
         try:return super().paintEvent(event)

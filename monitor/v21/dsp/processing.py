@@ -144,9 +144,7 @@ class BatchProcessor:
                     audio_filter = self.audio_filter.process(audio, settings.audio_rate,
                         replace(settings.filter, source='CH1'))
                     if len(audio):
-                        sos=self.audio_filter.sos
-                        dc_gain=1. if sos is None else float(np.prod(sos[:,:3].sum(axis=1)/sos[:,3:].sum(axis=1)))
-                        audio_filter_offset=settings.radio_offset*dc_gain
+                        audio_filter_offset = settings.radio_offset * self.audio_filter.dc_gain()
                 timings['audio_filter_ms'] = (perf_counter()-filter_started)*1000
         filter_started = perf_counter()
         if settings.filter.source in ('CH1', 'CH2'):

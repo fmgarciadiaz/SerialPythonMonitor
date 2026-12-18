@@ -3,6 +3,18 @@ from monitor.v21.radio.multiscan import scan_profiles
 from monitor.v21.receiver.unoq_acquisition import Configuration
 
 class Us222ProfilesTest(unittest.TestCase):
+    def test_new_dual_rates_keep_all_scans_in_spi38_family(self):
+        from monitor.v21.receiver.unoq_acquisition import RATES
+
+        for bits, rates in ((8,(800000,714285,632411)), (10,(640000,588235,519480)),
+                            (12,(540540,500000,437158)), (14,(434782,408163,363636))):
+            with self.subTest(bits=bits):
+                configs = scan_profiles(Configuration(bits, rates[0]))
+                self.assertEqual(tuple(c.rate for c in configs), rates)
+                self.assertTrue(all(c.channels == 2 and c.bits == bits for c in configs))
+                self.assertTrue(all(c._native['queue_slots'] == 16 for c in configs))
+                self.assertNotIn(rates[1], RATES)
+
     def test_private_extreme_uses_word_auxiliaries(self):
         from types import SimpleNamespace
         for period in (64,65):

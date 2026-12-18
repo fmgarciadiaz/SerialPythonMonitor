@@ -8,6 +8,44 @@ from monitor.v21.analysis.spectrum import SpectralDisplay
 
 
 class LogAxisCacheTest(unittest.TestCase):
+    def test_duration_uses_distinct_fft_sizes_for_rf_and_radio(self):
+        from PySide6 import QtWidgets
+        from monitor.v21.app import SerialMonitorWindow
+        from monitor.v21.receiver.unoq_acquisition import Configuration
+
+        qt = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+        with patch('monitor.v21.io.port_discovery.PortDiscovery.start'):
+            window = SerialMonitorWindow()
+        self.addCleanup(qt.processEvents)
+        self.addCleanup(window.close)
+        window.applied_configuration = Configuration(8, 800000)
+        window.radio_output_rate.setCurrentIndex(window.radio_output_rate.findData(40000))
+        display = window.spectral
+        display.set_mode(1)
+        display.channels[1].setCurrentText('RADIO')
+        self.assertEqual(display.fft_duration.currentData(), 25)
+        self.assertIn('CH1:', display.fft_duration.currentText())
+        self.assertIn('RADIO:', display.fft_duration.currentText())
+        for control in (display.fft_duration, display.heatmap_duration):
+            option = QtWidgets.QStyleOptionComboBox()
+            control.initStyleOption(option)
+            self.assertEqual(option.currentText, '25 ms 16k/1k')
+            self.assertIn('CH1: 16.384 · RADIO: 1.024', control.currentText())
+
+        domains = {}
+        for name, rate, count in (('CH1', 800000, 16384), ('RADIO', 40000, 1024)):
+            samples = np.sin(2*np.pi*1000*np.arange(count)/rate)
+            source = SimpleNamespace(series={name:samples}, sample_counter=count, sample_numbers=range(count))
+            domains[name] = (source, rate)
+        display._render_fft_analysis(window, 800000, 16384, True, domains=domains)
+        self.assertEqual(len(display.statistics_by_channel['CH1'].frequencies), 8193)
+        self.assertEqual(len(display.statistics_by_channel['RADIO'].frequencies), 513)
+        self.assertIn('20,48 ms', display.info.text())
+        self.assertIn('25,60 ms', display.info.text())
+        display.channels[1].setCurrentText('Ninguno')
+        display.fft_duration.initStyleOption(option)
+        self.assertEqual(option.currentText, '25 ms 16k/–')
+
     def test_redraw_reuses_axis_and_invalidates_on_source_or_removal(self):
         frequency = np.array([0., 10., 100., 1000.])
         values = np.array([0., 1., 2., 3.])
@@ -70,11 +108,11 @@ class LogAxisCacheTest(unittest.TestCase):
         display._select_scale_plot(0)
         self.assertEqual(window.lbl_h_scale.value(), 1.)
         self.assertEqual(display.plots[1].getViewBox().border.style(), QtCore.Qt.PenStyle.NoPen)
-        display.lock_axes.setChecked(True)
+        display.lock_axes.setCurrentText("X e Y")
         set_bounds()
         display.change_view(h_scale=.4, v_scale=.4)
         np.testing.assert_allclose(ranges(), [[[30, 70], [-4, 4]]] * 2)
-        display.lock_axes.setChecked(False)
+        display.lock_axes.setCurrentText("No")
         set_bounds()
         self.assertEqual(ranges(), [[[0, 100], [-10, 10]], [[25, 75], [-5, 5]]])
         display._select_scale_plot(1)
@@ -82,7 +120,7 @@ class LogAxisCacheTest(unittest.TestCase):
         self.assertIn('#527b9e', display.channels[1].styleSheet())
         display._select_scale_plot(1, toggle=True)
         self.assertIsNone(display._active_scale_plot[display.mode])
-        self.assertFalse(display.lock_axes.isChecked())
+        self.assertEqual(display.lock_axes.currentText(), "No")
         self.assertTrue(all(plot.getViewBox().border.style() == QtCore.Qt.PenStyle.NoPen
                             for plot in display.plots))
         display.change_view(h_scale=.6, v_scale=.6)
@@ -102,13 +140,46 @@ class LogAxisCacheTest(unittest.TestCase):
         np.testing.assert_allclose(ranges(), [[[10, 90], [-8, 8]]] * 2)
         display._select_scale_plot(0)
         frames = display._heatmap_states
-        display.lock_axes.setChecked(True)
+        display.lock_axes.setCurrentText("X e Y")
         display.change_view(h_scale=.4, v_scale=.4)
         np.testing.assert_allclose(ranges(), [[[30, 70], [-4, 4]]] * 2)
         self.assertIs(display._heatmap_states, frames)
-        display.lock_axes.setChecked(False)
+        display.lock_axes.setCurrentText("No")
         self.assertEqual(ranges(), [[[0, 100], [-10, 10]], [[25, 75], [-5, 5]]])
 
+        for mode in (1, 2):
+            with self.subTest(mode=mode):
+                display.set_mode(mode)
+                display._select_scale_plot(0)
+                display.reset_view()
+                display._select_scale_plot(1)
+                display.reset_view()
+                for choice, expected_other in (("X", [[25, 75], [-10, 10]]),
+                                              ("Y", [[0, 100], [-5, 5]])):
+                    display.lock_axes.setCurrentText(choice)
+                    set_bounds()
+                    display.change_view(h_scale=.5, v_scale=.5)
+                    np.testing.assert_allclose(ranges(), [expected_other, [[25, 75], [-5, 5]]])
+                    display.lock_axes.setCurrentText("No")
+                    display.reset_view()
+
+        display.set_mode(1)
+        display.channels[0].setCurrentText('CH2')
+        for source in ('RADIO', 'FILTER'):
+            display.channels[1].setCurrentText(source)
+            display.lock_axes.setCurrentText('X')
+            display.reset_view()
+            display._set_view_range(0, 'x', 0, 400000)
+            display._set_view_range(1, 'x', 0, 20000)
+            np.testing.assert_allclose([r[0] for r in ranges()], [[0, 20000]] * 2)
+            display.change_view(h_scale=.5, h_pos=.1)
+            np.testing.assert_allclose([r[0] for r in ranges()], [[7000, 17000]] * 2)
+            display.lock_axes.setCurrentText('No')
+            display._set_view_range(0, 'x', 0, 400000)
+            display._set_view_range(1, 'x', 0, 20000)
+            np.testing.assert_allclose([r[0] for r in ranges()], [[0, 400000], [0, 20000]])
+        display.channels[0].setCurrentText('CH1')
+        display.channels[1].setCurrentText('CH2')
         display.set_mode(4)
         window.radio_frequency.setValue(10)
         display.refresh_radio_overlay()

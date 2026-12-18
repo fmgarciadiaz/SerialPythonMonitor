@@ -15,10 +15,18 @@ static inline int scope_high_rate(unsigned bits,unsigned channels,uint32_t ticks
 }
 
 // ADC8/CH1 1600k and its private warm-up share the SPI40/WORD recipe.
+static inline int scope_dual_trial(unsigned bits,unsigned channels,uint32_t ticks,unsigned pairs) {
+    return channels==2U && (
+        (bits==8U && pairs==3888U && (ticks==253U || ticks==240U || ticks==224U || ticks==200U)) ||
+        (bits==10U && pairs==4176U && (ticks==308U || ticks==292U || ticks==272U || ticks==250U)) ||
+        (bits==12U && pairs==4032U && (ticks==366U || ticks==344U || ticks==320U || ticks==296U)) ||
+        (bits==14U && pairs==3968U && (ticks==440U || ticks==420U || ticks==392U || ticks==368U)));
+}
 static inline int scope_spi40(unsigned bits,unsigned channels,uint32_t ticks,unsigned pairs) {
     return (bits==8 && channels==1 && pairs==3488 && (ticks==64 || ticks==65 || ticks==66 || ticks==67 || ticks==72 || ticks==170 || ticks==128 || ticks==104 || ticks==85 || ticks==87 || ticks==86 || ticks==84 || ticks==80 || ticks==78)) || (bits==8 && channels==1 && ticks==88 && pairs==3488) || (bits==8 && channels==1 && (ticks==88 || ticks==89 || ticks==90 || ticks==92 || ticks==94 || ticks==96 || ticks==98 || ticks==100 || ticks==112) && pairs==3456);
 }
 
 static inline unsigned scope_queue_capacity(unsigned bits,unsigned channels,uint32_t ticks,unsigned pairs) {
+    if(scope_dual_trial(bits,channels,ticks,pairs)) return 16U;
     return scope_spi40(bits,channels,ticks,pairs)?40U:(channels==1 && ((bits==10 && ticks==112 && pairs==5568) || (bits==10 && (ticks==110 || ticks==108) && pairs==5568) || (bits==12 && (ticks==142 || ticks==140 || ticks==132 || ticks==136) && pairs==7488) || (bits==14 && ticks==156 && pairs==5952)))?16U:4U;
 }

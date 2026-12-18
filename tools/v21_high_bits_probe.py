@@ -14,17 +14,28 @@ PROFILES={(10,1379310):(116,5568),(12,1111111):(144,7488),
 
 def enable():
     bits=int(os.environ['V21_HIGH_BITS']);rate=int(os.environ['V21_HIGH_RATE'])
-    ticks,pairs=PROFILES[(bits,rate)]
-    pattern=rf'\{{\s*{bits}\s*,\s*1\s*,\s*{ticks}\s*,\s*{pairs}\s*\}}'
+    channels=2 if os.environ.get('V21_DUAL_RATES') else 1
+    if channels==2:
+        from experiments.v21.node_prefetch.dual_stage import ADC16_PAIRS, ADC16_PERIODS, PROFILES as dual
+        pairs, ladder=(ADC16_PAIRS,ADC16_PERIODS) if bits==16 else dual[bits]
+        ticks=next(tick for tick in ladder if 160000000//tick==rate)
+    else:
+        ticks,pairs=PROFILES[(bits,rate)]
+    pattern=rf'\{{\s*{bits}\s*,\s*{channels}\s*,\s*{ticks}\s*,\s*{pairs}\s*\}}'
     candidate=os.environ.get('V21_CANDIDATE_BUILD')
     paths=(Path(candidate)/'candidate_sources/native_profiles.h',Path(candidate)/'relay_native_profiles.h') if candidate else (ROOT/'arduino/v21/oscilloscope/sketch/native_profiles.h',ROOT/'arduino/v21/relay/native_profiles.h')
     for path in paths:
         if not re.search(pattern,path.read_text()):raise RuntimeError('Profile not in paired sources: '+str(path))
     from monitor.v21.receiver import unoq_native
-    if unoq_native.profile(bits,rate) is None:
-        slots=int(os.environ.get('V21_CANDIDATE_QUEUE','4'))
-        unoq_native.PROFILES += (dict(bits=bits,channels=1,ticks=ticks,node_pairs=pairs,queue_slots=slots,
+    known=unoq_native.profile(bits,rate)
+    slots=4 if channels==2 and bits==16 else int(os.environ.get('V21_CANDIDATE_QUEUE','4'))
+    if known is None:
+        unoq_native.PROFILES += (dict(bits=bits,channels=channels,ticks=ticks,node_pairs=pairs,queue_slots=slots,
                                       internal_only=True,headroom=False,validation='private diagnostic'),)
+    elif channels==2:
+        if (known['channels'],known['ticks'],known['node_pairs'])!=(channels,ticks,pairs):
+            raise RuntimeError('Private dual rate conflicts with the monitor profile')
+        unoq_native.PROFILES=tuple(dict(p,queue_slots=slots) if p is known else p for p in unoq_native.PROFILES)
 
 def connection(serial):
     from contextlib import contextmanager
@@ -49,7 +60,8 @@ def connection(serial):
 
 def main():
     bits=int(sys.argv[sys.argv.index('--bits')+1]);rate=int(sys.argv[sys.argv.index('--rate')+1])
-    if (bits,rate) not in PROFILES:raise ValueError('Unsupported private profile')
+    dual=os.environ.get('V21_DUAL_RATES')
+    if not dual and (bits,rate) not in PROFILES:raise ValueError('Unsupported private profile')
     os.environ.update(V21_HIGH_BITS=str(bits),V21_HIGH_RATE=str(rate),
                       V21_RADIO_WIRE_REPORT=str(Path(sys.argv[sys.argv.index('--output')+1]).with_suffix('.wire.json')))
     enable()
@@ -58,7 +70,7 @@ def main():
     old_supported,old_catalog=app._configuration_supported,app.catalog_rates
     app._configuration_supported=lambda b,r:(b,r)==(bits,rate) or old_supported(b,r)
     app.catalog_rates=lambda b:(set(old_catalog(b) or ())|{rate}) if b==bits else old_catalog(b)
-    if bits in (8,14):
+    if not dual and bits in (8,14):
         from monitor.v21.radio import output as radio_output, output_panel as radio_output_panel
         old=radio_output.acquisition_error
         def private_guard(config):

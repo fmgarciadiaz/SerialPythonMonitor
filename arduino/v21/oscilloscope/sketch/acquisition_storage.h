@@ -37,9 +37,10 @@ static_assert(slots * SCOPE_NATIVE_MAX_SINGLE <=
 struct DualMemory {
     alignas(32) uint16_t adc[SCOPE_NATIVE_MAX_DUAL * 4U];
     alignas(32) uint32_t timestamps[SCOPE_NATIVE_MAX_DUAL * 2U];
-    ChannelPair samples[slots][SCOPE_NATIVE_MAX_DUAL];
+    ChannelPair samples[16U][SCOPE_NATIVE_MAX_DUAL];
     // Producer/SPI own these until the final physical DMA ACK.
     SampleFrame spi_scratch[2];
+    Node nodes[16U];
 };
 union Memory { SingleMemory single; DualMemory dual; };
 
@@ -66,7 +67,8 @@ struct Storage {
     uint16_t *adc;
     uint32_t *timestamps;
     // Producer/consumer supply an index below the confirmed active capacity.
-    Node &at(unsigned index,unsigned active_slots=slots) {
+    Node &at(unsigned index,unsigned active_slots, bool compact_single) {
+        if(!compact_single) return memory.dual.nodes[index];
         if(active_slots==max_slots) {
             return memory.single.fast.nodes[index];
         }
@@ -80,7 +82,7 @@ struct Storage {
         if(compact_single) {
             if(!pairs || pairs>SCOPE_NATIVE_MAX_SINGLE ||
                (active_slots==max_slots && pairs>3488U)) return false;
-        } else if(active_slots!=slots) return false;
+        } else if(active_slots==max_slots) return false;
         if (compact_single) {
             auto *m = new (&memory.single) SingleMemory;
             adc=m->adc; timestamps=m->timestamps;
@@ -109,8 +111,8 @@ struct Storage {
         } else {
             auto *m = new (&memory.dual) DualMemory;
             adc=m->adc; timestamps=m->timestamps;
-            for(unsigned i=0;i<slots;++i) {
-                queue[i].samples=m->samples[i]; queue[i].single_samples=nullptr;
+            for(unsigned i=0;i<active_slots;++i) {
+                m->nodes[i].samples=m->samples[i]; m->nodes[i].single_samples=nullptr;
             }
         }
         return true;

@@ -9,6 +9,9 @@ FILTER_PRESETS = {
     'voice': ('Voz 300–3400 Hz', FilterConfig(mode='bandpass', cutoff=300., upper=3400.)),
     'audio_5k': ('Audio hasta 5 kHz', FilterConfig(mode='lowpass', cutoff=5000., upper=5000.)),
     'remove_dc': ('Quitar DC · 20 Hz', FilterConfig(mode='highpass', cutoff=20., upper=5000.)),
+    'eq_jazz': ('EQ: Jazz', FilterConfig(mode='equalizer', eq_gains=(3, 2, 0, 0, 2, 3))),
+    'eq_voice': ('EQ: Voice', FilterConfig(mode='equalizer', eq_gains=(-6, -3, 1, 4, 2, -2))),
+    'eq_rock': ('EQ: Rock', FilterConfig(mode='equalizer', eq_gains=(5, 3, -2, 0, 3, 4))),
 }
 
 

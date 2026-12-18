@@ -38,6 +38,7 @@ from monitor.v21.ui.qt_assets import add_source_items, asset
 from monitor.v21.ui.locale_axis import LocaleAxis
 from monitor.v21.scope.temporal_paint import TemporalPlotWidget,visual_interval,balanced_visual_interval
 from monitor.v21.scope.temporal_raster import TemporalRaster,prepare_vertices
+from monitor.v21.scope.trace_lag import aligned_window, measure_lag
 from monitor.v21.scope.incremental_extrema import IncrementalExtrema,worth_caching,windows_overlap
 from monitor.v21.radio.multiscan import MultirateScan
 from monitor.v21.audio.wav_source import seek_playback
@@ -86,21 +87,58 @@ def _period_label(dt_us):
     return f'{number(dt_us, formats.n_1f)} µs'
 
 
-def _estimate_frequency_hz(values, times_us, rate, mean_value):
+def _voltage_statistics(parts, count):
+    """Compute min, max, mean and RMS over every sample in the window."""
+    block_size = 131072
+    if len(parts) == 1 and count <= block_size:
+        values = parts[0]
+        return (float(values.min()), float(values.max()), float(values.mean()),
+                float(np.sqrt(np.dot(values, values) / len(values))))
+
+    # Reuse each 1 MiB slice for all four reductions while it is still hot.
+    blocks = (part[start:start + block_size] for part in parts
+              for start in range(0, len(part), block_size))
+    summaries = np.asarray([
+        (block.min(), block.max(), block.sum(), np.dot(block, block))
+        for block in blocks
+    ])
+    total, squares = summaries[:, 2:].sum(axis=0)
+    return (float(summaries[:, 0].min()), float(summaries[:, 1].max()),
+            float(total / count), float(np.sqrt(squares / count)))
+
+
+def _estimate_frequency_hz(values, times_us, rate, mean_value, *, history_window=None):
     """Estimate rising-crossing frequency, expanding only if the recent span is insufficient."""
-    values=np.asarray(values,dtype=float)
-    if len(values)<50 or rate<=0:return None
-    span=min(len(values),max(131072,min(524288,int(rate*.25))))
+    if history_window is None:
+        values = np.asarray(values, dtype=float)
+        count = len(values)
+    else:
+        history, clock, start, end = history_window
+        count = end - start
+
+    def tail(span, stride):
+        if history_window is None:
+            return values[-span::stride]
+        parts = history.window_parts(end - span, end)
+        if len(parts) == 1:
+            return parts[0][::stride]
+        first, second = parts
+        # Keep the sampling stride aligned across the physical wrap.
+        second_offset = (-len(first)) % stride
+        return np.concatenate((first[::stride], second[second_offset::stride]))
+
+    if count<50 or rate<=0:return None
+    span=min(count,max(131072,min(524288,int(rate*.25))))
     stride=1
-    recent=values[-span:]
+    recent=tail(span, 1)
     crossings=np.flatnonzero((recent[:-1]<mean_value)&(recent[1:]>=mean_value))+1
-    if len(crossings)<2 and span<len(values):
-        span=len(values)
+    if len(crossings)<2 and span<count:
+        span=count
         # A multi-second view at MHz rates can contain millions of samples.
         # Bound the fallback work while retaining the sample index scale for
         # interpolation (frequency precision remains far finer than display).
         stride=max(1,math.ceil(span/524288))
-        recent=values[-span::stride]
+        recent=tail(span, stride)
         crossings=np.flatnonzero((recent[:-1]<mean_value)&(recent[1:]>=mean_value))+1
     if len(crossings)<2:return None
     crossing_count=len(crossings)
@@ -111,11 +149,15 @@ def _estimate_frequency_hz(values, times_us, rate, mean_value):
     denom=recent[crossings]-recent[left]
     fraction=(mean_value-recent[left])/denom
     positions=left+fraction
-    if times_us is not None and len(times_us)==len(values):
-        sample_times=np.asarray(times_us,dtype=float)[-span::stride]
-        # Interpolate only the crossing neighbours, rather than constructing a
-        # full sample-index grid for an otherwise sparse measurement.
-        crossing_times=sample_times[left]+fraction*(sample_times[crossings]-sample_times[left])
+    if history_window is not None or (times_us is not None and len(times_us) == count):
+        if history_window is None:
+            sample_times = np.asarray(times_us, dtype=float)[-span::stride]
+            before, after = sample_times[left], sample_times[crossings]
+        else:
+            first = end - span
+            before = np.array([clock[first + int(index) * stride] for index in left])
+            after = np.array([clock[first + int(index) * stride] for index in crossings])
+        crossing_times = before + fraction * (after - before)
         delta=(crossing_times[-1]-crossing_times[0])/(crossing_count-1)
         return 1_000_000.0/delta if delta>0 else None
     delta=(positions[-1]-positions[0])*stride/(crossing_count-1)
@@ -467,6 +509,14 @@ class AcquisitionButton(QtWidgets.QPushButton):
 
 
 class GeneratorComboBox(QtWidgets.QComboBox):
+    closed_label_role = QtCore.Qt.ItemDataRole.UserRole + 1
+
+    def initStyleOption(self, option):
+        super().initStyleOption(option)
+        label = self.currentData(self.closed_label_role)
+        if label is not None:
+            option.currentText = label
+
     """Keep the entire closed control clickable, with centered text."""
     def paintEvent(self, event):
         painter = QtWidgets.QStylePainter(self)
@@ -1405,6 +1455,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         # Incremental roll is limited to its validated CH1/GPU/no-audio path.
         # A diagnostic switch permits comparison against the previous renderer.
         self._incremental_ch1 = (IncrementalExtrema() if os.environ.get('ARDUSCOPIO_INCREMENTAL_VT','1')!='0' else None)
+        self._incremental_ch2 = IncrementalExtrema() if self._incremental_ch1 is not None else None
         self._incremental_previous_window=None
         self.series: Dict[str, SampleHistory] = {
             "CH1": SampleHistory(MAX_BUFFER_SAMPLES),
@@ -1423,7 +1474,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         self.radio_stream = None
         self.radio_key = None
         self.radio_filter = DigitalFilter()
-        self.channel_colors['RADIO'] = '#ffb74d'
+        self.channel_colors['RADIO'] = '#ff4081'
         # Por defecto CH1 (CH1) y CH2 (CH2) activos simultáneamente
         self.selected_columns: Dict[str, bool] = {
             "CH1": True,
@@ -2220,29 +2271,17 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             "Interrumpe la traza si se detecta un salto o pausa en el tiempo\n"
             "para no unir eventos desconectados con diagonales o líneas continuas."
         )
-        self.chk_auto_gap.setStyleSheet("""
-            QCheckBox {
-                font-size: 10px;
-                font-weight: bold;
-                color: #ffd600;
-                background: transparent;
-                spacing: 4px;
-            }
-            QCheckBox::indicator {
-                width: 13px;
-                height: 13px;
-                border-radius: 3px;
-                border: 1px solid #3a4252;
-                background-color: #171920;
-            }
-            QCheckBox::indicator:hover {
-                border: 1px solid #4f586c;
-            }
-            QCheckBox::indicator:checked {
-                background-color: #ffd600;
-                border: 1px solid #3a4252;
-            }
-        """)
+        check_icon = asset('check_neutral.svg')
+        neutral_checkbox_style = f"""
+            QCheckBox {{ background:transparent; border:none; spacing:6px; }}
+            QCheckBox::indicator {{ width:14px; height:14px; border:1px solid #737d8d;
+                border-radius:3px; background:#171920; }}
+            QCheckBox::indicator:checked {{ image:url("{check_icon}"); background:#171920; }}
+            QCheckBox::indicator:unchecked {{ image:none; background:#171920; }}
+            QCheckBox:disabled {{ color:#697180; }}
+            QCheckBox::indicator:disabled {{ border-color:#424957; }}
+        """
+        self.chk_auto_gap.setStyleSheet(neutral_checkbox_style)
         self.chk_auto_gap.stateChanged.connect(self._on_auto_gap_changed)
         trace_card_layout.addWidget(self.chk_auto_gap)
 
@@ -2312,6 +2351,20 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         temporal_form.addRow('Trazo', self.trace_mode_combo)
         temporal_form.addRow('Estilo', self.trace_style_combo)
         temporal_form.addRow(self.chk_auto_gap)
+        self.chk_trace_lag = QtWidgets.QCheckBox("Compensar lag A0/CH2")
+        self.chk_trace_lag.setStyleSheet(neutral_checkbox_style)
+        self.chk_trace_lag.setToolTip("Alinea visualmente dos trazas de la misma señal.")
+        self.chk_trace_lag.toggled.connect(self._trace_lag_toggled)
+        self.trace_lag_calibrate = QtWidgets.QPushButton("Medir retardo")
+        self.trace_lag_calibrate.clicked.connect(self._calibrate_trace_lag)
+        self.trace_lag_calibrate.setToolTip("Busca hasta 3 s de diferencia entre RADIO y la entrada, según el historial disponible.")
+        self.trace_lag_calibrate.hide()
+        self._fixed_trace_lags = {}
+        self.trace_lag_status = QtWidgets.QLabel()
+        self.trace_lag_status.hide()
+        temporal_form.addRow(self.chk_trace_lag)
+        temporal_form.addRow(self.trace_lag_calibrate)
+        temporal_form.addRow(self.trace_lag_status)
         temporal_form.addRow('Detalle', self.detail_value_label)
         temporal_form.addRow(self.detail_slider)
         for widget in (self.btn_xaxis_toggle,self.trace_mode_combo,self.trace_style_combo,
@@ -2606,16 +2659,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         format_row.addWidget(self.record_status_label, 1)
         acq_layout.addLayout(format_row)
         self.record_dc_checkbox = QtWidgets.QCheckBox('Eliminar DC · WAV')
-        check_icon = asset('check_neutral.svg')
-        self.record_dc_checkbox.setStyleSheet(f"""
-            QCheckBox {{ background:transparent; border:none; spacing:6px; }}
-            QCheckBox::indicator {{ width:14px; height:14px; border:1px solid #737d8d;
-                border-radius:3px; background:#171920; }}
-            QCheckBox::indicator:checked {{ image:url("{check_icon}"); background:#171920; }}
-            QCheckBox::indicator:unchecked {{ image:none; background:#171920; }}
-            QCheckBox:disabled {{ color:#697180; }}
-            QCheckBox::indicator:disabled {{ border-color:#424957; }}
-        """)
+        self.record_dc_checkbox.setStyleSheet(neutral_checkbox_style)
         self.record_dc_checkbox.setChecked(True)
         self.record_dc_checkbox.setEnabled(False)
         self.record_dc_checkbox.setToolTip('Pasaaltos continuo de 5 Hz por canal. Atenúa DC y señales muy lentas; mantiene estado entre lotes. CSV conserva las muestras originales.')
@@ -3274,8 +3318,8 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         self.radio_gain.valueChanged.connect(self._radio_levels_changed)
         self.radio_offset.valueChanged.connect(self._radio_levels_changed)
 
-    def _sync_radio_input_controls(self):
-        config=self.applied_configuration
+    def _sync_radio_input_controls(self, config=None):
+        config=config or self.applied_configuration
         self.radio_frequency_dial.setProperty('radioExtended',self.radio_us.isChecked())
         self.radio_frequency_dial.setProperty('radioNyquist',config.actual_rate/2)
         self.radio_frequency_dial.update()
@@ -3583,7 +3627,9 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         key=result['radio_key']
         if self.radio_key!=key or self.radio_stream is None:
             self.radio_stream=RadioTimeline(key[2]);self.radio_key=key
-        self.radio_stream.append(audio,result['audio_filter'],result.get('audio_first_time_us'))
+        self.radio_stream.append(audio, result['audio_filter'], result.get('audio_first_time_us'),
+                                 scope_levels=self._scope_radio_levels(result['settings'].radio_offset),
+                                 filter_offset=result.get('audio_filter_offset'))
         now=time.monotonic()
         if now-getattr(self,'_radio_status_updated',0)>.1:
             self._radio_status_updated=now
@@ -3621,7 +3667,10 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                 audio=audio*self.radio_gain.value()+self.radio_offset.value()
             filtered=(self.radio_filter.process(audio,key[2],replace(self.filter_config,source='CH1'))
                       if self.filter_config.source=='RADIO' else None)
-            self.radio_stream.append(audio,filtered,audio_first)
+            offset = self.radio_offset.value()
+            filter_offset = offset * self.radio_filter.dc_gain() if filtered is not None and len(filtered) else None
+            self.radio_stream.append(audio, filtered, audio_first,
+                                     scope_levels=self._scope_radio_levels(offset), filter_offset=filter_offset)
             now=time.monotonic()
             if now-getattr(self,'_radio_status_updated',0)>.1:
                 self._radio_status_updated=now
@@ -3716,7 +3765,8 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         with QtCore.QSignalBlocker(dial):dial.setValue(round(1000*math.log10(max(value,1))/math.log10(60000)))
 
     def _filter_view_changed(self,*args):
-        chosen={name for name,action in self.graph_channel_actions.items() if action.isChecked()}
+        chosen = {name for name, action in self.graph_channel_actions.items()
+                  if action.isEnabled() and action.isChecked()}
         self.selected_columns={name:name in chosen for name in self.known_columns}
         self.selection_dirty=True
         self._update_curve_items([name for name,checked in self.selected_columns.items() if checked])
@@ -3725,14 +3775,23 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         self.graph_channel_actions[name].setChecked(item.isVisible())
 
     def _legend_label_clicked(self,event,name):
-        if event.button()==QtCore.Qt.MouseButton.LeftButton:
-            self.graph_channel_actions[name].toggle();event.accept()
+        action = self.graph_channel_actions[name]
+        if action.isEnabled() and event.button() == QtCore.Qt.MouseButton.LeftButton:
+            action.toggle()
+            event.accept()
 
     def _filter_preset_changed(self,*args):
         name=self.filter_preset.currentData()
         if name is None:return
         from monitor.v21.dsp.filter_presets import apply_filter_preset
         config=apply_filter_preset(name,self.filter_source.currentText())
+        if config.mode == 'equalizer':
+            for slider, gain in zip(self.filter_equalizer.sliders, config.eq_gains):
+                slider.setValue(round(gain))
+            self.filter_equalizer.apply_timer.stop()
+            if self.filter_mode.currentData() == 'equalizer':
+                self._apply_filter_equalizer(from_preset=True)
+                return
         controls=(self.filter_mode,self.filter_design,self.filter_order,self.filter_cut,self.filter_upper)
         blockers=[QtCore.QSignalBlocker(control) for control in controls]
         self.filter_mode.setCurrentIndex(self.filter_mode.findData(config.mode))
@@ -3746,11 +3805,14 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         try:self._filter_changed()
         finally:self._applying_filter_preset=False
 
-    def _apply_filter_equalizer(self):
+    def _apply_filter_equalizer(self, *, from_preset=False):
         if self.filter_mode.currentData() == 'equalizer':
             config = replace(self.filter_config, eq_gains=self.filter_equalizer.gains())
             if config == self.filter_config:
                 return
+            if not from_preset:
+                with QtCore.QSignalBlocker(self.filter_preset):
+                    self.filter_preset.setCurrentIndex(0)
             self.filter_config = config
             self.spectral.bode.cancel('Ecualizador modificado')
             # Apply from the next batch without flushing acquisition or repeating a scan.
@@ -5051,6 +5113,8 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                     selected=np.unique(selected)
                     return x[selected],y[selected]
         finite = np.isfinite(x) & np.isfinite(y)
+        if not finite.any():
+            return x[:0], y[:0]
         delta = np.diff(x)
         spacing = delta[0] if len(delta) else 0.
         uniform = finite.all() and len(delta) and spacing > 0
@@ -5084,9 +5148,11 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             selected = np.unique(selected)
             return x[selected], y[selected]
         buckets = np.floor((np.where(finite, x, xmin) - xmin) * (pixels / (xmax - xmin)))
-        # Cada valor no finito forma su propio grupo y conserva el corte.
-        starts = np.r_[0, np.flatnonzero(
-            (buckets[1:] != buckets[:-1]) | ~finite[1:] | ~finite[:-1]) + 1]
+        # Keep one separator per missing run. Grouping every NaN separately
+        # makes an unavailable source scale with the entire capture.
+        boundaries = ((finite[1:] != finite[:-1]) |
+                      (finite[1:] & finite[:-1] & (buckets[1:] != buckets[:-1])))
+        starts = np.r_[0, np.flatnonzero(boundaries) + 1]
         ends = np.r_[starts[1:], len(x)]
         counts = ends - starts
         safe_y = np.where(finite, y, 0.0)
@@ -5168,6 +5234,16 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             logical_offset+=len(part)
         return np.unique(np.asarray(selected,dtype=np.intp))
 
+    def _live_extrema_indices(self, channel, history, start, end, pixels):
+        cache = self._incremental_ch1 if channel == 'CH1' else self._incremental_ch2 if channel == 'CH2' else None
+        if cache is not None:
+            absolute_start = self.sample_counter - len(history) + start
+            indices = cache.display_history_indices(
+                absolute_start, history, start, end, pixels)
+            if indices is not None:
+                return indices
+        return self._history_window_extrema_indices(history, start, end, pixels)
+
     @staticmethod
     def _history_values_at(history,start,relative_indices):
         physical=(history.head-history.count+start+np.asarray(relative_indices,dtype=np.intp))%history.maxlen
@@ -5215,20 +5291,111 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         return (count > display_pixels * 4 and not has_gaps and detail < 100
                 and not cursors_enabled)
 
-    def _radio_display_values(self, name, values):
-        if (name == 'RADIO' and self.generator_mode.currentIndex() == 7
-                and hasattr(self, 'radio_output_panel')):
-            offset=self.radio_offset.value()
-            return 1.65+(np.asarray(values)-offset)*(self.radio_output_panel.volume.value()/100.)
-        return values
+    def _scope_radio_levels(self, offset):
+        if self.generator_mode.currentIndex() == 7:
+            return offset, self.radio_output_panel.volume.value() / 100
+        return None
+
+    def _trace_lag_toggled(self, enabled):
+        self.trace_lag_calibrate.setVisible(enabled)
+        self.trace_lag_status.setVisible(enabled)
+        if enabled:
+            self.trace_lag_status.setToolTip("")
+            self.trace_lag_status.setText("Sin estimación")
+        raster = getattr(self, 'temporal_raster', None)
+        if raster is not None:
+            raster.invalidate()
+        self._redraw_frozen_trace()
+
+    def _calibrate_trace_lag(self):
+        context = self._trace_lag_context(
+            name for name, visible in self.selected_columns.items()
+            if visible and (name != 'CH2' or self.applied_configuration.channels > 1 or self.demo_mode))
+        if context is None:
+            self.trace_lag_status.setText("Elegí dos trazas")
+            return
+        reference, response, key, sign = context
+        stream = self.radio_stream
+        inputs = []
+        for name in (reference, response):
+            is_radio = name == 'RADIO'
+            histories = stream.series if is_radio and stream is not None else self.series
+            clock, history = histories.get('Tiempo (us)'), histories.get(name)
+            if (is_radio and stream is None) or clock is None or history is None or len(clock) < 2 or len(clock) != len(history):
+                self.trace_lag_status.setText(f"Esperando muestras de {name}")
+                return
+            inputs.append((clock, history, stream.rate if is_radio else self.current_fs_hz))
+        measured = measure_lag(*inputs, mixed='RADIO' in key[:2])
+        if measured is None:
+            self.trace_lag_status.setToolTip("La última medición no encontró una correlación clara.")
+            if key not in self._fixed_trace_lags:
+                self.trace_lag_status.setText("Sin correlación clara")
+            return
+        self._fixed_trace_lags[key] = sign * measured
+        self.trace_lag_status.setToolTip("")
+        raster = getattr(self, 'temporal_raster', None)
+        if raster is not None:
+            raster.invalidate()
+        if self.is_running:
+            self.render_frame(force=True)
+        else:
+            self._redraw_frozen_trace()
+
+    def _trace_lag_context(self, channels):
+        channels = set(channels)
+        names = [name for name in ('RADIO', 'CH2', 'CH1') if name in channels]
+        if len(names) < 2:
+            return None
+        reference, response = names[:2]
+        if reference == 'CH2':
+            reference, response = response, reference
+        if (self.trigger_enabled or self.single_shot_armed) and self.trigger_source == response:
+            reference, response = response, reference
+        pair = tuple(sorted((reference, response)))
+        return reference, response, self._trace_lag_key(pair), (1 if reference == pair[0] else -1)
+
+    def _trace_lag_key(self, pair):
+        config = self.applied_configuration
+        stream = self.radio_stream
+        mixed = 'RADIO' in pair
+        return (*pair, config.bits if config else 0, config.rate if config else 0,
+                stream.rate if mixed and stream is not None else 0,
+                self.radio_bandwidth.currentData() if mixed else 0)
+
+    def _compensated_trace_clock(self, x, values, channels):
+        if not self.chk_trace_lag.isChecked():
+            return x
+        context = self._trace_lag_context(channels)
+        if context is None:
+            self.trace_lag_status.setText("Elegí dos trazas")
+            return x
+        reference, response, key, sign = context
+        for name in (reference, response):
+            if not len(values.get(name, ())):
+                if not self.trace_lag_status.toolTip():
+                    self.trace_lag_status.setText(f"Sin muestras visibles de {name}")
+                return x
+        if key not in self._fixed_trace_lags:
+            if not self.trace_lag_status.toolTip():
+                self.trace_lag_status.setText("Retardo sin calibrar")
+            return x
+        lag = sign * self._fixed_trace_lags[key]
+        delay = number(lag / 1000, '.2f') + ' ms' if abs(lag) >= 1000 else number(lag, '.1f') + ' µs'
+        self.trace_lag_status.setText(f'{response} − {reference} · {delay}')
+        if 'RADIO' in key[:2]:
+            # The mixed renderer selected samples on compensated clocks.
+            return x
+        factor = 1. if self.x_axis_time_mode else self.current_fs_hz / 1e6
+        clocks = dict(x) if isinstance(x, dict) else dict.fromkeys(channels, x)
+        clocks[response] = np.asarray(clocks[response]) - lag * factor
+        return clocks
 
     def _draw_display_frame(self, x_plot, y_slices, active_columns):
-        # These exact arrays were reduced only after proving their raw clock
-        # continuous. Selected sample distances are not acquisition gaps.
-        continuous_frame=getattr(self,'_continuous_reduced_frame',None)
-        known_continuous=(continuous_frame is not None and
-                          x_plot is continuous_frame[0] and y_slices is continuous_frame[1])
+        continuous_frame = getattr(self, '_continuous_reduced_frame', None)
+        known_continuous = (continuous_frame is not None
+                            and x_plot is continuous_frame[0] and y_slices is continuous_frame[1])
         if not hasattr(self,'temporal_raster'):self.temporal_raster=TemporalRaster(self)
+        x_plot = self._compensated_trace_clock(x_plot, y_slices, active_columns)
         if self.temporal_raster.draw(x_plot,y_slices,active_columns):return
         self._visible_display_frame=(x_plot,y_slices,tuple(active_columns))
         view = self.plot_widget.getViewBox()
@@ -5239,7 +5406,6 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             x_values=x_plot.get(col,[]) if isinstance(x_plot,dict) else x_plot
             visible = col in active_columns and len(y_vals) == len(x_values) and len(x_values) > 0
             if visible:
-                y_vals=self._radio_display_values(col,y_vals)
                 xp, yp = self._display_trace(x_values, y_vals, xmin, xmax, pixels,
                                              known_continuous=known_continuous)
                 line.setData(xp, yp, connect='finite')
@@ -5267,7 +5433,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             return self._prepare_trace_data(x, y)
         threshold = (max(3*self.current_dt_us, 1500.0) if self.current_dt_us > 0 else 2000.0) if self.x_axis_time_mode else 2.0
         has_gaps = (not known_continuous and self.auto_gap_cut
-                    and self._display_has_time_gaps(x,threshold))
+                    and self._display_has_time_gaps(x, threshold))
         if has_gaps:
             # Keep explicit separators before reducing a discontinuous trace.
             xp, yp = self._prepare_trace_data(x, y)
@@ -5457,8 +5623,8 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             self.vertical_scale_title.setText('ESCALA');self.vertical_position_title.setText('POSICIÓN')
             axes=('frecuencia / amplitud, PSD, fase o transferencia','tiempo / frecuencia','frecuencia / ganancia y fase')[self.spectral.mode-1]
             if self.spectral.mode in (1, 2):
-                self.dial_h_scale.setToolTip('Ancho del gráfico seleccionado. Sin selección o con Compartir escala, ajusta ambos.')
-                self.dial_v_scale.setToolTip('Altura del gráfico seleccionado. Sin selección o con Compartir escala, ajusta ambos.')
+                self.dial_h_scale.setToolTip('Ancho del gráfico seleccionado. Sin selección ajusta ambos. Misma escala permite vincular cada eje.')
+                self.dial_v_scale.setToolTip('Altura del gráfico seleccionado. Sin selección ajusta ambos. Misma escala permite vincular cada eje.')
             else:
                 self.dial_h_scale.setToolTip('Ancho relativo del eje horizontal de los gráficos activos: '+axes)
                 self.dial_v_scale.setToolTip('Altura relativa del eje vertical en las unidades de cada gráfico.')
@@ -5480,8 +5646,15 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         if not self._analysis_view_active():self._sync_horizontal_controls()
 
     def _horizontal_dt_us(self):
-        # Prefer sample timestamps; use the confirmed hardware period before DATA.
-        return self.current_dt_us if self.current_dt_us > 0 else self.applied_configuration.dt_us
+        # The controls describe the acquisition clock in every V(t) view.
+        # Measured arrival cadence and the RADIO resampler do not change it.
+        if self.serial_worker is not None and not self.demo_mode:
+            return self.applied_configuration.dt_us
+        if self.current_dt_us > 0:
+            return self.current_dt_us
+        if self.current_fs_hz > 0:
+            return 1e6 / self.current_fs_hz
+        return self.applied_configuration.dt_us
 
     def _horizontal_sample_limits(self):
         config = getattr(self, 'applied_configuration', Configuration(14,40000))
@@ -5981,7 +6154,8 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         if error:
             self._set_connection_status(error)
             return
-        selected, selected_r4 = self._port_refresh_selection
+        selected, selected_r4 = getattr(self, '_saved_session_ports', self._port_refresh_selection)
+        self.__dict__.pop('_saved_session_ports', None)
         devices, ports = result
         self.port_combo.clear()
         self.r4_combo.clear()
@@ -6401,7 +6575,9 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             scan_pending=self._radio_scan_future is not None,multiscan_active=bool(scan and scan.active),
             scan_status=self.radio_status.text(),a0_active=self._wav_active,
             analysis_mode=self.spectral.mode,fft_mode=self.spectral.fft_mode.currentText(),
-            fft_size=self.spectral.size.currentText(),heatmap_size=self.spectral.heatmap_size.currentText(),
+            fft_size=self.spectral._fft_sample_count(self.current_fs_hz),
+            heatmap_size=self.spectral._fft_sample_count(self.current_fs_hz),
+            fft_duration_ms=self.spectral.fft_duration.currentData(),
             filter_source=self.filter_source.currentText(),gui_delay_max_ms=self.batch_queue_delay_max_ms,
             window_visible=self.isVisible(),window_minimized=self.isMinimized(),
             wav_path=self.wav_path,wav_rate=self.wav_rate.currentData(),
@@ -6579,7 +6755,9 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             self.close()
 
     def clear_data(self):
-        if self._incremental_ch1 is not None:self._incremental_ch1.clear()
+        for cache in (self._incremental_ch1, self._incremental_ch2):
+            if cache is not None:
+                cache.clear()
         self._incremental_previous_window=None
         if hasattr(self,'temporal_raster'):self.temporal_raster.invalidate()
         self._visible_display_frame=None
@@ -6736,18 +6914,15 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         rate=2500 if self.demo_mode else self.applied_configuration.actual_rate
         result=getattr(batch,'processing',None)
         if result is not None:
-            if result['generation']==self._processing_generation:
+            current_generation = result['generation'] == self._processing_generation
+            # Preserve historical FILTER/RADIO samples across gain edits.
+            # Their values belong to the original timestamps and gains.
+            if current_generation or same_audio_continuity(result['settings'], self._processing_settings()):
                 self._accept_processed_radio(result)
-                self.dsp_timings=result['timings']
+                if current_generation:
+                    self.dsp_timings = result['timings']
             else:
-                # Auto gain can advance the generation while compatible audio
-                # is queued. Keep the meter fed without restoring old plot data.
-                panel=self.radio_output_panel
-                if (result['audio'] is not None and panel.isVisible()
-                        and same_audio_continuity(result['settings'],self._processing_settings())):
-                    panel.observe_audio(result)
-                # Preserve raw acquisition/recording; obsolete derived data cannot
-                # repopulate a timeline after controls or acquisition reset it.
+                # A structural change (including a retune) invalidates old derived data.
                 columns.pop('FILTER',None)
                 if self.filter_config.source in ('CH1','CH2'):
                     columns['FILTER']=np.full(size,np.nan)
@@ -6776,10 +6951,22 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                 audio=(self.radio_enabled.isChecked() or self._wav_active or self._wav_preparing
                     or getattr(getattr(self,'radio_output_panel',None),'source',None) is not None
                     or getattr(getattr(self,'fm_panel',None),'source',None) is not None))
-            if cache_useful and 'CH1' in columns:
+            # The reduced CPU/mixed path can consume the same summaries from
+            # the ring directly, before any per-frame full-history pass.
+            reduced_roll = (self.is_running and self.spectral.mode == 0 and self.x_axis_time_mode and self.detail_slider.value() < 100
+                            and not self.trigger_enabled and not self.single_shot_armed
+                            and self.h_scale >= max(rate, 256 * 1024)
+                            and not any(state.enabled for state in self.scope_cursors.states))
+            if (cache_useful or (reduced_roll and 'CH1' in active)) and 'CH1' in columns:
                 self._incremental_ch1.append(batch_start,columns['CH1'])
             elif self._incremental_ch1.next_index is not None:
                 self._incremental_ch1.clear();self._incremental_previous_window=None
+            if self._incremental_ch2 is not None:
+                if (reduced_roll and 'CH2' in active and
+                        (self.demo_mode or self.applied_configuration.channels == 2) and 'CH2' in columns):
+                    self._incremental_ch2.append(batch_start, columns['CH2'])
+                elif self._incremental_ch2.next_index is not None:
+                    self._incremental_ch2.clear()
         time_values=columns.get('Tiempo (us)')
         if time_values is not None and len(time_values):
             time_history=self.series.get('Tiempo (us)')
@@ -6828,19 +7015,32 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
     def _is_audio_channel(self, name):
         return name == 'RADIO' or (name == 'FILTER' and self.filter_source.currentText() == 'RADIO')
 
+    @staticmethod
+    def _mixed_measurement_interval(sample_count):
+        # Like RF-only envelope mode, keep exact measurements on long
+        # histories off most paint callbacks.
+        return .5 if sample_count >= 1_000_000 else .1
+
     def _render_mixed_temporal(self,channels,audio_names):
         stream=self.radio_stream
         rf_times=self.series.get('Tiempo (us)')
         if stream is None or len(stream.sample_numbers)<2 or rf_times is None or len(rf_times)<2:
             # Keep acquired RF visible while audio is preparing/unavailable.
             if rf_times is not None and len(rf_times)>1:
-                total=len(rf_times);end=max(2,min(total,total+self.h_pos));start=max(0,end-self.h_scale)
+                total = len(rf_times)
+                end = min(total, max(self.h_scale, total + self.h_pos))
+                start = max(0, end - self.h_scale)
+                missing = self.h_scale - (end - start)
                 if self.x_axis_time_mode:
-                    x=rf_times.window(start,end);x-=x[0]
-                else:x=np.arange(end-start,dtype=float)
+                    x = rf_times.relative_window(start, end, rf_times[start] - missing * self._horizontal_dt_us())
+                else:
+                    x = np.arange(missing, self.h_scale, dtype=float)
                 values={name:self.series[name].window(start,end) for name in channels if name not in audio_names and name in self.series and len(self.series[name])==total}
                 if self.selection_dirty:self._update_curve_items(channels)
-                self.plot_widget.setXRange(float(x[0]),max(float(x[-1]),1.),padding=0)
+                width = self.h_scale * self._horizontal_dt_us() if self.x_axis_time_mode else self.h_scale
+                self.plot_widget.setXRange(0, width, padding=0)
+                self._set_temporal_x_label('Tiempo en ventana (µs)' if self.x_axis_time_mode else 'Muestras equivalentes ADC')
+                self.trigger_t_marker.hide()
                 self._last_display_frame=(x,values,tuple(channels))
                 if getattr(getattr(self,'temporal_raster',None),'accepts_owned_frames',False):
                     self._gpu_owned_display_frame=self._last_display_frame
@@ -6849,21 +7049,36 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             return
         config=self.applied_configuration
         duration=self.h_scale*1e6/config.actual_rate
-        audio_times=stream.series['Tiempo (us)']
-        common_end=min(float(rf_times[-1]),float(audio_times[-1]))
-        common_start=max(float(rf_times[0]),float(audio_times[0]))
-        right=common_end+self.h_pos*1e6/config.actual_rate
-        left=right-duration
-        trigger_time=None
-        domains={name:(stream.series,stream.rate) if name in audio_names else (self.series,config.actual_rate) for name in channels}
+        audio_times = stream.series['Tiempo (us)']
+        shifts = {}
+        clocks = [(audio_times, 0.)]
+        # Use the same acquisition clocks even when a trace is hidden. RADIO
+        # remains the reference and a calibrated ADC trace keeps its offset.
+        for name in (('CH1',) if config.channels == 1 else ('CH1', 'CH2')):
+            history = self.series.get(name)
+            if history is None or len(history) != len(rf_times):
+                continue
+            if self.chk_trace_lag.isChecked():
+                key = self._trace_lag_key((name, 'RADIO'))
+                shifts[name] = -self._fixed_trace_lags.get(key, 0.)
+            clocks.append((rf_times, shifts.get(name, 0.)))
+        domains = {name: (stream.series, stream.rate) if name in audio_names
+                   else (self.series, config.actual_rate) for name in channels}
+        common_start = max(clock[0] - shift for clock, shift in clocks)
+        common_end = min(clock[-1] - shift for clock, shift in clocks)
+        right = max(common_end + self.h_pos * 1e6 / config.actual_rate,
+                    min(common_end, common_start + duration))
+        left = right - duration
+        trigger_time = None
         if self.trigger_enabled or self.single_shot_armed:
             source=self.trigger_source
             histories,rate=(stream.series,stream.rate) if source in audio_names else (self.series,config.actual_rate)
-            history=histories.get(source);clock=histories.get('Tiempo (us)')
+            history=stream.scope_history(source) if source in audio_names else histories.get(source)
+            clock=histories.get('Tiempo (us)')
             dt_us=1e6/config.actual_rate
             pre=max(0, min(self.h_scale-1, int(self.h_scale*.1)-self.h_pos))*dt_us
             post=duration-pre
-            if history is not None and clock is not None and len(history)==len(clock):
+            if history is not None and clock is not None and len(clock) >= 2 and len(history)==len(clock):
                 count=min(len(clock),max(3000,int(rate*(duration*4+.05))))
                 times=clock.window(len(clock)-count,len(clock))
                 values=history.window(len(history)-count,len(history))
@@ -6875,6 +7090,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                 if len(crosses):
                     fractions=(level-values[crosses-1])/(values[crosses]-values[crosses-1])
                     crossings=times[crosses-1]+fractions*(times[crosses]-times[crosses-1])
+                    crossings -= shifts.get(source, 0.)
                     eligible=(crossings>=common_start+pre)&(crossings<=common_end-post)
                     if self.single_shot_armed:
                         total=stream.counter if source in audio_names else self.sample_counter
@@ -6903,49 +7119,54 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         pixels=self._display_pixels(self.plot_widget.getViewBox().width())
         cursors_enabled=any(state.enabled for state in self.scope_cursors.states)
         for name,(histories,rate) in domains.items():
-            clock=histories.get('Tiempo (us)');history=histories.get(name)
-            if clock is None or history is None or len(clock)!=len(history):continue
-            key=id(clock)
+            clock = histories.get('Tiempo (us)')
+            history = stream.scope_history(name) if name in audio_names else histories.get(name)
+            if clock is None or history is None or len(clock) != len(history):
+                continue
+            shift = shifts.get(name, 0.)
+            key = (id(clock), shift)
             if key not in clock_windows:
-                a=clock.searchsorted(left,'left');b=clock.searchsorted(right,'right')
-                clock_windows[key]=(a,b,None,None)
-            a,b,selected,x=clock_windows[key]
-            # Apply the existing detail policy directly to RF ring storage,
-            # before copying millions of samples into the mixed audio view.
-            indices=None
+                a, b, measure_a, measure_b = aligned_window(clock, left, right, shift, 1e6 / rate)
+                clock_windows[key] = (a, b, measure_a, measure_b, None)
+            a, b, measure_a, measure_b, x = clock_windows[key]
+            # Reduce RF directly from the ring before copying the mixed display window.
+            indices = None
             if (histories is self.series and self.is_running and not self.trigger_enabled
                     and not self.single_shot_armed and self._can_use_live_envelope(
-                        b-a,pixels,self._history_window_has_gaps(clock,a,b),
-                        self.detail_slider.value(),cursors_enabled)):
-                indices=self._history_window_extrema_indices(history,a,b,pixels)
+                        b-a, pixels, self._history_window_has_gaps(clock, a, b),
+                        self.detail_slider.value(), cursors_enabled)):
+                indices = self._live_extrema_indices(name, history, a, b, pixels)
             if indices is not None:
-                x=(self._history_values_at(clock,a,indices)-origin)*factor
+                x=(self._history_values_at(clock,a,indices)-(origin+shift))*factor
                 values=self._history_values_at(history,a,indices)
             else:
-                if selected is None:
-                    selected=clock.window(a,b)
-                    # window() owns this copy; normalize it before publishing.
-                    x=selected;x-=origin
-                    if factor!=1.:x*=factor
-                    clock_windows[key]=(a,b,selected,x)
+                if x is None:
+                    x = clock.relative_window(a, b, origin, shift)
+                    if factor != 1.:
+                        x *= factor
+                    clock_windows[key] = (a, b, measure_a, measure_b, x)
                 values=history.window(a,b)
             x_values[name]=x;y_values[name]=values
-            if name==self.active_meas_channel:measurement=(history,clock,a,b,rate)
+            if name==self.active_meas_channel:measurement=(history,clock,measure_a,measure_b,rate)
         if self.selection_dirty:self._update_curve_items(channels)
         self.plot_widget.setXRange((left-origin)*factor,(right-origin)*factor,padding=0)
-        self._set_temporal_x_label('Tiempo común RF/audio (µs)' if self.x_axis_time_mode else 'Muestras equivalentes CH1 · RF/audio')
+        self._set_temporal_x_label('Tiempo relativo al Trigger (µs, T=0)' if self.x_axis_time_mode and trigger_time is not None
+                                 else 'Tiempo en ventana (µs)' if self.x_axis_time_mode
+                                 else 'Muestras equivalentes ADC')
         self.trigger_t_marker.setValue(0);self.trigger_t_marker.setVisible(trigger_time is not None)
         self._last_display_frame=(x_values,y_values,tuple(channels))
         if getattr(getattr(self,'temporal_raster',None),'accepts_owned_frames',False):
             self._gpu_owned_display_frame=self._last_display_frame
         self._draw_display_frame(*self._last_display_frame)
         self.lbl_top_fs.setText(f'RF {config.actual_rate/1e6:.4f} MHz · RADIO {stream.rate/1000:g} kS/s')
-        if measurement is not None and time.perf_counter()-getattr(self,'_last_measurement_update',0)>=.1:
-            history,clock,a,b,rate=measurement
-            # Measurement uses all original samples at its own cadence. Views
-            # are consumed synchronously and are never retained by the worker.
-            values=history.window_view(a,b);times=clock.window_view(a,b)
-            self._update_live_measurements({self.active_meas_channel:values,'Tiempo (us)':times},[self.active_meas_channel],sample_rate=rate)
+        if measurement is not None:
+            history, clock, a, b, rate = measurement
+            if time.perf_counter() - getattr(self, '_last_measurement_update', 0) >= self._mixed_measurement_interval(b - a):
+                # Use the full input window at a lower cadence than the plot
+                # when the history holds millions of samples.
+                self._update_live_measurements(
+                    {}, [self.active_meas_channel], sample_rate=rate,
+                    history_window=(history, clock, a, b))
         if trigger_time is not None and self.single_shot_armed:
             self.frozen_frame=(x_values,y_values);self.single_shot_armed=False
             self._set_single_state('captured');self.is_running=False
@@ -6974,10 +7195,11 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                 self.trigger_status_label.setText('RADIO: elegir trigger RADIO o FILTER audio')
                 for curve in self.line_items.values():curve.setData([],[])
                 return
-            source=stream.series[self.trigger_source]
+            source = (stream.scope_history(self.trigger_source) if self.spectral.mode == 0
+                      else stream.series[self.trigger_source])
             required_post=count-pre
             if self.single_shot_armed and self.spectral.mode in (1,2):
-                nfft=int(self.spectral.size.currentText())
+                nfft=self.spectral._fft_sample_count(stream.rate)
                 required_post=max(required_post,nfft-nfft//10)
             last=total-required_post
             first=max(1,pre,last-max(3000,count*4))
@@ -7005,7 +7227,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                 self.trigger_status_label.setText('● Auto: buscando disparo de audio · ajustar nivel')
         x=np.arange(count,dtype=float)-(pre if found is not None else 0)+trigger_shift
         if self.x_axis_time_mode:x*=1e6/stream.rate
-        values={name:stream.series[name].window(start,end) for name in channels}
+        values={name:stream.scope_history(name).window(start,end) for name in channels}
         self.plot_widget.setXRange(x[0],max(x[0]+1,x[-1]),padding=.02)
         self._set_temporal_x_label('Tiempo audio (µs, T=0 trigger)' if self.x_axis_time_mode and found is not None else
                                   'Tiempo audio (µs)' if self.x_axis_time_mode else 'Muestras audio')
@@ -7020,7 +7242,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             measurements=dict(values)
             meas=self.active_meas_channel
             if meas in audio_names and meas not in measurements:
-                measurements[meas]=stream.series[meas].window_view(start,end)
+                measurements[meas]=stream.scope_history(meas).window_view(start,end)
             measurements['Tiempo (us)']=stream.series['Tiempo (us)'].window_view(start,end)
             self._update_live_measurements(measurements,list(measurements),sample_rate=stream.rate)
         if found is not None:
@@ -7041,17 +7263,16 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         raster=getattr(self,'temporal_raster',None)
         if (not force and not self.single_shot_armed and self.spectral.mode==0
                 and raster is not None and raster.skip_live()):return
-        active_columns = [col for col, checked in self.selected_columns.items() if checked]
+        single = self.applied_configuration.channels == 1 and not self.demo_mode
+        active_columns = [col for col, checked in self.selected_columns.items()
+                          if checked and (col != 'CH2' or not single)]
         audio_names={'RADIO'}
         if self.filter_source.currentText()=='RADIO':audio_names.add('FILTER')
         trigger_channels = set(active_columns)
         if self.trigger_enabled or self.single_shot_armed:
             trigger_channels.add(self.trigger_source)
-        if self.spectral.mode==0 and trigger_channels&audio_names and trigger_channels-audio_names:
-            self._render_mixed_temporal(active_columns,audio_names);return
-        if self.spectral.mode==0 and (set(active_columns)&audio_names or
-                                      self.trigger_enabled and self._is_audio_channel(self.trigger_source)):
-            self._render_radio_audio(active_columns,audio_names)
+        if self.spectral.mode == 0 and trigger_channels & audio_names:
+            self._render_mixed_temporal(active_columns, audio_names)
             return
         if self.single_shot_armed and self.spectral.mode in (1,2) and self._is_audio_channel(self.trigger_source):
             selected=self.spectral.transfer_pair() if self.spectral.mode==1 and self.spectral.fft_mode.currentText()=='Transfer' else tuple(c.currentText() for c in self.spectral.channels)
@@ -7113,9 +7334,9 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             if self.x_axis_time_mode:
                 t_deque = self.series.get("Tiempo (us)")
                 if t_deque and len(t_deque) >= end_pos and count > 0:
-                    t0=float(t_deque[start_pos])
-                    x_end=float(t_deque[end_pos-1])-t0
-                    dt_visual=float(t_deque[start_pos+1])-t0 if count>1 else 0.0
+                    first_time = float(t_deque[start_pos])
+                    dt_visual = float(t_deque[start_pos+1]) - first_time if count > 1 else 0.0
+                    t0 = first_time - (w - count) * self._horizontal_dt_us()
                     display_pixels=self._display_pixels(self.plot_widget.getViewBox().width())
                     cursors_enabled=(hasattr(self,'scope_cursors') and
                         any(state.enabled for state in self.scope_cursors.states))
@@ -7129,7 +7350,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                             history=self.series.get(col)
                             if history is None or len(history)<end_pos:
                                 can_envelope=False;break
-                            indices=self._history_window_extrema_indices(history,start_pos,end_pos,display_pixels)
+                            indices=self._live_extrema_indices(col, history, start_pos, end_pos, display_pixels)
                             if indices is None:
                                 can_envelope=False;break
                             times=self._history_values_at(t_deque,start_pos,indices)
@@ -7144,18 +7365,17 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                             t_slice = self._window_values_for_live_draw(t_deque, start_pos, end_pos)
                             x_plot = np.asarray(t_slice, dtype=float) - t0
                             x_plot -= shift
-                        # x_end was measured before the fractional roll shift.
                     # Match the common RF/audio view: no artificial 2% blank
                     # margins at either edge of a full temporal window.
-                    self.plot_widget.setXRange(0, x_end, padding=0)
+                    self.plot_widget.setXRange(0, w * self._horizontal_dt_us(), padding=0)
                     self._set_temporal_x_label("Tiempo relativo en ventana (µs)")
                 else:
                     # Sin timestamps: fallback a muestras silenciosamente
-                    x_plot = np.arange(count, dtype=float) - fraction
+                    x_plot = np.arange(w-count, w, dtype=float) - fraction
                     self.plot_widget.setXRange(0, w, padding=0.0)
                     self._set_temporal_x_label("Muestras en ventana (sin timestamps)")
             else:
-                x_plot = np.arange(count, dtype=float) - fraction
+                x_plot = np.arange(w-count, w, dtype=float) - fraction
                 self.plot_widget.setXRange(0, w, padding=0.0)
                 self._set_temporal_x_label("Muestras en ventana")
 
@@ -7203,7 +7423,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             if src_deque and n >= (pre_samples + post_samples):
                 required_post = post_samples
                 if self.single_shot_armed and self.spectral.mode in (1, 2):
-                    fft_samples = int(self.spectral.size.currentText())
+                    fft_samples = self.spectral._fft_sample_count(self.current_fs_hz)
                     required_post = max(required_post, fft_samples - fft_samples // 10)
                 end_search = n - required_post
                 search_window = min(n - required_post - pre_samples, max(3000, w * 4))
@@ -7362,7 +7582,7 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                 f'Arduscopio Q [{mode_str}] | Muestras: {number(self.sample_counter, formats.n_)} | '
                 f'Ventana: {number(self.h_scale, formats.n_)} | Fs: {fs_text}')
 
-    def _update_live_measurements(self, y_slices, active_columns, sample_rate=None):
+    def _update_live_measurements(self, y_slices, active_columns, sample_rate=None, *, history_window=None):
         if self.spectral.mode == 1:
             self._last_measurement_update = time.perf_counter()
             self.spectral.refresh_measurement_panel()
@@ -7376,8 +7596,10 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
                 return
             end=len(stream.sample_numbers)
             start=max(0,end-self.h_scale)
-            y_slices={name:stream.series[name].window(start,end)
-                      for name in (self.active_meas_channel,'Tiempo (us)')}
+            history = (stream.scope_history(self.active_meas_channel) if self.spectral.mode == 0
+                       else stream.series[self.active_meas_channel])
+            y_slices={self.active_meas_channel: history.window(start,end),
+                      'Tiempo (us)': stream.series['Tiempo (us)'].window(start,end)}
             active_columns=[self.active_meas_channel]
             sample_rate=stream.rate
         # ---------------------------------------------------------
@@ -7388,15 +7610,17 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             meas_col = active_columns[0]
 
         meas_vals = y_slices.get(meas_col, [])
+        sample_count = len(meas_vals) if history_window is None else history_window[3] - history_window[2]
         measurement_now = time.perf_counter()
-        if len(meas_vals) >= 10 and measurement_now - getattr(self, '_last_measurement_update', 0) >= 0.1:
+        if sample_count >= 10 and measurement_now - getattr(self, '_last_measurement_update', 0) >= 0.1:
             self._last_measurement_update = measurement_now
-            values = np.asarray(self._radio_display_values(meas_col,meas_vals), dtype=float)
-            v_max = float(np.max(values))
-            v_min = float(np.min(values))
+            if history_window is None:
+                parts = (np.asarray(meas_vals, dtype=float),)
+            else:
+                history, _, start, end = history_window
+                parts = history.window_parts(start, end)
+            v_min, v_max, v_avg, v_rms = _voltage_statistics(parts, sample_count)
             v_pp = v_max - v_min
-            v_avg = float(np.mean(values))
-            v_rms = float(np.sqrt(np.dot(values,values)/len(values)))
 
             is_adc = "ADC" in meas_col
             unit = "" if is_adc else "V"
@@ -7410,10 +7634,11 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
 
             # Estimación de frecuencia física basada en timestamps o cruces
             freq_text = "--"
-            if len(meas_vals) >= 50 and v_pp > (0.1 if unit == "V" else 50):
+            if sample_count >= 50 and v_pp > (0.1 if unit == "V" else 50):
                 rate = self.current_fs_hz if sample_rate is None else sample_rate
                 freq_times = y_slices.get("Tiempo (us)", [])
-                freq_est=_estimate_frequency_hz(values,freq_times,rate,v_avg)
+                freq_est = _estimate_frequency_hz(parts[0], freq_times, rate, v_avg,
+                                                 history_window=history_window)
                 if freq_est is not None:
                     freq_text=measured_frequency(freq_est)
 
@@ -7450,6 +7675,10 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
             event.ignore()
             return
         if not getattr(self,'_close_pending',False):
+            settings = getattr(self, '_session_settings', None)
+            if settings is not None:
+                from monitor.v21.ui.session_preferences import capture
+                self._session_on_close = capture(self)
             self._close_pending=True
             self.render_timer.stop()
             if hasattr(self,'temporal_raster'):self.temporal_raster.close()
@@ -7481,6 +7710,11 @@ class SerialMonitorWindow(QtWidgets.QMainWindow):
         if hasattr(self, "fm_panel"):
             self.fm_panel.close_backend()
         self.stop_input()
+        settings = getattr(self, '_session_settings', None)
+        state = self.__dict__.pop('_session_on_close', None)
+        if settings is not None and state is not None:
+            from monitor.v21.ui.session_preferences import save
+            save(settings, state)
         event.accept()
         app=QtWidgets.QApplication.instance()
         # The primary window was hidden while cleanup ran, so Qt may no longer
@@ -7511,6 +7745,9 @@ def main():
     if restore_gpu is not None:
         window.trace_style_combo.setCurrentText('Rápido')
         window.detail_slider.setValue(100)
+    from monitor.v21.ui.session_preferences import restore
+    window._session_settings = QtCore.QSettings('Arduscopio Q', 'Arduscopio Q')
+    restore(window, window._session_settings)
     window.show()
     if restore_gpu is not None:
         def check_gpu():

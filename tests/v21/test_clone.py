@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[2]
 
 class V21CloneTest(unittest.TestCase):
     def test_firmware_and_relay_sources_match_v20(self):
-        v21_evolved = {'sketch.ino', 'sketch.yaml', 'acquisition.h', 'acquisition_storage.h', 'high_rate_profile.h', 'native_profiles.h', 'wav.h', 'wav_queue.h', 'wav_dma.h', 'wav_protocol.h', 'generator.h', 'generator_dma.h', 'config_relay_protocol.h', 'unoq_config_stream.c'}
+        v21_evolved = {'sketch.ino', 'sketch.yaml', 'acquisition.h', 'acquisition_storage.h', 'high_rate_profile.h', 'native_profiles.h', 'wav.h', 'wav_queue.h', 'wav_dma.h', 'wav_protocol.h', 'generator.h', 'generator_dma.h', 'config_relay_protocol.h', 'unoq_config_stream.c', 'cpu_profile.h', 'transport_policy.h'}
         for folder in ('oscilloscope/sketch','relay'):
             a=ROOT/'arduino/v20'/folder
             b=ROOT/'arduino/v21'/folder
@@ -34,6 +34,23 @@ class V21CloneTest(unittest.TestCase):
         value=accepted_identity()
         self.assertEqual(len(value['firmware_sha256']),64)
         self.assertEqual(len(value['relay_sha256']),64)
+
+    def test_dual_maxima_are_selectable_with_matching_queue_geometry(self):
+        from monitor.v21.receiver.rate_catalog import catalog_rates
+        from monitor.v21.receiver.unoq_acquisition import Configuration
+
+        cases = ((8, 800000, 200, 3888, 16), (10, 640000, 250, 4176, 16),
+                 (12, 540540, 296, 4032, 16), (14, 434782, 368, 3968, 16),
+                 (16, 76226, 2099, 3456, 4))
+        firmware = (ROOT/'arduino/v21/oscilloscope/sketch/native_profiles.h').read_bytes()
+        self.assertEqual(firmware, (ROOT/'arduino/v21/relay/native_profiles.h').read_bytes())
+        for bits, rate, ticks, pairs, slots in cases:
+            with self.subTest(bits=bits):
+                self.assertIn(rate, catalog_rates(bits))
+                config = Configuration(bits, rate)
+                self.assertEqual((config.channels, config.period, config.node_pairs), (2, ticks, pairs))
+                self.assertEqual(config._native['queue_slots'], slots)
+                self.assertIn(f'{{{bits}, 2, {ticks}, {pairs}}}'.encode(), firmware)
 
     def test_distributed_zip_matches_v21(self):
         from monitor.v21.q_support.initial_package import package_payload

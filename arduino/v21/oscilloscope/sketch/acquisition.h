@@ -385,7 +385,7 @@ static void producer(void *, void *, void *) {
             cache_invalidate(adc, node_bytes());
             cache_invalidate(timestamps, timestamp_bytes());
             const bool reserved = k_sem_take(&empty_slots, K_NO_WAIT) == 0;
-            Node &slot = storage.at(producer_slot,QUEUE_SLOTS);
+            Node &slot = storage.at(producer_slot,QUEUE_SLOTS,compact_storage());
             if(native()) queue_peak=max(uint32_t(queue_peak),uint32_t(QUEUE_SLOTS-k_sem_count_get(&empty_slots)));
             if (reserved) slot.timestamp = timestamps[0];
             bool valid;
@@ -431,7 +431,7 @@ static void producer(void *, void *, void *) {
 static Node *take() {
     if(k_sem_take(&full_slots,K_MSEC(100))!=0) return nullptr;
     if(native()) consumer_started=k_cycle_get_32();
-    return &storage.at(consumer_slot,QUEUE_SLOTS);
+    return &storage.at(consumer_slot,QUEUE_SLOTS,compact_storage());
 }
 static void release() {
     if(native()) send_previous=k_cycle_get_32()-consumer_started;

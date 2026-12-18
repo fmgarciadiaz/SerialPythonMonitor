@@ -6,6 +6,15 @@ Esta guía explica los controles en términos de uso. Las imágenes de la landin
 son demostraciones; consultá [revisión de lanzamiento](V21_REVISION_LANZAMIENTO.md) y los
 informes enlazados en el índice técnico para conocer evidencia y condiciones.
 
+## Retomar la configuración
+
+Al cerrar normalmente se guardan la posición y el tamaño de la ventana,
+los paneles elegidos y sus ajustes. Al abrir, el monitor recupera esa
+configuración una vez. Si se cierra a la fuerza o se cuelga antes del próximo
+cierre normal, el siguiente arranque usa los valores por defecto. Los
+resultados de Scan y las muestras adquiridas quedan fuera del guardado.
+El monitor abre desconectado y con la reproducción detenida.
+
 <a id="vt"></a>
 
 ## V(t)

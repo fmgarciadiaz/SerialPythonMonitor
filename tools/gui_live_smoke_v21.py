@@ -113,10 +113,11 @@ def main():
     if args.fm and args.voices > voice_limit(args.synth_rate):
         parser.error(f'Synth admite hasta {voice_limit(args.synth_rate)} voces a {args.synth_rate} Hz')
     if args.time_channels and args.analysis_mode!='vt':parser.error('--time-channels requires --analysis-mode vt')
-    if args.radio_with_analysis and (not args.analysis_mode or args.panel_only or args.fft_only or args.time_channels):
+    if args.radio_with_analysis and (not args.analysis_mode or args.panel_only or args.fft_only):
         parser.error('--radio-with-analysis requires an analysis view and RADIO/A0')
-    radio_a0 = not (args.panel_only or args.fft_only or args.time_channels) and (
-        not args.analysis_mode or args.radio_with_analysis or args.restart_a0 or args.scan_during_a0)
+    radio_a0 = not (args.panel_only or args.fft_only) and (
+        args.radio_with_analysis or (not args.time_channels and
+            (not args.analysis_mode or args.restart_a0 or args.scan_during_a0)))
     if args.scan and args.scan_during_a0:parser.error('Choose Scan before or during A0')
     if args.radio_time_view and (args.analysis_mode or args.fft_only):parser.error('RADIO time view cannot use analysis-only criteria')
     if args.panel_only and (args.restart_a0 or args.scan_during_a0):parser.error('Transitions require A0')
@@ -229,6 +230,7 @@ def main():
     fft_metrics=dict(completed=0,wall_max_ms=0.,first_completed_at=None)
     if args.fft_size:
         display=window.spectral
+        display.fft_duration.setCurrentIndex(0)
         if not args.analysis_mode: display.set_mode(0 if args.radio_time_view else 1)
         display.fft_mode.setCurrentText(args.fft_view if args.analysis_mode else 'Radio')
         display.size.setCurrentText(str(args.fft_size));display.channels[0].setCurrentText('CH1')
@@ -432,10 +434,6 @@ def main():
             evidence['assertions']['radio_generator_panel_visible']=bool(playing) and all(
                 s.get('generator_mode')==7 and s.get('radio_generator_visible') and s.get('radio_eq_visible')
                 and s.get('radio_controls_visible') for s in playing)
-        if args.us:
-            scan=evidence['scan'].get('multirate',{})
-            evidence['assertions']['us_three_profiles_captured']=len(scan.get('rates',[]))==3 and len(scan.get('captures',[]))==3
-            evidence['assertions']['us_original_restored']=scan.get('restored') is True and not scan.get('error')
         if args.restart_a0 or args.scan_during_a0:
             evidence['assertions']['a0_transitions_completed']=transitions.complete
         if args.panel_only:
@@ -452,13 +450,21 @@ def main():
             latest=sampled[-1] if sampled else {}
             effective_seconds=(sampled[-1]['elapsed']-sampled[0]['elapsed']) if len(sampled)>1 else 0.
             expected=latest.get('applied_configuration') or {}
-            spectral_advanced=any(a.get('spectral_last_end') is not None and
-                b.get('spectral_last_end')!=a.get('spectral_last_end')
-                for a,b in zip(sampled,sampled[1:]))
+            fft_observations = sampled
+            if args.analysis_mode == 'fft' and args.fft_view == 'Radio' and radio_a0:
+                # The deliberate STOP clears the audio FFT before close.
+                # Judge that view while A0 is actually playing.
+                fft_observations = [item for item in sampled if item.get('radio_a0')
+                                    and item.get('radio_playing_seconds') is not None]
+            fft_latest = fft_observations[-1] if fft_observations else {}
+            spectral_observations = fft_observations if args.analysis_mode == 'fft' else sampled
+            spectral_advanced = any(a.get('spectral_last_end') is not None
+                and b.get('spectral_last_end') != a.get('spectral_last_end')
+                for a, b in zip(spectral_observations, spectral_observations[1:]))
             mode_progress={
                 'vt':bool(latest.get('finite_curve_points') and any(latest['finite_curve_points'].values())) or (
                     bool(latest.get('raster_visible')) and latest.get('raster_published',0)>0 and not latest.get('raster_error')),
-                'fft':spectral_advanced and any(latest.get('fft_finite_points',())),
+                'fft':spectral_advanced and any(fft_latest.get('fft_finite_points',())),
                 'heatmap':spectral_advanced and bool(latest.get('heatmap_finite_pixels')) and (
                     all(latest['heatmap_finite_pixels']) if expected.get('channels')==2 else any(latest['heatmap_finite_pixels'])),
                 'bode':state['bode_demo_updates']>0,
@@ -502,6 +508,10 @@ def main():
             evidence['assertions']['temporal_raster_no_error']=not any(s.get('raster_error') for s in stages)
             if round(args.rate*args.window_seconds)>=100000 and any(s.get('cursors_enabled') for s in stages):
                 evidence['assertions']['cursor_frame_full_resolution']=any(s.get('raster_capture_points',{}).get('CH1')==round(args.rate*args.window_seconds) for s in stages)
+        if args.us and (args.scan or args.scan_during_a0):
+            scan=evidence['scan'].get('multirate',{})
+            evidence['assertions']['us_three_profiles_captured']=len(scan.get('rates',[]))==3 and len(scan.get('captures',[]))==3
+            evidence['assertions']['us_original_restored']=scan.get('restored') is True and not scan.get('error')
         for name, passed in evidence['assertions'].items():
             if not passed: evidence['errors'].append(f'Assertion failed: {name}')
         evidence['radio_hold_seconds'] = held
@@ -611,7 +621,7 @@ def main():
                 evidence['errors'].append('Radio A0 never confirmed PLAYING')
             if not state['connected']:
                 state['connected']=True
-                if documentation_path or not (args.panel_only or args.fft_only or args.analysis_mode):
+                if documentation_path or radio_a0 or not (args.panel_only or args.fft_only or args.analysis_mode):
                     window.generator_mode.setCurrentIndex(7)
                 if not (args.fft_only or args.analysis_mode):
                     window.trigger_filter_tabs.setCurrentWidget(window.radio_panel)
@@ -629,7 +639,7 @@ def main():
                 state['radio']=True
                 if args.us:window.radio_us.setChecked(True)
                 window.radio_frequency.setValue(args.frequency_khz)
-                if not args.fft_only and not args.time_channels:window.radio_enabled.setChecked(True)
+                if not args.fft_only and (radio_a0 or not args.time_channels):window.radio_enabled.setChecked(True)
                 record('fft_only' if args.fft_only else 'radio_play')
             if (args.window_seconds>0 and not state['long_window_configured'] and
                     window.connection_state=='connected' and window.applied_configuration is not None and

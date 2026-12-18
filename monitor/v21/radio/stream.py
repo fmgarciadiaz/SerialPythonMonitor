@@ -136,16 +136,33 @@ class RadioTimeline:
         self.counter = 0
         self.series = {name: SampleHistory(capacity) for name in ('RADIO','FILTER','Tiempo (us)')}
         self.sample_numbers = SampleHistory(capacity)
+        self.scope_audio = SampleHistory(capacity)
+        self.scope_filter = SampleHistory(capacity)
 
-    def append(self, audio, filtered, first_time_us=None):
+    def append(self, audio, filtered, first_time_us=None, *, scope_levels=None, filter_offset=None):
         count = len(audio)
         numbers = np.arange(self.counter,self.counter+count)
         self.sample_numbers.extend(numbers)
         times=numbers*(1e6/self.rate) if first_time_us is None else first_time_us+np.arange(count)*(1e6/self.rate)
         self.series['Tiempo (us)'].extend(times)
         self.series['RADIO'].extend(audio)
-        if filtered is not None:self.series['FILTER'].extend(filtered)
+        if scope_levels is not None:
+            offset, volume = scope_levels
+            audio = 1.65 + (np.asarray(audio) - offset) * volume
+        self.scope_audio.extend(audio)
+        if filtered is not None:
+            self.series['FILTER'].extend(filtered)
+            if scope_levels is not None and filter_offset is not None:
+                filtered = 1.65 + (np.asarray(filtered) - filter_offset) * volume
+            self.scope_filter.extend(filtered)
         self.counter += count
+
+    def scope_history(self, name):
+        if name == 'RADIO':
+            return self.scope_audio
+        if name == 'FILTER':
+            return self.scope_filter
+        return self.series.get(name)
 
     def analysis_owner(self, owner):
         return SimpleNamespace(series=self.series,sample_numbers=self.sample_numbers,

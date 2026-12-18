@@ -69,7 +69,7 @@ class FilterEqualizer(QtWidgets.QFrame):
             slider = EqualizerFader(QtCore.Qt.Orientation.Vertical)
             slider.setRange(-EQ_GAIN_LIMIT, EQ_GAIN_LIMIT)
             slider.setPageStep(3)
-            slider.setFixedSize(36, 70)
+            slider.setFixedSize(36, 100)
             gain = QtWidgets.QLabel('0 dB')
             gain.setStyleSheet('color:#92d4cc;font-size:9px;')
             frequency = QtWidgets.QLabel()

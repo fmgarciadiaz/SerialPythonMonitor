@@ -247,8 +247,7 @@ class TemporalRaster:
                 max(1,round(view.width()*dpr)),max(1,round(view.height()*dpr)),float(dpr),
                 o.trace_mode,o.trace_style_combo.currentText(),o.auto_gap_cut,o.x_axis_time_mode,
                 o.h_scale,o.h_pos,o.detail_slider.value(),tuple(o.selected_columns.items()),
-                tuple(o.channel_colors.items()),o.radio_offset.value(),o.radio_output_panel.volume.value(),
-                o.generator_mode.currentIndex(),getattr(o,'_audio_continuity_epoch',0),
+                tuple(o.channel_colors.items()),getattr(o,'_audio_continuity_epoch',0),
                 id(getattr(o,'radio_stream',None)),o.radio_output_rate.currentData(),
                 getattr(getattr(o,'radio_stream',None),'rate',None),
                 (o.trigger_enabled,o.trigger_source,o.trigger_level,o.trigger_edge,o.trigger_mode),
@@ -298,11 +297,13 @@ class TemporalRaster:
         o=self.owner;xs,ys,channels=frame;traces=[]
         try:
             if self.worker is None:self.worker=RasterProcess()
-            for col in o.line_items:o.line_items[col].setData([],[])
+            for curve in o.line_items.values():
+                if curve.xData is not None and len(curve.xData):
+                    curve.setData([], [])
             for col in o.line_items:
                 x=xs.get(col,()) if isinstance(xs,dict) else xs;y=ys.get(col,())
                 if col in channels and len(x)==len(y) and len(x):
-                    traces.append((x,o._radio_display_values(col,y),o.channel_colors[col]))
+                    traces.append((x,y,o.channel_colors[col]))
             ctx=key[1];xmin,xmax,ymin,ymax=ctx[3]
             if xmax<=xmin or ymax<=ymin:return
             options=dict(step=o.trace_mode=='Escalón',gap_cut=o.auto_gap_cut,time_mode=o.x_axis_time_mode,

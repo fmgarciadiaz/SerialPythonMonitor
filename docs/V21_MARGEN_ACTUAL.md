@@ -293,3 +293,383 @@ Comparación visible a ADC8/2,50 MS/s con banda RF de 12 kHz, sintonía inicial 
 Ambas corridas completaron la sintonía y confirmaron apagado, sin errores. El objetivo de 12 bloques no necesitó crecer en esta corrida. La reserva de audio bajó alrededor de 275 ms; esa diferencia es un estimador a partir de muestras pendientes y queda pendiente medir la latencia física. No alcanza para calificar estabilidad sostenida. Se conserva el ajuste de producción. Informes en `/private/tmp/v21_radio20_buffer_20261127`.
 
 **Incorporación del objetivo inicial de 12 bloques.** Repetición visible del candidato a ADC8/2,50 MS/s con RADIO/A0 a 20 kHz y resintonía de 710 a 711 kHz. Sostuvo 63,20 s y 1.263.360 muestras DAC, sin errores y con apagado y cierre confirmados. Pico RF 31/40 y margen medio 2,77 %. En el primer intento se superó el minuto, pero la ventana de prueba quedó trabada al cerrar. La muestra de pila mostró Qt esperando dentro de `QObject.sender()`; se cambió el aviso de fin de hilo para entregar la identidad explícitamente al hilo GUI. La repetición verificó la salida normal. El objetivo inicial de 12 queda en el monitor para 20 kHz y puede crecer hasta 22. A 40 kHz el objetivo inicial sigue en 22. No se midió latencia analógica. Informe en `/private/tmp/v21_radio20_buffer_20261127/target12_60_retry.json`.
+
+### Cortes y dibujo a 2,50 MS/s · 11/12
+
+El relay rechazó una trama nativa cuyo CRC era válido. El último bloque que
+llegó al monitor tenía cola 39/40 y cero pérdidas. La trama rechazada mostró
+pico 40/40, dos nodos perdidos y cero fallos fatales. Una repetición con
+RADIO/A0 a 20 kHz y FFT de 65.536 completó 16,08 s de audio y confirmó el
+apagado. Otra corrida instrumentada a la misma tasa cerró al detener A0, con
+cero nodos perdidos, pico 14/40 y un fallo fatal de adquisición. Durante su
+reproducción el margen medio fue 1,85 %. Las dos clases de fallo requieren
+diagnósticos distintos.
+
+A 2,50 MS/s con entrada directa RADIO y salida de 20 kHz, espaciar las
+consultas de estado de A0 de 40 a 80 ms redujo las consultas de 285 a 110
+en dos corridas de 12 s. La prueba de 80 ms y su repetición de 16 s
+confirmaron apagado. El margen medio durante audio fue 3,43 % y 3,55 %,
+con picos de cola 23/40 y 14/40. Se incorpora sólo para esa ruta y se
+conservan los créditos y la cadencia de audio. El margen de estas pruebas
+cortas sigue siendo insuficiente para calificar estabilidad prolongada.
+
+En V(t), la reducción incremental ahora consulta los resúmenes de CH1 antes
+de volver a recorrer el historial completo, también con detalle reducido y
+RADIO visible. La comparación visible con CH1, ventana de 4 s, detalle 75 %
+y 2,50 MS/s dio 6,1 frente a 7,6 repintados/s en los dos últimos intervalos
+de cada corrida. La preparación registrada bajó de unos 73 a 42 ms en esos
+intervalos. El historial conserva las muestras completas.
+
+A las 17:56 volvió a cerrarse el flujo a 2,50 MS/s en FFT Radio, US activo
+sin Scan y RADIO/A0 reproduciendo. El relay recibió una trama nativa con
+CRC correcto, cero nodos perdidos, un fallo fatal y pico de cola 3/40. Al
+cortar había 18,5 ms pendientes de entrega al monitor. El fallo no fue
+por cola llena ni por el presupuesto de la interfaz. El firmware instalado
+no reporta qué comprobación interna produjo ese fatal.
+
+El ensayo privado posterior agregó un código de etapa al estado fatal. Con
+FFT Radio de 65.536, US activo sin Scan y A0 a 20 kHz, reprodujo 24,02 s
+y 480.640 muestras con apagado confirmado. No se reprodujo el fatal y no
+se incorporó el binario de diagnóstico. Se restauró la pareja instalada y
+se verificaron 401.408 muestras continuas en perfil seguro, sin pérdidas ni
+fallos fatales.
+
+Con el mismo binario privado se repitieron tres ciclos de Stop y Play
+a 2,50 MS/s, con FFT Radio y US. Los tres reanudaron audio, la última
+reproducción duró 12,07 s y el apagado se confirmó. No apareció un fatal.
+La única aserción fallida del informe original inspeccionaba la FFT después
+del Stop. Se corrigió el verificador y se contrastó con seis observaciones
+durante Play. La pareja instalada volvió a pasar 401.408 muestras en el
+perfil seguro, con cero pérdidas y fallos fatales.
+
+La repetición con el verificador corregido confirmó de nuevo los tres
+reinicios, 16,07 s de reproducción final, FFT durante Play y apagado sin
+errores. No se reprodujo el fatal. La restauración de la pareja V21
+volvió a pasar 401.408 muestras en el perfil seguro.
+
+El 12/12 el mismo binario instrumentado completó Scan US durante A0 a
+20 kHz. Capturó a 2,50, 2,00 y 1,86 MS/s, volvió a 2,50 MS/s, reanudó
+A0 y confirmó el apagado. No se detectaron emisoras candidatas ni se
+reprodujo el fallo fatal. Se restauró la pareja instalada y el control
+de 401.408 muestras continuas pasó sin pérdidas ni fallos.
+
+El ensayo continuo del 12/12 sostuvo 90,06 s y 1.800.960 muestras
+reproducidas a ADC8/2,50 MS/s con FFT Radio, US y A0 a 20 kHz. A0 confirmó
+Stop. Antes de completar el cierre de la sesión llegó un fatal con código 1,
+cero nodos perdidos y pico 22/40. El productor dejó pasar al menos un
+período de nodo entre sondeos DMA, unos 1,395 ms a esta tasa. El ensayo
+identifica el chequeo que disparó el corte, pero no la operación que demoró
+el sondeo. Se restauró V21 y se verificaron 401.408 muestras continuas sin
+pérdidas ni fallos en el perfil seguro.
+
+El candidato privado de 750 µs, aplicado únicamente a ADC8/2,50 MS/s,
+redujo el máximo observado entre sondeos de 216.252 a 178.528 ciclos frente
+al ensayo instrumentado de 1 ms. Llenó la cola 40/40 y cerró el flujo antes
+de iniciar A0. No se incorporó. La pareja V21 se restauró y pasó 401.408
+muestras continuas en el perfil seguro.
+
+El candidato privado con pesos Q15 de la rampa A0 precalculados conservó
+la curva y el DMA de salida. A 2,50 MS/s reprodujo 1.754.240 muestras
+antes de un underrun de A0 a 20 kHz (87,71 s), con pico de cola ADC 26/40.
+El cierre de sesión confirmó el apagado y no hubo trama fatal de
+adquisición. El underrun impidió probar el Stop al umbral de 90 s. Se
+restauró la pareja instalada y pasó el control de 401.408 muestras
+continuas sin pérdidas ni fallos.
+
+En el underrun anterior quedó audio disponible en el host y el retardo
+máximo de confirmación de un bloque llegó a 322 ms. Una repetición del
+mismo binario con Stop a los 75 s confirmó el apagado y cerró sin fallo
+de adquisición. Se restauró y verificó la pareja instalada. La corrida
+más corta no prueba que la rampa reduzca el riesgo a los 90 s.
+
+En la pareja instalada, la reserva inicial de 16 bloques completó
+95,05 s y 1.900.800 muestras de RADIO directa a A0 (20 kHz) con FFT
+Radio y US. El apagado se confirmó. Margen medio 3,27 % y pico ADC
+30/40. Se incorpora para esta ruta a 2,50 MS/s. El objetivo de reserva
+del DAC sube de 384 a 512 ms; no se midió latencia analógica.
+
+La repetición con la reserva integrada en el monitor arrancó en 16
+bloques y completó 95,05 s con apagado confirmado
+y sin errores. Margen medio 3,28 % y pico ADC
+14/40 durante RADIO. La prueba usó la pareja instalada
+y el verificador del flujo, sin ajuste temporal de la reserva.
+
+El 13/12 el relay confirmó un fatal a 2,424 MS/s con RADIO/A0 a
+40 kHz, US activo, CRC correcto, cero nodos perdidos y cola 1/40 al
+cortar. La repetición instrumentada con RADIO directa, V(t) y US
+pasó 90 s, confirmó apagado y no registró fatal. Queda pendiente
+reproducir el caso con FILTER visible. Se restauró la pareja instalada
+y se verificaron 401.408 muestras continuas en el perfil seguro.
+
+La reducción incremental de V(t) ahora agrupa en NumPy los resúmenes
+de bloques. Con el Q a 2 MS/s, CH1, una ventana de 4 s y detalle al 75 %,
+los dos últimos intervalos visibles dieron 7,6–8,0 FPS antes y 8,6–9,6 FPS
+después. El tiempo registrado de preparación bajó de 47–56 a 38–40 ms.
+La comparación aisló la reducción incremental. La limpieza de curvas
+vacías en GPU y raster también se evita, sin atribuirle esos FPS.
+
+Las mediciones de V(t) con CH1 y RADIO recorren directamente los dos
+tramos del historial circular cuando la ventana cruza su extremo. El
+cálculo de tensión conserva todas las muestras de la ventana y el de
+frecuencia toma las marcas de tiempo de los cruces que interpola.
+En cuatro ensayos cortos alternados a 2 MS/s, con CH1, RADIO, A0,
+ventana de 4 s y detalle al 75 %, V(t) pasó de 3,9–4,1 a 9,1–9,9
+cuadros con datos nuevos por segundo. La mediana de actualización de
+las mediciones bajó de unos 50 a 15 ms. Las cuatro corridas cerraron
+sin errores y confirmaron el apagado de A0.
+
+Una comparación corta al máximo de 8 bits (2,50 MS/s), con la misma
+ventana y detalle y A0 a 20 kHz, midió 3,7 frente a 9,4 cuadros con
+datos nuevos por segundo. La mediana de actualización de las mediciones
+bajó de 70 a 22 ms. Ambas corridas confirmaron el apagado de A0 y
+terminaron sin errores. La comparación mide fluidez durante un
+intervalo de 10 s.
+
+## Siguiente campaña dual por resolución
+
+Línea base: perfiles del catálogo SPI. La tasa dual se mide por canal. El
+STM32 convierte CH1 y CH2 en secuencia a cada disparo. Se mantienen el orden,
+la ventana de muestreo y la resolución efectiva durante los primeros sondeos.
+
+| Resolución | Referencia (kS/s por canal) | Escalera privada (ticks del temporizador) | Último escalón (kS/s por canal) |
+| --- | ---: | --- | ---: |
+| 8 bits | 632,4 | 240, 224, 200 | 800,0 |
+| 10 bits | 519,5 | 292, 272, 250 | 640,0 |
+| 12 bits | 437,2 | 344, 320, 296 | 540,5 |
+| 14 bits | 363,6 | 420, 392, 368 | 434,8 |
+| 16 bits | 76,2 | 2090 como diagnóstico, luego reevaluar reloj y secuenciador | 76,6 como diagnóstico |
+
+Son objetivos de ensayo, sin validación física. Primero se compara en la
+tasa actual la ruta dual contra un candidato con política READY/SPI y cola
+mayor. Se comprueban el tamaño de los lotes de dos canales, el uso real de
+SRAM3 y que firmware y relay coincidan antes de subir la tasa. Medir margen
+del servicio y pico de cola, además de continuidad de la secuencia y CRC.
+Avanzar un escalón por vez y verificar ambos canales con una señal conocida,
+incluidos amplitud y desfase, antes de incorporar el mejor perfil.
+
+La primera geometría para probar es 16 slots duales. Con el nodo máximo de
+4176 pares de 4 bytes, el arreglo de muestras ocuparía 267.264 bytes. La
+estimación para muestras, anillos DMA y dos tramas auxiliares es de unos
+336 kB, antes de metadatos y alineación. Comprobar el tamaño final con los
+`static_assert` y el contrato de memoria del firmware. La capacidad actual
+de 16/40 reutiliza metadatos del almacenamiento CH1; dual requiere sus
+propios metadatos y no puede usar el acceso `Storage::at` de CH1 tal como está.
+
+ADC16 conserva las 16 subconversiones por canal. El antecedente
+[de 2090 ticks](TASAS_ALTAS_V18_20261025.md#escalera-adc16-a-54-mhz)
+falló antes de la medición con una trama CRC válida y fatal del MCU.
+Registrar la causa del fatal en una repetición breve bajo V21 antes de
+invertir en cambios de transporte para ADC16.
+
+Control físico V21 del 6/12: los cinco máximos duales actuales pasaron el
+smoke de V(t) con CH1+CH2 y A0 apagada. En 8 bits, la primera corrida de 6 s
+no reunió dos observaciones útiles y la repetición de 14 s pasó. Los otros
+cuatro perfiles pasaron con 14 s por corrida. En todos se confirmó el apagado
+de salida y se liberó el receptor. El control comprueba el flujo de la app
+a tasas existentes. La holgura SPI y la respuesta analógica quedan por medir.
+
+El primer candidato privado usa SPI38 con READY rápido y una cola dual de
+16 slots para 8 a 14 bits. El control de 16 bits conserva 4 slots y su política
+de SPI. Sketch y relay compilaron en el Q.
+
+Primer sondeo físico, ADC8 dual a **800 kS/s por canal**: V(t) completó 10,10 s
+de observación efectiva con el generador apagado. El observador recibió
+12.453.264 pares durante la sesión, registró un pico de **8/16** y 33 nodos
+con envío por encima del presupuesto individual. El ensayo pasó las
+comprobaciones de flujo y cierre, con restauración de la pareja original y
+10,03 s de control seguro continuo sin pérdidas ni fatales. El sondeo no
+califica uso sostenido, A0 en carga ni precisión analógica.
+
+Sondeo dual de las restantes resoluciones con una sola carga del candidato,
+V(t) en ambos canales y A0 apagada:
+
+| Resolución | Tasa por canal | Observación efectiva | Pico de cola | Nodos sobre presupuesto | Resultado |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 10 bits | 588.235 S/s | 10,10 s | 1/16 | 0 | Pasó |
+| 12 bits | 500.000 S/s | 10,10 s | 2/16 | 0 | Pasó |
+| 14 bits | 408.163 S/s | 10,08 s | 1/16 | 0 | Pasó |
+| 16 bits | 76.555 S/s | — | 1/4 | — | El MCU declaró un fatal sin pérdidas previas y con CRC válido |
+
+El relay confirmó SPI38, FIFO10 y READY rápido durante los tres sondeos
+exitosos. En 16 bits se repitió el límite observado en la campaña anterior.
+El Q cerró el flujo antes de obtener una ventana útil. La baja ocupación
+de cola y el fatal del MCU justifican instrumentar por separado ADC, DMA y
+continuidad de marcas de tiempo antes de probar otro aumento en 16 bits.
+
+Después del cierre a 16 bits se verificó la restauración de V21. El control
+final recibió 401.408 muestras en 10,03 s, sin pérdidas ni fatales.
+
+### Escalones superiores del 8/12
+
+La variante SPI38/READY rápido con 16 slots duales completó otra ronda en
+V(t), con ambos canales activos y A0 apagada. Se usó el mismo binario
+candidato del 6/12.
+
+| Resolución | Tasa por canal | Observación efectiva | Pico de cola | Nodos sobre presupuesto en la sesión |
+| --- | ---: | ---: | ---: | ---: |
+| 10 bits | 640.000 S/s | 10,10 s | 2/16 | 4 |
+| 12 bits | 540.540 S/s | 10,20 s | 2/16 | 4 |
+| 14 bits | 434.782 S/s | 10,10 s | 2/16 | 4 |
+
+Los tres casos pasaron el control de flujo de la aplicación y confirmaron
+el apagado de la salida. Estos sondeos no califican adquisición sostenida
+con audio ni precisión analógica.
+
+La pareja instalada quedó restaurada. El control final recibió 401.408
+muestras continuas en 10,02 s, sin pérdidas ni fatales.
+
+### Diagnóstico ADC16 dual a 2090 ticks
+
+El firmware instrumentado volvió a cerrar el flujo a **76.555 S/s por
+canal**. El relay recibió una trama con CRC válido, `fatal=1`, `dropped=0`,
+pico de cola **1/4** y código **3**. Ese código se emite al fallar la validación
+del nodo. A 16 bits todos los valores `uint16_t` caben en el rango permitido,
+por lo que el fallo apunta a la cadencia de las marcas de tiempo, dentro del
+nodo o en el salto desde el anterior. Falta capturar el primer intervalo que
+difiere de 2090 ticks y su posición. El perfil público de 76.226 S/s por
+canal conserva las 16 subconversiones.
+El control posterior a la restauración recibió 401.408 muestras continuas
+en 10,03 s, sin pérdidas ni fatales.
+
+### Primera discontinuidad medida en ADC16 dual
+
+El ensayo instrumentado del 9/12 a 2090 ticks registró el salto en el índice
+0, entre el último par del nodo previo y el primero del nodo siguiente.
+Las marcas fueron **29.402.136** y **43.850.306**. La diferencia de
+**14.448.170 ticks** equivale a **6913 períodos**, cuando se esperaba uno.
+Entre las dos marcas faltan por lo tanto **6912 períodos**, exactamente
+dos nodos de 3456 pares. La trama de fallo registró `dropped=0`, `fatal=1`
+y cola **1/4**. El tamaño del salto señala una vuelta completa del anillo
+de marcas entre nodos publicados. Queda por medir el avance relativo de
+ambos DMA para determinar por qué quedaron desfasados.
+
+El sondeo de los contadores DMA reprodujo las mismas marcas. Al seleccionar
+el bloque que disparó el fatal, quedaban **13.576 bytes fuente** del ADC
+(1697 pares) y **13.572 bytes** de marcas (3393 pares). Sobre el mismo bloque
+de 3456 pares, el DMA del ADC había avanzado **1759 pares** y el de marcas
+**63**, una diferencia de **1696 pares**. Ambos contadores se leyeron en
+secuencia en la misma iteración del productor, antes de copiar el nodo.
+Esto confirma el desfase relativo de los dos anillos. Un único corte de
+los contadores no identifica aún dónde empezó ni cuál se adelantó en
+términos absolutos al recorrer el anillo.
+Se restauró V21 y el control final recibió 401.408 muestras en 10,02 s,
+sin pérdidas ni fatales.
+
+### Avance de los dos DMA desde el arranque
+
+La comparación usó el mismo firmware instrumentado y ambas entradas, con
+A0 apagada. El perfil de **2099 ticks (76.226 S/s por canal)** pasó el
+sondeo de V(t). El de **2090 ticks (76.555 S/s por canal)** volvió a fallar,
+con la misma discontinuidad de 6912 períodos entre bloques.
+
+A 2090 ticks, los 64 sondeos del puntero destino cubrieron **139,14 ms**
+desde el primer disparo registrado. Al desenvolver ambos anillos, el DMA de
+marcas avanzó **10.651 pares** y el DMA del ADC avanzó **5326 pares**.
+La diferencia ya se vio en los primeros 2,15 ms, con 165 marcas frente
+a 82 pares completos en el ADC. El ADC entrega aproximadamente un par
+por cada dos disparos a ese período. El resultado ubica el límite en
+la cadencia de adquisición con sobremuestreo, antes del relay. La captura
+no mide el instante exacto en que termina cada secuencia ADC.
+
+El control de 2099 ticks tuvo 10,00 s efectivos. Tras el sondeo a 2090 se
+restauró la pareja original de V21 y el control seguro recibió 401.408
+muestras continuas en 10,02 s, sin pérdidas ni fatales.
+
+### Umbral de ADC16 dual entre 2098 y 2097 ticks
+
+El sondeo con el mismo candidato, sobremuestreo ×16 y A0 apagada recorrió
+los períodos de mayor a menor y se detuvo al primer corte.
+
+| Período | Tasa por canal | Resultado |
+| --- | ---: | --- |
+| 2099 ticks | 76.226 S/s | Referencia pública |
+| 2098 ticks | 76.263 S/s | Pasó 10,00 s efectivos |
+| 2097 ticks | 76.299 S/s nominales | Cerró el flujo |
+
+A 2097 ticks, en los primeros 139,62 ms de traza avanzaron **10.653 pares**
+en el DMA de marcas y **10.365 pares** en el DMA del ADC. El primer
+intervalo ya mostró la diferencia, con 162 marcas y 157 pares. El fallo
+volvió a ocurrir entre bloques con 6912 períodos ausentes, pico **1/4**,
+`dropped=0` y `fatal=1`. El salto de 2099 a 2098 ticks suma unos
+36 S/s por canal (**0,048 %**) en una prueba corta. Se conserva el
+perfil público y el candidato queda privado.
+Tras el fallo se verificó la restauración de V21 con 400.118 muestras
+continuas en 10,00 s, sin pérdidas ni fatales.
+
+### Tasas duales altas con RADIO hacia A0
+
+Una sola carga privada probó V(t) en CH1 y CH2 con RADIO sintonizada a
+180 kHz, banda de 12 kHz y DAC a 40 kHz. El ensayo mide continuidad y
+consumo de audio confirmados por el Q, sin identificar una emisora.
+
+| Bits | S/s por canal | Audio reproducido | Pico de cola en PLAY | Nodos sobre presupuesto en PLAY |
+| --- | ---: | ---: | ---: | ---: |
+| 8 | 800.000 | 25,21 s / 1.008.000 muestras | 7/16 | 148 |
+| 10 | 640.000 | 25,18 s / 1.006.720 muestras | 4/16 | 16 |
+| 12 | 540.540 | 25,19 s / 1.007.360 muestras | 3/16 | 12 |
+| 14 | 434.782 | 161.280 muestras antes del cierre | 2/16 | 1 |
+
+Los tres primeros casos pasaron las comprobaciones de adquisición, PLAY y
+STOP. En 14 bits, el flujo se cerró después de confirmar PLAY, sin
+confirmación de STOP. El pico observado de 2/16 no demuestra el origen del
+corte. Se restauró V21 y el perfil seguro pasó 10,02 s con 401.408 muestras,
+sin pérdidas ni fatales. Las tasas candidatas permanecen privadas.
+
+En el seguimiento a **434.782 S/s por canal y 14 bits**, A0 a **20 kHz**
+y banda de **8 kHz** pasaron **25,18 s** de PLAY, con 503.040 muestras de
+audio, pico **3/16**, dos nodos sobre presupuesto y STOP confirmado. El
+cambio incluyó la banda AM, por lo que el resultado no aísla el efecto
+del caudal DAC. Se restauró V21 y el control seguro pasó 10,02 s con
+401.408 muestras, sin pérdidas ni fatales.
+
+La comparación a banda fija de **8 kHz** mantuvo 14 bits y 434.782 S/s
+por canal. Con el DAC a **40 kHz** pasó **25,18 s**, reprodujo
+**1.007.360 muestras** y confirmó STOP. El pico fue **3/16** tanto a
+20 como a 40 kHz. Hubo dos nodos sobre presupuesto en PLAY a 20 kHz y
+ocho a 40 kHz. La tasa DAC de 40 kHz quedó confirmada por el Q.
+
+La repetición de la combinación que se había cortado, **14 bits dual,
+434.782 S/s por canal, 180 kHz, banda AM de 12 kHz y A0 a 40 kHz**, pasó
+**25,18 s** de PLAY con **1.006.720 muestras DAC** y STOP confirmado.
+El pico fue **3/16**, con diez nodos sobre presupuesto durante PLAY.
+El corte previo sigue siendo evidencia de un fallo intermitente. La
+repetición confirma operación corta con esa banda, sin establecer la
+causa del cierre ni calificar la tasa para incorporación.
+La restauración final de V21 pasó 10,03 s con 401.408 muestras continuas,
+sin pérdidas ni fatales.
+
+La extensión del mismo caso a un objetivo de 60 s pasó **73,21 s de PLAY**
+con **2.926.720 muestras DAC** a 40 kHz, ambos canales en V(t) y STOP
+confirmado. Durante PLAY se recibieron 31.815.424 pares, la cola alcanzó
+**2/16** y siete de 8018 nodos medidos superaron su presupuesto individual.
+El cierre anterior no reapareció en esta corrida. El perfil sigue privado.
+El control posterior a la restauración recibió 401.408 muestras continuas
+en 10,03 s, sin pérdidas ni fatales.
+
+### Incorporación de las cuatro tasas duales en V21
+
+Se instaló la pareja ensayada y se actualizaron el selector, el manifiesto,
+el recibo y el ZIP de instalación. Los cuatro máximos duales de 8, 10, 12
+y 14 bits pasaron una comprobación física desde el monitor normal con
+CH1+CH2 y A0 apagada. El control de instalación recibió 401.408 muestras
+continuas en 10,03 s sin pérdidas, fatales ni errores de CRC. Las tasas
+predeterminadas y el máximo de 16 bits se conservan.
+
+El respaldo de la pareja anterior quedó en
+[`respaldos/parejas/v21_pre_dual_20261209`](../respaldos/parejas/v21_pre_dual_20261209/).
+El catálogo sólo incorpora los cuatro máximos nuevos. Los escalones
+intermedios del binario ensayado quedan fuera del selector.
+
+### Scan US en los máximos duales incorporados
+
+Los cuatro máximos duales de 8, 10, 12 y 14 bits completaron las tres
+capturas y recuperaron su tasa original desde el monitor normal. Se usaron
+dos auxiliares duales en la familia SPI38 de cada resolución. Los escaneos
+devolvieron respectivamente 10, 6, 3 y 1 hipótesis RF. Los resultados
+indican candidatos espectrales, sin identificación de emisoras.
+[Perfiles auxiliares](CONFIGURACION_ADQUISICION.md).
+
+En 14 bits a 434.782 S/s por canal, también se verificó el flujo con
+RADIO/A0 a 40 kHz. Scan US pausó el audio, completó las tres capturas,
+restauró la tasa original y reanudó la salida. El apagado final quedó
+confirmado. Los perfiles auxiliares ya existían en la pareja instalada.

@@ -80,10 +80,10 @@ Para radio AM, conectá la antena a esa misma entrada.
 
 | Resolución | Una entrada (CH1) | Dos entradas (por canal) |
 | --- | ---: | ---: |
-| 8 bits | 2.500.000 S/s | 632.411 S/s |
-| 10 bits | 1.428.571 S/s | 519.480 S/s |
-| 12 bits | 1.176.470 S/s | 437.158 S/s |
-| 14 bits | 1.025.641 S/s | 363.636 S/s |
+| 8 bits | 2.500.000 S/s | 800.000 S/s |
+| 10 bits | 1.428.571 S/s | 640.000 S/s |
+| 12 bits | 1.176.470 S/s | 540.540 S/s |
+| 14 bits | 1.025.641 S/s | 434.782 S/s |
 | 16 bits | 150.943 S/s | 76.226 S/s |
 
 Tasas máximas del catálogo SPI en muestras por segundo. [Perfiles y condiciones de uso](docs/CONFIGURACION_ADQUISICION.md).
@@ -213,12 +213,7 @@ Tocá desde el teclado en pantalla o conectá un controlador MIDI. Elegí un pre
 
 ## RADIO · recepción AM y sintonía
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/monitor_radio_710.png">
-  <img src="assets/monitor_radio_710.gif" alt="Arduscopio Q · simulación AM a 710 kHz y FFT recortada">
-</picture>
-
-[Ver imagen estática](assets/monitor_radio_710.png).
+![Arduscopio Q · recepción AM a 710,4 kHz con FFT recortada y salida de audio por A0](assets/monitor_radio_captura.png)
 
 Conectá una antena a **CH1 (A2)** a través de su etapa de entrada y usá
 **Scan** para buscar emisoras AM. En **FFT → Radio**, activá **Recortar radios**

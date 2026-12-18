@@ -10,7 +10,19 @@ from monitor.v21.receiver.unoq_acquisition import Configuration,RATES
 def folded(frequency,rate):return abs((frequency+rate/2)%rate-rate/2)
 
 
+DUAL_SPI38_AUXILIARIES = {
+    (8, 200, 3888): (714285, 632411),
+    (10, 250, 4176): (588235, 519480),
+    (12, 296, 4032): (500000, 437158),
+    (14, 368, 3968): (408163, 363636),
+}
+
+
 def scan_profiles(original):
+    if original.channels == 2:
+        auxiliaries = DUAL_SPI38_AUXILIARIES.get((original.bits, original.period, original.node_pairs))
+        if auxiliaries:
+            return [original, *(Configuration(original.bits, rate) for rate in auxiliaries)]
     if (original.bits,original.channels,original.period,original.node_pairs)==(10,1,112,5568):
         return [original,Configuration(10,1355932),Configuration(10,1311475)]
     if (original.bits,original.channels,original.period,original.node_pairs)==(12,1,136,7488):

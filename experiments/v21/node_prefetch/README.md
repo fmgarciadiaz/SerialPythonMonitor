@@ -46,3 +46,47 @@ Incorporado23/11: `scratch_only_candidate` (sin prefetch). Los transformadores
 conservan anclajes de f209 y fallan si se reaplican sobre b3f ya integrado; las
 pruebas usan su referencia fija. No restagear sobre producción sin adaptar y
 validar primero el nuevo punto de partida.
+
+## Variante dual
+
+`build.py --dual-rates --output /private/tmp/v21-dual` prepara el sketch y
+relay temporales. En los perfiles duales seleccionados de 8 a 14 bits, el
+firmware usa una cola de 16 slots con almacenamiento dual y el relay aplica
+SPI a 38 MHz y espera rápida de READY. Se conserva la validación de ambos
+canales y el empaquetado dual. El sondeo de 16 bits conserva 4 slots y su
+política anterior para aislar el límite de adquisición.
+
+`run.py --build /private/tmp/v21-dual --bits 8 --rate 800000 --output /private/tmp/v21-dual-8.json`
+ejecuta V(t) con CH1 y CH2, registra los contadores del flujo y verifica
+la restauración. Las tasas candidatas sólo se habilitan dentro del proceso
+de prueba. [Escalera y criterios](../../../docs/V21_MARGEN_ACTUAL.md#siguiente-campaña-dual-por-resolución).
+
+Usá `--dual-screen` en lugar de `--bits` y `--rate` para probar 10, 12,
+14 y 16 bits en secuencia con una sola carga y restauración. El runner
+detiene la campaña si falla el flujo o queda un receptor activo.
+
+`--dual-upper` prueba los escalones superiores de 10, 12 y 14 bits. Para
+diagnosticar un cierre de 16 bits, compilá con `--dual-rates --dual-fault`
+y ejecutá el caso de 76.555 S/s por canal. El informe conserva el código
+de la etapa en los 8 bits bajos de `acquisition_fault.reason`. Los bits
+`0x100`, `0x200`, `0x400` y `0x800` identifican fallos del DMA de marcas de
+tiempo, DMA de muestras, desbordamiento del ADC y sobrecaptura del
+temporizador, respectivamente. `0x3003` incorpora el primer intervalo irregular
+en `timestamp_gap` y los bytes fuente que quedaban en cada DMA al seleccionar
+el nodo. El índice 0 corresponde a la frontera entre nodos. Para comparar
+el avance en pares, dividí los bytes del ADC por 8 y los de marcas por 4.
+
+`--dual-adc16` compara 2099 y 2090 ticks con el mismo firmware de diagnóstico
+y una sola restauración. La trama fatal incluye hasta 64 sondeos de los
+punteros destino en `dma_polls`, espaciados al menos 2 ms. Las dos
+posiciones destino usan 4 bytes por par y vuelven a cero al dar la vuelta
+en sus respectivos anillos.
+
+`--dual-adc16-ladder` recorre de 2098 a 2090 ticks y se detiene en el primer
+fallo de flujo. Estos perfiles privados conservan el reloj ADC, los tiempos
+de muestreo y el sobremuestreo ×16.
+
+`--dual-a0` prueba los escalones superiores de 8, 10, 12 y 14 bits con
+V(t) en CH1 y CH2 y RADIO enviando audio a A0. Para el sondeo a 40 kHz,
+usá `--frequency-khz 180 --audio-rate 40000 --hold-seconds 12`.
+El ensayo comprueba la reproducción confirmada por el Q y su detención.
